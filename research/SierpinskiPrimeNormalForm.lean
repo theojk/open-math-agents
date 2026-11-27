@@ -1,3 +1,10 @@
+/-
+The two divisibility cases use the Type I and Type II parametrizations of
+Carl Pomerance and Andreas Weingartner, *Exceptions to the Erdős–Straus–Schinzel
+conjecture*, Section 2 (https://doi.org/10.1007/s11139-025-01312-2).
+-/
+
+import FormalConjectures.Wikipedia.SierpinskiEgyptianFractionConjecture
 import Mathlib.Data.Nat.GCD.Basic
 import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.Tactic.Positivity
@@ -241,8 +248,46 @@ theorem decomposition_iff_normalForm {p : ℕ} (hp : Nat.Prime p) (hp5 : 5 < p) 
     exact normalForm_of_decomposition hp hp5 hx hy hz he
   · exact decomposition_of_normalForm hp.pos
 
+open SierpinskiEgyptianFractionConjecture (HasSierpinskiDecomposition)
+
+/-- Clearing the positive denominators gives the natural-number decomposition. -/
+theorem hasSierpinskiDecomposition_iff_decomposition {p : ℕ} (hp : 0 < p) :
+    HasSierpinskiDecomposition p ↔
+      ∃ x y z : ℕ, 0 < x ∧ 0 < y ∧ 0 < z ∧ Decomposition p x y z := by
+  have clear {x y z : ℕ} (hx : 0 < x) (hy : 0 < y) (hz : 0 < z) :
+      ((5 : ℚ) / p = 1 / (x : ℚ) + 1 / (y : ℚ) + 1 / (z : ℚ)) ↔
+        Decomposition p x y z := by
+    have hpq : (p : ℚ) ≠ 0 := by positivity
+    have hxq : (x : ℚ) ≠ 0 := by positivity
+    have hyq : (y : ℚ) ≠ 0 := by positivity
+    have hzq : (z : ℚ) ≠ 0 := by positivity
+    unfold Decomposition
+    have cast_eq :
+        ((5 : ℚ) * x * y * z = (p : ℚ) * ((y : ℚ) * z + x * z + x * y)) ↔
+          5 * x * y * z = p * (y * z + x * z + x * y) := by
+      norm_cast
+    rw [← cast_eq]
+    constructor
+    · intro h
+      field_simp [hpq, hxq, hyq, hzq] at h
+      linear_combination h
+    · intro h
+      field_simp [hpq, hxq, hyq, hzq]
+      linear_combination h
+  constructor
+  · rintro ⟨x, y, z, hx, hy, hz, h⟩
+    exact ⟨x, y, z, hx, hy, hz, (clear hx hy hz).mp h⟩
+  · rintro ⟨x, y, z, hx, hy, hz, h⟩
+    exact ⟨x, y, z, hx, hy, hz, (clear hx hy hz).mpr h⟩
+
+/-- For primes above five, the official rational predicate is equivalent to the normal form. -/
+theorem hasSierpinskiDecomposition_iff_normalForm {p : ℕ} (hp : Nat.Prime p) (hp5 : 5 < p) :
+    HasSierpinskiDecomposition p ↔ NormalForm p :=
+  (hasSierpinskiDecomposition_iff_decomposition hp.pos).trans (decomposition_iff_normalForm hp hp5)
+
 #print axioms decomposition_of_normalForm
 #print axioms normalForm_of_decomposition
 #print axioms decomposition_iff_normalForm
+#print axioms hasSierpinskiDecomposition_iff_normalForm
 
 end SierpinskiPrimeNormalForm
