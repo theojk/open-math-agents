@@ -1,22 +1,34 @@
 """Count H2 inputs covered by the divisor criteria and check each witness.
 
-Run with Python 3: python research/sierpinski_h2_scan.py
+Run with Python 3.8 or later:
+    python research/sierpinski_h2_scan.py --limit 1000000000
 """
 
 from argparse import ArgumentParser
 from collections import Counter
 from fractions import Fraction
+from functools import lru_cache
 from math import isqrt
+
+
+@lru_cache(maxsize=None)
+def primes_below_power_of_two(bits):
+    end = 1 << bits
+    sieve = bytearray(b"\x01") * end
+    for q in range(2, isqrt(end - 1) + 1):
+        if sieve[q]:
+            sieve[q*q::q] = bytes(len(range(q*q, end, q)))
+    return tuple(q for q in range(2, end) if sieve[q])
 
 
 def prime_factors(n):
     factors = []
-    divisor = 2
-    while divisor * divisor <= n:
+    for divisor in primes_below_power_of_two(isqrt(n).bit_length()):
+        if divisor * divisor > n:
+            break
         while n % divisor == 0:
             factors.append(divisor)
             n //= divisor
-        divisor = 3 if divisor == 2 else divisor + 2
     if n > 1:
         factors.append(n)
     return factors
@@ -71,11 +83,35 @@ def offset_witness(p, max_offset=None):
     return None
 
 
-def passes_h2(p):
-    if prime_factors(p) != [p]:
-        return False
+def cofactor_passes_h2(p):
     factors = prime_factors((p + 4) // 5)
     return len(factors) > 1 and all(q % 4 != 3 for q in factors)
+
+
+def passes_h2(p):
+    return prime_factors(p) == [p] and cofactor_passes_h2(p)
+
+
+def h2_primes(limit):
+    if limit < 18_181:
+        return
+    last = (limit - 1) // 180
+    possible = bytearray(b"\x01") * (last + 1)
+    for q in primes_below_power_of_two(isqrt(limit).bit_length()):
+        if q * q > limit:
+            break
+        if 180 % q == 0:
+            continue
+        # For p = 180*i+1, mark exactly the indices where q divides p and p > q.
+        first = -pow(180, -1, q) % q
+        if 180 * first + 1 == q:
+            first += q
+        possible[first::q] = bytes(len(range(first, last + 1, q)))
+    for i in range(101, last + 1):
+        if possible[i]:
+            p = 180 * i + 1
+            if cofactor_passes_h2(p):
+                yield p
 
 
 def verify(p, witness):
@@ -88,16 +124,15 @@ def scan(limit, max_offset=None):
     scaled = largest_offset = 0
     first_old_miss = first_remaining = None
     new_hits = Counter()
-    for p in range(18_181, limit + 1, 180):
-        if not passes_h2(p):
-            continue
+    for p in h2_primes(limit):
         total += 1
-        a, b = product_witness(p), shifted_witness(p)
-        if a is not None:
-            verify(p, a)
+        old_product = product_witness(p)
+        old_shift = shifted_witness(p)
+        if old_product is not None:
+            verify(p, old_product)
             product += 1
-        if b is not None:
-            verify(p, b)
+        if old_shift is not None:
+            verify(p, old_shift)
             shifted += 1
         hit = offset_witness(p, max_offset)
         if hit is not None:
@@ -105,7 +140,7 @@ def scan(limit, max_offset=None):
             verify(p, witness)
             scaled += 1
             largest_offset = max(largest_offset, offset)
-        if a is not None or b is not None:
+        if old_product is not None or old_shift is not None:
             covered += 1
             continue
         if first_old_miss is None:
