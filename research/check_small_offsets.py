@@ -10,13 +10,16 @@ def residue_hits(p):
     def prime_residues(a, modulus):
         return {q % modulus for q in prime_factors((p + a) // (a + 1))}
 
-    fifth_divisors = divisors(Counter(prime_factors((p + 5) // 6)))
+    m = (p + 5) // 6
+    # If c*u is -1 modulo 25, then its partner m/u is -c*m modulo 25.
+    # Test the smaller member of each divisor pair against both residue sets.
+    fifth_residues = {4, 8, 12, 24} | {(-c * m) % 25 for c in (1, 2, 3, 6)}
     return (
         bool(prime_residues(1, 5) - {1}),
         bool(prime_residues(2, 5) - {1}),
         bool(prime_residues(3, 15) & {7, 11, 13, 14}),
         False,  # The H2 hypothesis excludes every witness for a = 4.
-        any(v % 25 in (4, 8, 12, 24) for v in fifth_divisors),
+        any(v * v <= m and v % 25 in fifth_residues for v in divisors(Counter(prime_factors(m)))),
     )
 
 
