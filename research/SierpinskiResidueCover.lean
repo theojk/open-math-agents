@@ -1,4 +1,5 @@
 import Mathlib.Data.Nat.Prime.Basic
+import Mathlib.Tactic.Ring.Basic
 import Lean.Elab.Tactic.Omega
 
 namespace SierpinskiResidueCover
@@ -114,6 +115,91 @@ private theorem cover_16380 {p : ℕ} (hp : Nat.Prime p) (hlarge : 18001 < p)
     exact ⟨13, (2394 * n + 2210), 19, by decide, by omega, by decide,
       ⟨(126 * n + 117), by omega⟩, Or.inr ⟨2, by omega⟩⟩
 
+private theorem cover_278460 {p : ℕ} (hp : Nat.Prime p) (hlarge : 18001 < p)
+    (hbase : p % 16380 = 1) (hnext : p % 278460 ≠ 1) : NormalForm p := by
+  let n := p / 16380 / 17
+  have hprog : p = 278460 * n + 16380 * (p / 16380 % 17) + 1 := by
+    have h := progression (q := 17) hbase
+    change p = 16380 * (17 * n + p / 16380 % 17) + 1 at h
+    omega
+  have hcases :
+      p / 16380 % 17 = 1 ∨ p / 16380 % 17 = 2 ∨
+      p / 16380 % 17 = 3 ∨ p / 16380 % 17 = 4 ∨
+      p / 16380 % 17 = 5 ∨ p / 16380 % 17 = 6 ∨
+      p / 16380 % 17 = 7 ∨ p / 16380 % 17 = 8 ∨
+      p / 16380 % 17 = 9 ∨ p / 16380 % 17 = 10 ∨
+      p / 16380 % 17 = 11 ∨ p / 16380 % 17 = 12 ∨
+      p / 16380 % 17 = 13 ∨ p / 16380 % 17 = 14 ∨
+      p / 16380 % 17 = 15 ∨ p / 16380 % 17 = 16 := by
+    omega
+  rcases hcases with hj | hj | hj | hj | hj | hj | hj | hj | hj | hj | hj | hj | hj | hj | hj | hj
+  · -- j = 1: affine Type II.
+    rw [show p = 278460 * n + 16381 by omega]
+    exact ⟨7, (7956 * n + 469), 34, by decide, by omega, by decide,
+      ⟨(234 * n + 14), by omega⟩, Or.inl ⟨1, by omega⟩⟩
+  · -- j = 2: affine Type I.
+    rw [show p = 278460 * n + 32761 by omega]
+    exact ⟨17, (96642 * n + 11370), 59, by decide, by omega, by decide,
+      ⟨(1638 * n + 193), by omega⟩, Or.inr ⟨2, by omega⟩⟩
+  · -- j = 3: affine Type II.
+    rw [show p = 278460 * n + 49141 by omega]
+    exact ⟨12, (4641 * n + 821), 119, by decide, by omega, by decide,
+      ⟨(39 * n + 7), by omega⟩, Or.inl ⟨1, by omega⟩⟩
+  · -- j = 4: affine Type I.
+    rw [show p = 278460 * n + 65521 by omega]
+    exact ⟨51, (1014468 * n + 238702), 929, by decide, by omega, by decide,
+      ⟨(1092 * n + 257), by omega⟩, Or.inr ⟨1, by omega⟩⟩
+  · -- j = 5: affine Type II.
+    rw [show p = 278460 * n + 81901 by omega]
+    exact ⟨1, (55692 * n + 16387), 34, by decide, by omega, by decide,
+      ⟨(1638 * n + 482), by omega⟩, Or.inl ⟨1, by omega⟩⟩
+  -- In the two quadratic certificates, r = (p + 34) / 35 and
+  -- k = (35 * r ^ 2 + 1) / 34. The expanded s is k - r.
+  · -- j = 6: quadratic Type I with k = r + s and quotient 7.
+    rw [show p = 278460 * n + 98281 by omega]
+    refine ⟨7956 * n + 2809, 65159640 * n ^ 2 + 46003464 * n + 8119745,
+      65159640 * n ^ 2 + 46011420 * n + 8122554, by omega, by omega, by omega,
+      ⟨1, by ring1⟩, Or.inr ⟨7, by ring1⟩⟩
+  · -- j = 7: quadratic Type I with k = r + s and quotient 7.
+    rw [show p = 278460 * n + 114661 by omega]
+    refine ⟨7956 * n + 3277, 65159640 * n ^ 2 + 53669304 * n + 11051297,
+      65159640 * n ^ 2 + 53677260 * n + 11054574, by omega, by omega, by omega,
+      ⟨1, by ring1⟩, Or.inr ⟨7, by ring1⟩⟩
+  · -- j = 8: affine Type I.
+    rw [show p = 278460 * n + 131041 by omega]
+    exact ⟨17, (163254 * n + 76826), 299, by decide, by omega, by decide,
+      ⟨(546 * n + 257), by omega⟩, Or.inr ⟨6, by omega⟩⟩
+  · -- j = 9: affine Type II.
+    rw [show p = 278460 * n + 147421 by omega]
+    exact ⟨2, (27846 * n + 14754), 119, by decide, by omega, by decide,
+      ⟨(234 * n + 124), by omega⟩, Or.inl ⟨1, by omega⟩⟩
+  · -- j = 10: affine Type I.
+    rw [show p = 278460 * n + 163801 by omega]
+    exact ⟨51, (15288 * n + 8993), 14, by decide, by omega, by decide,
+      ⟨(1092 * n + 646), by omega⟩, Or.inr ⟨1, by omega⟩⟩
+  · -- j = 11: fixed Type I.
+    rw [show p = 278460 * n + 180181 by omega]
+    exact ⟨1, 17, 9, by decide, by omega, by decide,
+      ⟨2, by omega⟩, Or.inr ⟨(29484 * n + 19078), by omega⟩⟩
+  · -- j = 12: affine Type I.
+    rw [show p = 278460 * n + 196561 by omega]
+    exact ⟨17, (15834 * n + 11177), 29, by decide, by omega, by decide,
+      ⟨(546 * n + 386), by omega⟩, Or.inr ⟨6, by omega⟩⟩
+  · -- j = 13: affine Type II.
+    rw [show p = 278460 * n + 212941 by omega]
+    exact ⟨1, (7956 * n + 6085), 34, by decide, by omega, by decide,
+      ⟨(234 * n + 179), by omega⟩, Or.inl ⟨7, by omega⟩⟩
+  · -- j = 14: fixed Type II.
+    rw [show p = 278460 * n + 229321 by omega]
+    exact ⟨1, 17, 9, by decide, by omega, by decide,
+      ⟨2, by omega⟩, Or.inl ⟨(3276 * n + 2698), by omega⟩⟩
+  · -- j = 15: every term is divisible by 17.
+    exact (not_prime_of_dvd (d := 17) (by omega) (by decide) (by omega) hp).elim
+  · -- j = 16: affine Type I.
+    rw [show p = 278460 * n + 262081 by omega]
+    exact ⟨17, (80262 * n + 75541), 49, by decide, by omega, by decide,
+      ⟨(1638 * n + 1542), by omega⟩, Or.inr ⟨2, by omega⟩⟩
+
 /-- The two residue tables cover primes in the class 1 modulo 180 outside
 the class 1 modulo 16380. -/
 theorem normalForm_of_prime {p : ℕ} (hp : Nat.Prime p) (hlarge : 18001 < p)
@@ -124,6 +210,17 @@ theorem normalForm_of_prime {p : ℕ} (hp : Nat.Prime p) (hlarge : 18001 < p)
   · exact cover_16380 hp hlarge h1260 h16380
   · exact cover_1260 hp hlarge h180 h1260
 
+/-- The three residue tables cover primes in the class 1 modulo 180 outside
+the class 1 modulo 278460. -/
+theorem normalForm_of_prime_mod278460 {p : ℕ} (hp : Nat.Prime p) (hlarge : 18001 < p)
+    (h180 : p % 180 = 1) (h278460 : p % 278460 ≠ 1) :
+    ∃ r s k : ℕ, 0 < r ∧ 0 < s ∧ 0 < k ∧ k ∣ r + s ∧
+      (5 * r * s ∣ p + k ∨ 5 * r * s ∣ p * k + 1) := by
+  by_cases h16380 : p % 16380 = 1
+  · exact cover_278460 hp hlarge h16380 h278460
+  · exact normalForm_of_prime hp hlarge h180 h16380
+
 #print axioms normalForm_of_prime
+#print axioms normalForm_of_prime_mod278460
 
 end SierpinskiResidueCover
