@@ -4,21 +4,13 @@ import Mathlib.Tactic.Ring.Basic
 
 namespace SierpinskiQuadraticDivisor
 
-/-- The Type I equations of `SierpinskiPrimeNormalForm`, with the multiplier
-`w` fixed by the divisor hypothesis. The proof uses no preceding project lemmas. -/
-theorem typeI_of_quadraticDivisor {p h w f : ℕ}
-    (hp : 0 < p) (hh : 0 < h) (hw : 0 < w) (hf : 0 < f)
-    (hpf : 5 * w * h ∣ p + f) (hquad : f ∣ p ^ 2 + 5 * w * h ^ 2)
+/-- The quadratic divisor constructs a Type I solution at the prescribed `r`. -/
+theorem typeI_of_quadraticDivisor_at {p h w f r : ℕ}
+    (hh : 0 < h) (hf : 0 < f)
+    (hrEq : 5 * w * h * r = p + f) (hquad : f ∣ p ^ 2 + 5 * w * h ^ 2)
     (hcop : f.Coprime (5 * w * h)) :
-    ∃ r s k : ℕ, 0 < r ∧ 0 < s ∧ 0 < k ∧
+    ∃ s k : ℕ, 0 < s ∧ 0 < k ∧ f * s = p * r + h ∧
       r + s = k * h ∧ 5 * r * s * w = p * k + 1 := by
-  let r := (p + f) / (5 * w * h)
-  have hrEq : 5 * w * h * r = p + f := Nat.mul_div_cancel' hpf
-  have hr : 0 < r := by
-    by_contra hn
-    have hz : r = 0 := Nat.eq_zero_of_not_pos hn
-    simp [hz] at hrEq
-    omega
   have hpr : f ∣ p * r + h := by
     apply hcop.dvd_of_dvd_mul_left
     rw [show 5 * w * h * (p * r + h) = (p ^ 2 + 5 * w * h ^ 2) + p * f by
@@ -47,7 +39,7 @@ theorem typeI_of_quadraticDivisor {p h w f : ℕ}
     by_contra hn
     have hz : k = 0 := Nat.eq_zero_of_not_pos hn
     simp [hz] at hkEq
-  refine ⟨r, s, k, hr, hs, hk, Nat.eq_of_mul_eq_mul_left hf ?_, ?_⟩
+  refine ⟨s, k, hs, hk, hsEq, Nat.eq_of_mul_eq_mul_left hf ?_, ?_⟩
   · rw [hsum, ← hkEq]
     ring1
   · apply Nat.eq_of_mul_eq_mul_left hf
@@ -56,6 +48,22 @@ theorem typeI_of_quadraticDivisor {p h w f : ℕ}
       _ = p * (5 * w * r ^ 2) + 5 * w * h * r := by rw [hsEq]; ring1
       _ = p * (f * k) + f := by rw [hrEq, hkEq]; ring1
       _ = f * (p * k + 1) := by ring1
+
+/-- The Type I equations of `SierpinskiPrimeNormalForm`, with the multiplier
+`w` fixed by the divisor hypothesis. -/
+theorem typeI_of_quadraticDivisor {p h w f : ℕ}
+    (hp : 0 < p) (hh : 0 < h) (hw : 0 < w) (hf : 0 < f)
+    (hpf : 5 * w * h ∣ p + f) (hquad : f ∣ p ^ 2 + 5 * w * h ^ 2)
+    (hcop : f.Coprime (5 * w * h)) :
+    ∃ r s k : ℕ, 0 < r ∧ 0 < s ∧ 0 < k ∧
+      r + s = k * h ∧ 5 * r * s * w = p * k + 1 := by
+  let r := (p + f) / (5 * w * h)
+  have hrEq : 5 * w * h * r = p + f := Nat.mul_div_cancel' hpf
+  have hr : 0 < r := Nat.div_pos (Nat.le_of_dvd (Nat.add_pos_left hp f) hpf)
+    (Nat.mul_pos (Nat.mul_pos (by decide) hw) hh)
+  obtain ⟨s, k, hs, hk, _, hsum, hprod⟩ :=
+    typeI_of_quadraticDivisor_at hh hf hrEq hquad hcop
+  exact ⟨r, s, k, hr, hs, hk, hsum, hprod⟩
 
 /-- A divisor of the quotient with residue 2, 3 or 4 modulo 5 supplies a
 divisor with residue 4 of the full quadratic, by using a factor of 6. -/
@@ -123,6 +131,7 @@ theorem typeI_of_mod278460 {p d : ℕ}
   exact typeI_of_quotientDivisor (by omega) (by omega) ⟨q, hq⟩
     (by rw [hquot]; exact hd) hdmod
 
+#print axioms typeI_of_quadraticDivisor_at
 #print axioms typeI_of_quadraticDivisor
 #print axioms typeI_of_quotientDivisor
 #print axioms typeI_of_mod278460

@@ -1,4 +1,6 @@
 import SierpinskiLargeHeadPrime
+import SierpinskiNeighborDivisor
+import SierpinskiQuadraticDivisor
 import SierpinskiTypeIResultant
 
 /-!
@@ -13,12 +15,14 @@ are `w * h * r`, `w * h * s`, and `p * w * r * s`.
 If `Q` divides at least one of these denominators, `structural_necessity`
 shows that `Q` avoids the smallest denominator `w * h * r` and divides `s`,
 so it divides the other two denominators. There is a positive `j` with
-`4 * r = h + j * Q` and `w * h * j = 4 * a`. The theorem `shift_dvd_square`
+`4 * r = h + j * Q` and `w * h * j = 4 * a`. The theorem `finite_divisor_condition`
 shows that `b = w * h * r - a * Q` is positive, `4 * b = w * h ^ 2`, and
-`b ∣ a ^ 2`.
+`b ∣ a ^ 2` with `5 * b + 4 ∣ a * (5 * a * Q - 8)`.
 
 The proof uses `SierpinskiLargeHeadPrime.split_avoids_prime` and
-`SierpinskiTypeIResultant.whj_eq_four_a_of_large_Q_nat`.
+`SierpinskiTypeIResultant.whj_eq_four_a_of_large_Q_nat`. The converse uses
+`SierpinskiNeighborDivisor.square_dvd_iff_nested` to express the shift and
+`SierpinskiQuadraticDivisor.typeI_of_quadraticDivisor_at` to construct the parameters.
 -/
 
 namespace SierpinskiTypeINecessity
@@ -223,18 +227,17 @@ private theorem offset_factors_even {a Q w h j r : ℕ}
     omega
   exact ⟨Nat.dvd_of_mod_eq_zero hh2, Nat.dvd_of_mod_eq_zero (by omega)⟩
 
-/-- The shift of the smallest denominator from the neutral head is positive
-and divides `a ^ 2`. Writing `h = 2 * u` and `j = 2 * v` gives the
-shift `w * u ^ 2` and its complementary divisor `w * v ^ 2`. -/
-theorem shift_dvd_square {p a Q w r s k h : ℕ}
+/-- The smallest denominator of a carrying Type I solution is the head plus
+a positive divisor of `a ^ 2` that satisfies the offset divisibility. -/
+theorem finite_divisor_condition {p a Q w r s k h : ℕ}
     (hp : p.Prime) (hQ : Q.Prime) (hpA : p + 4 = 5 * (a * Q))
     (hlarge : 200 * a ^ 2 < Q) (hA : ∀ d : ℕ, d ∣ a * Q → d % 4 = 1)
     (hw : 0 < w) (hr : 0 < r) (hrs : r ≤ s) (hk : 0 < k) (hh : 0 < h)
     (hprod : 5 * w * r * s = p * k + 1) (hsum : r + s = k * h)
     (hcarrier : Q ∣ w * h * r ∨ Q ∣ w * h * s ∨ Q ∣ p * w * r * s) :
     let b := w * h * r - a * Q
-    0 < b ∧ 4 * b = w * h ^ 2 ∧ b ∣ a ^ 2 := by
-  obtain ⟨_, _, j, _, hrj, hwhj⟩ :=
+    0 < b ∧ 4 * b = w * h ^ 2 ∧ b ∣ a ^ 2 ∧ 5 * b + 4 ∣ a * (5 * a * Q - 8) := by
+  obtain ⟨_, ⟨t, ht⟩, j, _, hrj, hwhj⟩ :=
     structural_necessity hp hQ hpA hlarge hA hw hr hrs hk hh hprod hsum hcarrier
   obtain ⟨⟨u, hu⟩, ⟨v, hv⟩⟩ := offset_factors_even hA hrj hwhj
   have hu_pos : 0 < u := by omega
@@ -248,11 +251,128 @@ theorem shift_dvd_square {p a Q w r s k h : ℕ}
     nlinarith only [he]
   dsimp only
   rw [hM, Nat.add_sub_cancel_left]
-  refine ⟨by positivity, by rw [hu]; ring, ⟨w * v ^ 2, ?_⟩⟩
-  rw [ha]
-  ring
+  refine ⟨by positivity, by rw [hu]; ring, ⟨w * v ^ 2, by rw [ha]; ring⟩, ?_⟩
+  let f := 5 * (w * u ^ 2) + 4
+  change f ∣ a * (5 * a * Q - 8)
+  have hf : p + f = 5 * (w * h * r) := by dsimp [f]; omega
+  have hfs : f * s = p * r + h := by
+    have hbalance : (p + f) * s = p * s + (p * r + h) := calc
+      _ = (5 * w * r * s) * h := by rw [hf]; ring
+      _ = (p * k + 1) * h := by rw [hprod]
+      _ = p * (k * h) + h := by ring
+      _ = _ := by rw [← hsum]; ring
+    rwa [Nat.add_mul, Nat.add_left_cancel_iff] at hbalance
+  have hru : 2 * r = u + v * Q := by rw [hu, hv] at hrj; nlinarith only [hrj]
+  have hft : f * (2 * t) = p * v + 5 * a * u := by
+    apply Nat.eq_of_mul_eq_mul_left hQ.pos
+    calc
+      _ = 2 * (f * s) := by rw [ht]; ring
+      _ = p * (2 * r) + 2 * h := by rw [hfs]; ring
+      _ = Q * (p * v) + (p + 4) * u := by rw [hru, hu]; ring
+      _ = _ := by rw [hpA]; ring
+  have hscaled : f * (w * u * (2 * t)) = a * p + 5 * a * (w * u ^ 2) := calc
+    _ = w * u * (f * (2 * t)) := by ring
+    _ = _ := by rw [hft, ha]; ring
+  have ha_pos : 0 < a := Nat.pos_of_mul_pos_right (show 0 < a * Q by omega)
+  have hQa : Q ≤ a * Q := by simpa using Nat.mul_le_mul_right Q (show 1 ≤ a from ha_pos)
+  have ha_sq : 0 < a ^ 2 := pow_pos ha_pos 2
+  have hpn : 5 * a * Q - 8 + 4 = p := by rw [mul_assoc]; omega
+  apply (Nat.dvd_add_iff_left (Nat.dvd_mul_right f a)).mpr
+  refine ⟨w * u * (2 * t), ?_⟩
+  calc
+    _ = a * (5 * a * Q - 8 + 4) + 5 * a * (w * u ^ 2) := by dsimp [f]; ring
+    _ = _ := by rw [hpn, hscaled]
+
+/-- The shift of the smallest denominator is positive and divides `a ^ 2`. -/
+theorem shift_dvd_square {p a Q w r s k h : ℕ}
+    (hp : p.Prime) (hQ : Q.Prime) (hpA : p + 4 = 5 * (a * Q))
+    (hlarge : 200 * a ^ 2 < Q) (hA : ∀ d : ℕ, d ∣ a * Q → d % 4 = 1)
+    (hw : 0 < w) (hr : 0 < r) (hrs : r ≤ s) (hk : 0 < k) (hh : 0 < h)
+    (hprod : 5 * w * r * s = p * k + 1) (hsum : r + s = k * h)
+    (hcarrier : Q ∣ w * h * r ∨ Q ∣ w * h * s ∨ Q ∣ p * w * r * s) :
+    let b := w * h * r - a * Q
+    0 < b ∧ 4 * b = w * h ^ 2 ∧ b ∣ a ^ 2 := by
+  obtain ⟨hb, hshift, hdvd, _⟩ :=
+    finite_divisor_condition hp hQ hpA hlarge hA hw hr hrs hk hh hprod hsum hcarrier
+  exact ⟨hb, hshift, hdvd⟩
+
+/-- A divisor passing the finite test constructs ordered Type I parameters
+with smallest denominator `a * Q + b` and with `Q ∣ s`. -/
+theorem typeI_of_finite_divisor {p a Q b : ℕ}
+    (hp : p.Prime) (hQ : Q.Prime) (hpA : p + 4 = 5 * (a * Q))
+    (hlarge : 200 * a ^ 2 < Q) (hA : ∀ d : ℕ, d ∣ a * Q → d % 4 = 1)
+    (hb : 0 < b) (hbd : b ∣ a ^ 2) (hdiv : 5 * b + 4 ∣ a * (5 * a * Q - 8)) :
+    ∃ w h r s k : ℕ, 0 < w ∧ 0 < h ∧ 0 < r ∧ 0 < k ∧ r ≤ s ∧
+      5 * w * r * s = p * k + 1 ∧ r + s = k * h ∧ w * h * r = a * Q + b ∧ Q ∣ s := by
+  have ha_pos : 0 < a := Nat.pos_of_mul_pos_right (show 0 < a * Q by omega)
+  have ha_sq : 0 < a ^ 2 := pow_pos ha_pos 2
+  have hQa : Q ≤ a * Q := by simpa using Nat.mul_le_mul_right Q (show 1 ≤ a from ha_pos)
+  have hb_le := Nat.le_of_dvd ha_sq hbd
+  let f := 5 * b + 4
+  have hf : 0 < f := by dsimp [f]; omega
+  have hfQ : f < Q := by dsimp [f]; omega
+  have hfp : f < p := by omega
+  have hpn : 5 * a * Q - 8 + 4 = p := by rw [mul_assoc]; omega
+  obtain ⟨L, u, ⟨v, ha⟩, ⟨w, hL⟩, hb_eq⟩ :=
+    SierpinskiNeighborDivisor.square_dvd_iff_nested.mp hbd
+  have haw : a = w * u * v := by rw [ha, hL]; ring
+  have hbw : b = w * u ^ 2 := by rw [hb_eq, hL]; ring
+  have hbu : 0 < w * u ^ 2 := hbw ▸ hb
+  have hw : 0 < w := Nat.pos_of_mul_pos_right hbu
+  have hu : 0 < u := Nat.pos_of_ne_zero (by rintro rfl; simp at hbu)
+  have hu4 := hA u ⟨w * v * Q, by rw [haw]; ring⟩
+  have hv4 := hA v ⟨w * u * Q, by rw [haw]; ring⟩
+  have hQ4 := hA Q (dvd_mul_left Q a)
+  have hparity : (u + v * Q) % 2 = 0 := by
+    rw [Nat.add_mod u, Nat.mul_mod v Q, show u % 2 = 1 by omega,
+      show v % 2 = 1 by omega, show Q % 2 = 1 by omega]
+  obtain ⟨r, hru⟩ := Nat.dvd_of_mod_eq_zero hparity
+  have hr : 0 < r := by omega
+  let h := 2 * u
+  have hh : 0 < h := by dsimp [h]; omega
+  have hM : w * h * r = a * Q + b := calc
+    _ = (w * u) * (2 * r) := by dsimp [h]; ring
+    _ = _ := by rw [← hru, haw, hbw]; ring
+  have hrEq : 5 * w * h * r = p + f := calc
+    _ = 5 * (w * h * r) := by ring
+    _ = _ := by rw [hM]; dsimp [f]; omega
+  have hcop : f.Coprime (5 * w * h) := by
+    have hcp : f.Coprime p := (hp.coprime_iff_not_dvd.mpr
+      (fun hd => (not_le_of_gt hfp) (Nat.le_of_dvd hf hd))).symm
+    have hc : f.Coprime (5 * w * h * r) := by rw [hrEq, Nat.coprime_add_self_right]; exact hcp
+    exact hc.coprime_dvd_right (dvd_mul_right _ r)
+  have hquad : f ∣ p ^ 2 + 5 * w * h ^ 2 := by
+    have he : p ^ 2 + 5 * w * h ^ 2 = (5 * Q) * (a * (5 * a * Q - 8)) + 4 * f := calc
+      _ = p ^ 2 + 20 * b := by rw [hbw]; dsimp [h]; ring
+      _ = (p + 4) * (5 * a * Q - 8) + 4 * f := by rw [← hpn]; dsimp [f]; ring
+      _ = _ := by rw [hpA]; ring
+    rw [he]
+    exact Nat.dvd_add (dvd_mul_of_dvd_right hdiv _) (dvd_mul_left f 4)
+  obtain ⟨s, k, _, hk, hsEq, hsum, hprod⟩ :=
+    SierpinskiQuadraticDivisor.typeI_of_quadraticDivisor_at hh hf hrEq hquad hcop
+  have hrs : r ≤ s := by
+    apply Nat.le_of_mul_le_mul_left (c := f) ?_ hf
+    rw [hsEq]
+    exact (Nat.mul_le_mul_right r hfp.le).trans (Nat.le_add_right _ _)
+  have hsQ : Q ∣ s := by
+    have hmul : Q ∣ 2 * f * s := by
+      refine ⟨p * v + 5 * a * u, ?_⟩
+      calc
+        _ = 2 * (f * s) := by ring
+        _ = p * (2 * r) + 2 * h := by rw [hsEq]; ring
+        _ = Q * (p * v) + (p + 4) * u := by rw [← hru]; dsimp [h]; ring
+        _ = _ := by rw [hpA]; ring
+    have hnot : ¬ Q ∣ 2 * f := by
+      rw [hQ.dvd_mul, not_or]
+      exact ⟨fun hd => by have := Nat.le_of_dvd (by decide : 0 < 2) hd; omega,
+        fun hd => (not_le_of_gt hfQ) (Nat.le_of_dvd hf hd)⟩
+    exact (hQ.dvd_mul.mp hmul).resolve_left hnot
+  refine ⟨w, h, r, s, k, hw, hh, hr, hk, hrs, ?_, hsum, hM, hsQ⟩
+  rwa [show 5 * w * r * s = 5 * r * s * w by ring]
 
 #print axioms structural_necessity
+#print axioms finite_divisor_condition
 #print axioms shift_dvd_square
+#print axioms typeI_of_finite_divisor
 
 end SierpinskiTypeINecessity
