@@ -28,6 +28,13 @@ QUOTIENTS = (
 )
 
 
+def lucas_order_witness(n, factors, a):
+    """Test for order n-1, given the complete prime factors of n-1."""
+    return pow(a, n - 1, n) == 1 and all(
+        gcd(pow(a, (n - 1) // q, n) - 1, n) == 1 for q in set(factors)
+    )
+
+
 @lru_cache(maxsize=None)
 def certified_prime(n):
     if n < 2:
@@ -51,11 +58,7 @@ def certified_prime(n):
         return False
 
     # Lucas's test certifies an element of order n-1 modulo n.
-    return any(
-        pow(a, n - 1, n) == 1
-        and all(gcd(pow(a, (n - 1) // q, n) - 1, n) == 1 for q in set(factors))
-        for a in range(2, 1000)
-    )
+    return any(lucas_order_witness(n, factors, a) for a in range(2, 1000))
 
 
 def verify():
