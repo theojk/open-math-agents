@@ -45,10 +45,11 @@ def divisors(n):
                 yield n // d
 
 
-def verify():
-    p0 = 5 * C * Q0 + 1
-    p_step = 5 * C * STEP
-    forms = [(STEP, Q0), (p_step, p0)]
+def aligned_forms(q0, step):
+    """Split each hp+r into its fixed content and its primitive linear part."""
+    p0 = 5 * C * q0 + 1
+    p_step = 5 * C * step
+    pairs = {}
     for r in divisors(C):
         for h in divisors(C // r):
             if gcd(r, h) != 1:
@@ -59,10 +60,20 @@ def verify():
             if any((d + 1) % modulus == 0 or (d + r + h) % modulus == 0
                    for d in divisors(fixed)):
                 raise ValueError(f"Fixed divisor supplies a target for {(r, h)}")
-            a, b = slope // fixed, intercept // fixed
-            forms.append((a, b))
-            if (r, h) == (4, 1) and (fixed != 25 or a % 4 or b % 4 != 1):
-                raise ValueError("The head does not have the required H2 factorization")
+            pairs[r, h] = (fixed, slope // fixed, intercept // fixed)
+    if len(pairs) != 675:
+        raise ValueError("Incomplete enumeration of coprime pairs")
+    return pairs
+
+
+def verify():
+    p0 = 5 * C * Q0 + 1
+    p_step = 5 * C * STEP
+    pairs = aligned_forms(Q0, STEP)
+    fixed, a, b = pairs[4, 1]
+    if fixed != 25 or a % 4 or b % 4 != 1:
+        raise ValueError("The head does not have the required H2 factorization")
+    forms = [(STEP, Q0), (p_step, p0)] + [(a, b) for _, a, b in pairs.values()]
 
     if len(forms) != 677 or len(set(forms)) != 677:
         raise ValueError("Incorrect number of distinct linear forms")
