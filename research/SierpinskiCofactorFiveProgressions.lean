@@ -230,6 +230,28 @@ theorem normalForm_mod_5625 {p : ℕ} (h : p % 5625 = 4771) : NormalForm p := by
 theorem normalForm_of_index_one {n : ℕ} (h : n%5=1) :
     NormalForm (3341521+20884500*n) := normalForm_mod_5625 (by omega)
 
+
+/-- Three further lifts of the cofactor-five progression have fixed
+Type I parameters. Each congruence extends every one of the fifteen
+classes modulo 1247. -/
+theorem normalForm_of_five_adic_lifts {n : ℕ}
+    (hn : n%125=78 ∨ n%15125=7492 ∨ n%11875=7199) :
+    NormalForm (3341521+20884500*n) := by
+  rcases hn with h | h | h
+  · let t := n/125
+    have he : n=78+125*t := by dsimp [t]; omega
+    rw [he]
+    certI (56250), (283628295 + 453602058*t), (48869), (5805 + 9282*t), (1)
+  · let t := n/15125
+    have he : n=7492+15125*t := by dsimp [t]; omega
+    rw [he]
+    certI (1375), (2068714148309 + 4176272462544*t), (24996244), (82761 + 167076*t), (275)
+  · let t := n/11875
+    have he : n=7199+11875*t := by dsimp [t]; omega
+    rw [he]
+    certI (15625), (997974571391 + 1646157056544*t), (9852744), (101289 + 167076*t), (19)
+
+#print axioms normalForm_of_five_adic_lifts
 #print axioms normalForm_mod_5625
 #print axioms normalForm_of_index_one
 #print axioms normalForm_of_outside
