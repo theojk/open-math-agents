@@ -27,3 +27,9 @@ p(A+r)+4r=A(p+5r)\equiv-3\pmod{k_r}.
 $$
 
 Every $k_r$ exceeds $3$. This rules out the old divisor simultaneously for every $r\in S$. The count applies to the parent H2 class, before the twelve quotient tests.
+
+## How often the formula works at $t=1$
+
+In the parent H2 class, $p\equiv1\bmod180$. Write $A+1=2N$ where $N=(p+9)/10\equiv1\bmod9$. At $t=1$ the square test asks for a divisor $j\mid2N$ congruent to $4$ or $5\bmod9$. It fails exactly when every prime factor of $N$ is $1$ or $8\bmod9$. Indeed, a prime factor in class $4$ or $5$ gives $j$ directly, and a prime factor in class $2$ or $7$ gives $j$ after doubling. When the factors are all in the subgroup $\{1,-1\}$, a divisor of $2N$ reduces to $\pm1$ or $\pm2$.
+
+The number of H2 primes up to $X$ missed by this single formula is $O(X/(\log X)^{13/6})$. For each sieve prime $\ell>11$ exclude $p\equiv0\bmod\ell$ by primality, exclude $p\equiv-4$ if $\ell\equiv3\bmod4$ by the head condition, and exclude $p\equiv-9$ if $\ell\equiv2,4,5,7\bmod9$ by the preceding criterion. These residues are distinct and their mean number over the reduced classes modulo $36$ is $1+1/2+4/6=13/6$. Sieve primes up to $z=X^{1/100}$ and count possible $p\le z$ separately. Mertens' theorem in fixed progressions gives the unrestricted large-sieve denominator product of order $(\log z)^{13/6}$. Under the normalized product weights, the expectation of the logarithm of a squarefree index is at most $3\log z+O(1)$. Thus the terms of index at most $\sqrt X$ retain at least half the mass, giving the bound. The H2 lower bound then shows that $A+1$ with this formula covers relative density one. The prime in the first section demonstrates that other choices of $t$ reach beyond the twelve quotient tests. [H2 lower bound and sieve argument](SierpinskiWeightTwoDensity.md) and [large-sieve inequality, §4](https://math.dartmouth.edu/~carlp/ESS-ExceptionsV9.pdf#page=10).
