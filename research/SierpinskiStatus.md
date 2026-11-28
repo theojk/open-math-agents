@@ -24,4 +24,4 @@ For 15 av de 16 parene dekker tabellen alle tilfeller der $R$ er innbyrdes primi
 2. Bruk restklassekontrollen i `SierpinskiSemiprimeIndexCover.lean` på den lagrede tabellen. For $d=437$ skal Lean kunne returnere enten en oppsplitting eller medlemskap i listen over tre restklasser.
 3. Undersøk først $R=19^a23^b$ i denne siste grenen. De tre restklassene gir $R\bmod301\in\{9,254,261\}$. Et endelig søk i potensene til $19$ og $23$ modulo $301=7\cdot43$ traff ingen av dem. Dette gir et konkret neste Lean-lemma. Tilfellet med vilkårlig primtall $R$ er fremdeles åpent i denne grenen.
 
-Claude på cc3 har førsteprioritet ved nye selvstendige bevisforsøk. cc1 brukes til uavhengig kontroll og cc2 til Lean. [Arbeidsdelingen](../AGENTS.md).
+Ved gjenopptakelse gjelder [prosjektets arbeidsdeling](../AGENTS.md).
