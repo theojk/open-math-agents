@@ -88,25 +88,40 @@ def residue_cover(modulus, factor, base=1):
             for w in factors_of(c // r):
                 record(m, -5*r*r*w, ("variable k, II", r, w, c//(r*w)))
 
-    for z in factors_of(period // 5):
+    # For variable r, write r(t)=r0+step*t with step=period/(5*w*h).
+    # The numerator 5*w*r(t)^2+1 must be divisible by f for every t.
+    # Its value and first two forward differences at 0 give the exact tests
+    # f | 5*w*r0^2+1, f | step*(2*r0+step), and f | 2*step^2. The first
+    # test makes 5*w and r0 units modulo f, so 5*w cancels in the differences.
+    # Twice the first difference (after cancellation) minus the second
+    # yields 4*r0*step, hence f | 4*step. When step is 2 modulo 4, the
+    # differences can allow 8 | f because r0 is odd for even f.
+    for z in factors_of(4*period // 5):
         for f in factors_of(z):
             b = z // f
-            if f % 5 != 4 or gcd(f, 5*b) != 1:
+            divisor = 5*b
+            # A prime common to f and divisor would divide any matching p
+            # as well as the period.
+            if f % 5 != 4 or gcd(f, divisor) != 1:
                 continue
+            step, remainder = divmod(period, divisor)
+            if remainder or 2*step**2 % f:
+                continue
+            w_can_vary = step % f == 0
             for j in candidates.difference(hits):
                 p = base + modulus*j
-                if (p+f) % (5*b):
+                initial, remainder = divmod(p+f, divisor)
+                if remainder or step*(2*initial+step) % f:
                     continue
                 for h in factors_of(b):
                     other = b // h
                     # In both cases p=5*r*w*h-f and f*k=5*r^2*w+1.
-                    # Fix (r,h,f): w=(p+f)/(5*r*h), and f must divide r*p+h.
-                    if (other*p+h) % f == 0:
+                    # For varying w, require f | step as the numerator is linear.
+                    if w_can_vary and (other*p+h) % f == 0:
                         hits[j] = ("variable w, I", other, h, f)
                         break
-                    # Fix (w,h,f): r=(p+f)/(5*w*h). The last test is
-                    # equivalent to f | 5*w*r^2+1 since gcd(f,5*w*h)=1.
-                    if (p*p+5*other*h*h) % f == 0:
+                    # For varying r, the differences passed. Test the value at 0.
+                    if (5*other*initial**2+1) % f == 0:
                         hits[j] = ("variable r, I", other, h, f)
                         break
 
