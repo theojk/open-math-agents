@@ -33,9 +33,9 @@ $$
 5Q < \frac{80a^2+16(4a+e)^2}{e}
      \le 336a^2+256a <1000a^2.
 $$
-This contradicts $Q>200a^2$, proving $whj=4a$. This sharper bound is proved here by integer arithmetic. The Lean resultant proof supplies an independent coefficient bound at $Q>10^6a^4$. [Lean resultant](SierpinskiTypeIResultant.lean).
+This contradicts $Q>200a^2$, proving $whj=4a$. The Lean theorems `whj_eq_four_a_of_large_Q` and `whj_eq_four_a_of_large_Q_nat` verify this bound over the integers and natural numbers. [Lean proof](SierpinskiTypeIResultant.lean).
 
-The relation $4r=h+jQ$ makes $h$ and $j$ of the same parity. If both are odd, each divides $a$, so $h+jQ\equiv2\bmod4$. Hence they are both even. Writing $h=2u$, $j=2v$ gives $wuv=a$, $2r=u+vQ$, and $f=F=5wu^2+4$. The identity in the construction shows $F\mid5wvQ(2u+vQ)$. Since $\gcd(F,5wQ)=1$, this is exactly the stated test.
+The relation $4r=h+jQ$ makes $h$ and $j$ of the same parity. If both are odd, each divides $a$, so $h+jQ\equiv2\bmod4$. Hence they are both even. Writing $h=2u$, $j=2v$ gives $wuv=a$, $2r=u+vQ$, and $f=F=5wu^2+4$. The identity in the construction shows $F\mid5wvQ(2u+vQ)$. Since $\gcd(F,5wQ)=1$, this is exactly the stated test. The Lean theorem `shift_dvd_square` proves that the shift of the smallest Type I denominator is positive and divides $a^2$. [Lean proof](SierpinskiTypeINecessity.lean).
 
 To express the result as a divisor test, put $b=wu^2$ and $c=wv^2$, so $bc=a^2$ and $F=5b+4$. Conversely, for $b\mid a^2$ take $g=\gcd(a,b)$, $u=b/g$, $v=a/g$, and $w=g/u$. Indeed $u\mid g$ follows from $u\mid gv^2$ and $\gcd(u,v)=1$. Since $5b$ and $w$ are units modulo $F$, the equivalence follows from
 $
