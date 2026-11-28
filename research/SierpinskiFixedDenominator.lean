@@ -114,6 +114,45 @@ theorem fixed_denominator_iff {p k M : ℕ} (hp : p.Prime) (hk : 0 < k) (hM : 0 
   · rintro ⟨y, z, hy, hz, he⟩; exact ⟨y, z, hy, hz, (eqn y z).mp he⟩
   · rintro ⟨y, z, hy, hz, he⟩; exact ⟨y, z, hy, hz, (eqn y z).mpr he⟩
 
+/-- With 5M=p+k, taking the complementary divisor of M² removes p from the
+second congruence altogether. -/
+theorem second_target_iff {p k M : ℕ} (hcM : k.Coprime M) (hpiv : 5 * M = p + k) :
+    HasDivisor k (M ^ 2) (p * M) ↔ ∃ e : ℕ, e ∣ M ^ 2 ∧ k ∣ 5 * e + 1 := by
+  have replace_shift (d : ℕ) : k ∣ p * M + d ↔ k ∣ 5 * M ^ 2 + d := by
+    have eq : 5 * M ^ 2 + d = (p * M + d) + k * M := by
+      calc
+        _ = (5 * M) * M + d := by ring1
+        _ = _ := by rw [hpiv]; ring1
+    rw [eq]
+    exact Nat.dvd_add_iff_left (Nat.dvd_mul_right k M)
+  constructor
+  · rintro ⟨d, ⟨e, he⟩, hsum⟩
+    have hcop := Nat.Coprime.coprime_dvd_right (show d ∣ M ^ 2 from ⟨e, he⟩) (hcM.pow_right 2)
+    refine ⟨e, ⟨d, he.trans (Nat.mul_comm d e)⟩, hcop.dvd_of_dvd_mul_left ?_⟩
+    rw [show d * (5 * e + 1) = 5 * M ^ 2 + d by rw [he]; ring1]
+    exact (replace_shift d).mp hsum
+  · rintro ⟨e, ⟨d, he⟩, hsum⟩
+    refine ⟨d, ⟨e, he.trans (Nat.mul_comm e d)⟩, (replace_shift d).mpr ?_⟩
+    rw [show 5 * M ^ 2 + d = d * (5 * e + 1) by rw [he]; ring1]
+    exact Nat.dvd_mul_left_of_dvd hsum d
+
+/-- The admissible offsets at a given denominator M divide M+d or 5d+1 for
+some d dividing M². Only the offset k=5M-p depends on the input prime. -/
+theorem fixed_denominator_iff_offsets {p k M : ℕ} (hp : p.Prime) (hk : 0 < k) (hM : 0 < M)
+    (hcp : k.Coprime p) (hcM : k.Coprime M) (hpiv : 5 * M = p + k) :
+    (∃ y z : ℕ, 0 < y ∧ 0 < z ∧ 5 * M * y * z = p * (M * y + M * z + y * z)) ↔
+      ∃ d : ℕ, d ∣ M ^ 2 ∧ (k ∣ M + d ∨ k ∣ 5 * d + 1) := by
+  rw [fixed_denominator_iff hp hk hM hcp hcM hpiv, second_target_iff hcM hpiv]
+  constructor
+  · rintro (⟨d, hd, hsum⟩ | ⟨d, hd, hsum⟩)
+    · exact ⟨d, hd, Or.inl hsum⟩
+    · exact ⟨d, hd, Or.inr hsum⟩
+  · rintro ⟨d, hd, hsum | hsum⟩
+    · exact Or.inl ⟨d, hd, hsum⟩
+    · exact Or.inr ⟨d, hd, hsum⟩
+
+#print axioms fixed_denominator_iff_offsets
+
 #print axioms twoTerms_iff_divisor
 #print axioms fixed_denominator_iff
 
