@@ -199,6 +199,26 @@ theorem typeI_iff_prime_divisors {p : ℕ} (hp : p % 5 = 1) :
     · exact ⟨d, hd, hsum⟩
     · exact ⟨d, hd, by omega⟩
 
+/-- Every p congruent to 1021 modulo 1320, including the prime-tuple
+progression, splits at the literal offset 24 using the divisor 11 of M. -/
+theorem decomposition_on_1021 {p : ℕ} (hp : p % 1320 = 1021) :
+    let M := (p + 24) / 5
+    let w := (p + 11) / 24
+    let y := M * w
+    let z := p * (M / 11) * w
+    0 < M ∧ 0 < y ∧ 0 < z ∧ 5 * M * y * z = p * (M * y + M * z + y * z) := by
+  let n := p / 1320
+  have hp' : p = 1320 * n + 1021 := by dsimp [n]; omega
+  have hM : (p + 24) / 5 = 264 * n + 209 := by omega
+  have hw : (p + 11) / 24 = 55 * n + 43 := by omega
+  have hdiv : (264 * n + 209) / 11 = 24 * n + 19 := by omega
+  dsimp only
+  rw [hM, hw, hdiv, hp']
+  refine ⟨by omega, Nat.mul_pos (by omega) (by omega),
+    Nat.mul_pos (Nat.mul_pos (by omega) (by omega)) (by omega), by ring1⟩
+
+#print axioms decomposition_on_1021
+
 #print axioms offsets_iff_prime_divisors
 #print axioms fixed_denominator_iff_prime_divisors
 #print axioms fixed_denominator_iff_prime_divisor_mod4
