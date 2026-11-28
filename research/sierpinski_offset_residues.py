@@ -12,7 +12,9 @@ with multiplicity and ignores factors equal to 1 modulo k.
 """
 
 from argparse import ArgumentParser
-from math import gcd
+from math import gcd, prod
+
+from sierpinski_twelve_test_example import certified_prime
 
 
 def weight_pairs(k):
@@ -48,6 +50,11 @@ def subgroup_survives(k, allowed, factors):
     return False
 
 
+def extend_ratios(ratios, g, inverse, k):
+    """Assign one occurrence to r, to s, or to neither."""
+    return ratios | {x*g % k for x in ratios} | {x*inverse % k for x in ratios}
+
+
 def maximum_factors(k, total):
     """Return -1 for a forced placement, None for an unbounded residue count."""
     allowed = allowed_residues(k, total)
@@ -76,13 +83,38 @@ def maximum_factors(k, total):
                 if new <= allowed:
                     # Equality with the old set would put the subgroup of g
                     # in subset_products, so the union grows at every step.
-                    updated = ratios | {x*g % k for x in ratios} | {
-                        x*inverses[g] % k for x in ratios}
+                    updated = extend_ratios(ratios, g, inverses[g], k)
                     if k - 1 not in updated:
                         following.add((subset_products | new, updated, product*g % k))
         states = following
         length += 1
     return maximum
+
+
+def verify_six_factor_example():
+    """A parent H2 prime at the exact limit for Q=(29p+1)/30."""
+    p = 681304135750088761
+    cofactor_primes = (4998541, 27260119933)
+    quotient_primes = (31, 31, 31, 73, 73, 73, 56828227)
+    if not all(certified_prime(q) for q in {p, *cofactor_primes, *quotient_primes}):
+        raise ValueError("A prime certificate failed")
+    if (p % 278460 != 1 or 5*prod(cofactor_primes) != p + 4 or
+            any(q % 4 != 1 for q in cofactor_primes)):
+        raise ValueError("Invalid H2 cofactor")
+    if 30*prod(quotient_primes) != 29*p + 1:
+        raise ValueError("Invalid Type I quotient")
+    if [q % 29 for q in quotient_primes] != [2, 2, 2, 15, 15, 15, 1]:
+        raise ValueError("Unexpected six-factor pattern")
+    ratios = {1}
+    for q in (2, 3, *quotient_primes):
+        ratios = extend_ratios(ratios, q % 29, pow(q, -1, 29), 29)
+    if 28 in ratios:
+        raise ValueError("Offset 29 admits a Type I witness")
+    # Independent decomposition at a different offset.
+    x, y, z = 140959476362087330, 4087824814500532566, 144054411327985461203634634100247195
+    if 5*x*y*z != p*(x*y + x*z + y*z):
+        raise ValueError("Invalid unit fractions")
+    return p
 
 
 if __name__ == "__main__":
@@ -102,3 +134,5 @@ if __name__ == "__main__":
             else:
                 result = str(limit)
             print(f"Q = {total:>2} mod {k}: {result}")
+    if k == 29:
+        print(f"H2 prime {verify_six_factor_example()} attains the six-factor Type I bound.")
