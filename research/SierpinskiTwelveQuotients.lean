@@ -1,6 +1,7 @@
 import SierpinskiSixQuotients
 import SierpinskiFourNine
 import SierpinskiFourteen
+import SierpinskiGapSearch
 
 /-! The six earlier tests and both normal-form alternatives at offsets four,
 nine, and fourteen restrict the residual prime search. -/
@@ -27,6 +28,32 @@ def TwelveQuotientsNeutral (p : ℕ) : Prop :=
   AllPositiveDivisorsOneMod 9 ((9 * p + 1) / 10) ∧
   AllPositiveDivisorsOneMod 7 ((p + 14) / 15) ∧
   AllPositiveDivisorsOneMod 7 ((14 * p + 1) / 15)
+
+/-- The midpoint divisor search is complete for primes above five that are
+one modulo five. -/
+theorem decomposition_iff_gapSearch {p : ℕ} (hp : p.Prime) (hpgt : 5 < p)
+    (hp5 : p % 5 = 1) : HasSierpinskiDecomposition p ↔ SierpinskiGapSearch.GapSearch p := by
+  constructor
+  · intro h
+    exact SierpinskiGapSearch.gapSearch_of_normalForm hp hpgt hp5
+      ((hasSierpinskiDecomposition_iff_normalForm hp hpgt).mp h)
+  · intro h
+    obtain ⟨x, y, z, hx, hy, hz, he⟩ := SierpinskiGapSearch.decomposition_of_gapSearch hp h
+    apply (SierpinskiPrimeNormalForm.hasSierpinskiDecomposition_iff_decomposition hp.pos).mpr
+    exact ⟨x, y, z, hx, hy, hz, by
+      simpa only [SierpinskiPrimeNormalForm.Decomposition, Nat.add_comm, Nat.add_left_comm,
+        Nat.add_assoc] using he⟩
+
+/-- In the twelve-neutral residual class the complete search can use only
+composite first denominators. -/
+theorem decomposition_iff_composite_gapSearch {p : ℕ} (hp : p.Prime)
+    (hb : p % 278460 = 1) (hn : TwelveQuotientsNeutral p) :
+    HasSierpinskiDecomposition p ↔
+      ∃ M d : ℕ, 1 < M ∧ ¬ M.Prime ∧ SierpinskiGapSearch.MidpointBounds p M ∧
+        SierpinskiGapSearch.DivisorTargets p M d := by
+  have hpgt : 5 < p := by have := hp.two_le; omega
+  exact (decomposition_iff_gapSearch hp hpgt (by omega)).trans
+    (SierpinskiGapSearch.gapSearch_iff_composite hp hb hn.1.2.1 hn.1.1.1)
 
 /-- Failure of any quotient test gives a decomposition on the residual prime class. -/
 theorem decomposition_of_not_twelveQuotientsNeutral {p : ℕ} (hp : p.Prime)
