@@ -26,7 +26,7 @@ private theorem prime_dvd_list_prod {r : ℕ} (hr : r.Prime) (factors : List ℕ
     · exact List.mem_cons.mpr (Or.inr (ih (fun b hb => hf b (List.mem_cons_of_mem a hb)) hrest))
 
 -- Check the order of the witness with binary powers throughout the certificate.
-private theorem prime_of_lucas_certificate {n : ℕ} (a : ZMod n) (factors : List ℕ)
+theorem prime_of_lucas_certificate {n : ℕ} (a : ZMod n) (factors : List ℕ)
     (hprod : n - 1 = factors.prod) (hf : ∀ r ∈ factors, Nat.Prime r)
     (hpow : npowBinRec (n - 1) a = 1)
     (hproper : factors.all (fun r => decide (npowBinRec ((n - 1) / r) a ≠ 1)) = true) :
