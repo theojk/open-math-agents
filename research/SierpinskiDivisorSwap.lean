@@ -125,6 +125,70 @@ theorem exists_typeI_iff_divisor {p r h t : ℕ} (hr : 0 < r) (hh : 0 < h)
   · rintro ⟨s, w, hs, hw, hII⟩
     exact ⟨s, w + t, hs, by omega, (swap_iff hr hh hp).mp hII⟩
 
+/-- On p=1+5rht an auxiliary quotient bounds r and h by t alone. -/
+theorem small_parameters_of_typeII {p r h s w t : ℕ} (hr : 0 < r) (hh : 0 < h)
+    (hw : 0 < w) (hp : p = 1 + 5 * r * h * t) (hII : TypeII p r h s w) :
+    ∃ j l : ℕ, 0 < j ∧ 0 < l ∧ r * w + j = h * l ∧
+      5 * (r * j * w) = t + w + l ∧ 2 * (r * j * w) ≤ t ∧ 2 * r ≤ t ∧ h ≤ t := by
+  obtain ⟨k, hk, hsum, heq⟩ := hII
+  have he : (5 * r) * (w * s) = (5 * r) * (h * t) + (k + 1) := by
+    calc
+      _ = 5 * w * r * s := by ring1
+      _ = _ := by rw [heq, hp]; ring1
+  obtain ⟨j, hj, hws⟩ := extract_multiple (by omega) he
+  have hjpos : 0 < j := by
+    by_contra! hz
+    simp [show j = 0 by omega] at hj
+  have he' : h * (5 * (r * j * w)) = h * (t + w) + (r * w + j) := by
+    calc
+      _ = w * ((k + 1) * h) := by rw [hj]; ring1
+      _ = w * (r + s) + w * h := by rw [Nat.add_mul k 1 h, Nat.one_mul, ← hsum]; ring1
+      _ = _ := by rw [Nat.mul_add, hws]; ring1
+  obtain ⟨l, hmul, hfive⟩ := extract_multiple hh he'
+  have hlpos : 0 < l := by
+    by_contra! hz
+    simp [show l = 0 by omega] at hmul
+    omega
+  have hle : h ≤ r * w + j := by rw [hmul]; simpa using Nat.mul_le_mul_left h hlpos
+  have lle : l ≤ r * w + j := by rw [hmul]; simpa using Nat.mul_le_mul_right l hh
+  have rwle : r * w ≤ r * j * w :=
+    Nat.mul_le_mul_right w (by simpa using Nat.mul_le_mul_left r hjpos)
+  have wle : w ≤ r * j * w := by simpa using Nat.mul_le_mul_right w (Nat.mul_pos hr hjpos)
+  have rle : r ≤ r * w := by simpa using Nat.mul_le_mul_left r hw
+  have jle : j ≤ r * j * w := by
+    have hjr : j ≤ r * j := by simpa using Nat.mul_le_mul_right j hr
+    exact hjr.trans (by simpa using Nat.mul_le_mul_left (r * j) hw)
+  exact ⟨j, l, hjpos, hlpos, hmul, hfive, by omega, by omega, by omega⟩
+
+/-- The two smaller positive quotients suffice to reconstruct the original witness. -/
+theorem typeII_of_small_parameters {p r h w t j l : ℕ} (hr : 0 < r) (hw : 0 < w)
+    (hj : 0 < j) (hp : p = 1 + 5 * r * h * t) (hmul : r * w + j = h * l)
+    (hfive : 5 * (r * j * w) = t + w + l) :
+    ∃ s : ℕ, 0 < s ∧ TypeII p r h s w := by
+  let k := 5 * (r * j) - 1
+  have hpos := Nat.mul_pos hr hj
+  have hk : k + 1 = 5 * (r * j) := by dsimp [k]; omega
+  have he : w * (k * h) + h * w = w * r + (h * t + j) + h * w := by
+    calc
+      _ = h * ((k + 1) * w) := by ring1
+      _ = h * (5 * (r * j * w)) := by rw [hk]; ring1
+      _ = h * t + h * w + h * l := by rw [hfive]; ring1
+      _ = _ := by rw [← hmul]; ring1
+  obtain ⟨s, hws, hsum⟩ := extract_multiple hw
+    (show w * (k * h) = w * r + (h * t + j) by omega)
+  have hs : 0 < s := by
+    by_contra! hz
+    simp [show s = 0 by omega] at hws
+    omega
+  refine ⟨s, hs, k, by omega, hsum.symm, ?_⟩
+  calc
+    _ = 5 * r * (h * t + j) := by rw [hws]; ring1
+    _ = 1 + 5 * r * h * t + k := by rw [Nat.mul_add]; rw [show 5 * r * j = k + 1 by rw [hk]; ring1]; ring1
+    _ = _ := by rw [hp]
+
+#print axioms small_parameters_of_typeII
+#print axioms typeII_of_small_parameters
+
 #print axioms exists_typeI_iff_divisor
 #print axioms swap_iff
 #print axioms exists_typeII_iff_divisor
