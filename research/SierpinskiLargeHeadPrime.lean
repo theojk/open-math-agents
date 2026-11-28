@@ -1,4 +1,5 @@
 import SierpinskiHeadShift
+import SierpinskiFixedDenominator
 import Mathlib.Tactic
 
 /-! A sufficiently large prime dividing the H2 head cannot divide a successful bounded pivot. -/
@@ -145,6 +146,33 @@ theorem avoids_large_head_prime {p a Q M : ℕ} (hQ : Q.Prime) (ha : 0<a)
     have ha2 := Nat.le_self_pow (by decide : 2≠0) a
     omega
   · exact no_square_target ha hb hc hle3 hQ hlarge (hM ▸ hd) (hk ▸ hk')
+
+/-- In any completion with a bounded first denominator, that denominator
+avoids the large head prime. In particular this applies to the smallest
+denominator of each decomposition. -/
+theorem split_avoids_prime {p a Q M y z : ℕ} (hp : p.Prime) (hp5 : 5<p)
+    (hQ : Q.Prime) (ha : 0<a) (hpA : p+4=5*(a*Q)) (hlarge : 40*a^2<Q)
+    (hA : ∀ d : ℕ, d ∣ a*Q → d%4=1) (hl : p<5*M) (hu : 5*M≤3*p)
+    (hy : 0<y) (hz : 0<z) (hsplit : 5*M*y*z=p*(M*y+M*z+y*z)) : ¬ Q ∣ M := by
+  have hm : 0<M := by omega
+  have hpM := hp.coprime_iff_not_dvd.mpr
+    (fun hd : p ∣ M => (by omega : ¬ p≤M) (Nat.le_of_dvd hm hd))
+  have hpFive := hp.coprime_iff_not_dvd.mpr
+    (fun hd : p ∣ 5 => (by omega : ¬ p≤5) (Nat.le_of_dvd (by decide) hd))
+  have hkp : (5*M-p).Coprime p :=
+    (Nat.coprime_sub_self_left hl.le).mpr (hpFive.mul_right hpM).symm
+  have hkm : (5*M-p).Coprime M := by
+    change (5*M-p).gcd M=1
+    rw [Nat.gcd_sub_left_left_of_dvd M hl.le (Nat.dvd_mul_left M 5)]
+    exact hpM
+  apply avoids_large_head_prime hQ ha hpA hlarge hA hl hu
+  obtain ⟨d,hd,h|h⟩ := (SierpinskiFixedDenominator.fixed_denominator_iff_offsets
+    hp (by omega : 0<5*M-p) hm hkp hkm (by omega)).mp ⟨y,z,hy,hz,hsplit⟩
+  · obtain ⟨u,v,_,hd',hk⟩ := (SierpinskiHeadShift.first_target_iff_factors hm hkm).mp ⟨d,hd,h⟩
+    exact Or.inl ⟨u,v,hd',hk⟩
+  · exact Or.inr ⟨d,hd,h⟩
+
+#print axioms split_avoids_prime
 
 #print axioms avoids_large_head_prime
 
