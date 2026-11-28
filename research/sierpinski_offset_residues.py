@@ -5,21 +5,27 @@ Q = (p+k)/(5L) or Q = (kp+1)/(5L). If Q=d*e and i*j divides L,
 we may choose r,s by multiplying i,j by (d,1), (e,1), or (d,e),
 in either order. Whenever k divides r+s, this gives a decomposition.
 
-The search below is exact for these placements on unit residues modulo k.
-It counts factors with multiplicity and ignores factors equal to 1 modulo k.
+After this first filter, the search assigns each occurrence of a prime
+factor of Q independently to r, to s, or to neither. This is exact for
+all pairs with r*s dividing LQ when Q is coprime to k. It counts factors
+with multiplicity and ignores factors equal to 1 modulo k.
 """
 
 from argparse import ArgumentParser
 from math import gcd
 
 
+def weight_pairs(k):
+    L = (k + 1) // 5
+    divisors = [i for i in range(1, L + 1) if L % i == 0]
+    return [(i, j) for i in divisors for j in divisors if L % (i*j) == 0]
+
+
 def allowed_residues(k, total):
     """Residues of d that give no placement using d and Q/d."""
     if k < 4 or k % 5 != 4 or gcd(total, k) != 1:
         raise ValueError("Use k = 5L-1 and a total coprime to k")
-    L = (k + 1) // 5
-    divisors = [i for i in range(1, L + 1) if L % i == 0]
-    weights = [(i, j) for i in divisors for j in divisors if L % (i*j) == 0]
+    weights = weight_pairs(k)
     allowed = set()
     for d in range(1, k):
         if gcd(d, k) != 1:
@@ -49,25 +55,31 @@ def maximum_factors(k, total):
     if 1 not in allowed:
         return -1
     factors = allowed - {1}
-    # If H is an allowed subgroup, total*H is allowed by complementarity.
-    # Repeat a generator for whole periods and append total to realize the count.
+    # If H is allowed, so is total*H by complementarity. Repeating a
+    # generator for whole periods and appending total gives ratios in H,
+    # total*H, or their inverses. None of them hits a negative weight ratio.
     if subgroup_survives(k, allowed, factors):
         return None
 
-    states = {(frozenset({1}), 1)}
+    weight_ratios = frozenset(i * pow(j, -1, k) % k for i, j in weight_pairs(k))
+    inverses = {g: pow(g, -1, k) for g in factors}
+    states = {(frozenset({1}), weight_ratios, 1)}
     maximum = -1
     length = 0
     while states:
-        if any(product == total for _, product in states):
+        if any(product == total for _, _, product in states):
             maximum = length
         following = set()
-        for subset_products, product in states:
+        for subset_products, ratios, product in states:
             for g in factors:
                 new = {g*x % k for x in subset_products}
                 if new <= allowed:
                     # Equality with the old set would put the subgroup of g
                     # in subset_products, so the union grows at every step.
-                    following.add((subset_products | new, product*g % k))
+                    updated = ratios | {x*g % k for x in ratios} | {
+                        x*inverses[g] % k for x in ratios}
+                    if k - 1 not in updated:
+                        following.add((subset_products | new, updated, product*g % k))
         states = following
         length += 1
     return maximum

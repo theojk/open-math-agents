@@ -25,18 +25,38 @@ Each pair has product dividing 2m and sum divisible by 9.
 from argparse import ArgumentParser
 from collections import Counter
 
-from sierpinski_h2_scan import divisors, h2_primes, prime_factors, verify
+from sierpinski_h2_scan import h2_primes, prime_factors, verify
 
 
 def two_terms(k, m):
-    square = m * m
-    exponents = {q: 2 * e for q, e in Counter(prime_factors(m)).items()}
-    for d in divisors(exponents):
-        if d > m or (m + d) % k:
-            continue
-        e = square // d
-        if (m + e) % k == 0:
-            return (m + d) // k, (m + e) // k
+    """Solve k/m = 1/u + 1/v, retaining one witness per residue pair.
+
+    For each occurrence of q in m, the two factors of m² can receive
+    (1,q²), (q,q), or (q²,1). Pairs with the same residues modulo k admit
+    the same future choices. When gcd(k,m)=1 the first residue determines
+    the second, so at most k states survive each step.
+    """
+    if m < 1:
+        return None
+    if 2*m % k == 0:
+        return 2*m // k, 2*m // k
+    pairs = {(1 % k, 1 % k): (1, 1)}
+    prefix = 1
+    for q in prime_factors(m):
+        prefix *= q
+        following = {}
+        for d, e in pairs.values():
+            for x, y in ((d, e*q*q), (d*q, e*q), (d*q*q, e)):
+                following.setdefault((x % k, y % k), (x, y))
+        target = -prefix % k
+        if (target, target) in following:
+            d, e = following[target, target]
+            # All remaining prime factors can be split evenly between d and e.
+            scale = m // prefix
+            u = scale * (prefix + d) // k
+            v = scale * (prefix + e) // k
+            return min(u, v), max(u, v)
+        pairs = following
     return None
 
 
