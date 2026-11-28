@@ -120,6 +120,72 @@ theorem unit_ratios {R S h k : ℤ} (hR : 0<R) (hS : 0<S) (hh : 0<h) (hk : 0<k)
   have h3 := mul_pos hR hS
   linarith only [hle,hkh,hsum,h1,h2,h3]
 
+
+/-- A fixed pair of reduced ratios cannot cover this progression in the
+original divisibility normal form. The two congruences can be imposed
+simultaneously when the 5-free part `R*S` is coprime to 5. -/
+theorem fixed_progression {p e R S k h : ℤ}
+    (he : e = 1 ∨ 5 ∣ e) (hR : 0<R) (hS : 0<S) (hk : 0<k) (hh : 0<h)
+    (hsum : k*h=e*R+S) (haway : 5*R*S ∣ p-1) (hat : 5*e ∣ p-21) :
+    ¬ (5*e*R*S ∣ p+k ∨ 5*e*R*S ∣ p*k+1) := by
+  obtain ⟨z,hz⟩ := haway
+  obtain ⟨j,hj⟩ := hat
+  intro H
+  have hb : 5*R*S ∣ k+1 := by
+    rcases H with ⟨u,hu⟩ | ⟨u,hu⟩
+    · exact ⟨e*u-z, by linarith only [hu,hz]⟩
+    · exact ⟨e*u-z*k, by linarith only [hu,congrArg (fun x : ℤ => x*k) hz]⟩
+  rcases he with he | ⟨E,hE⟩
+  · rw [he,one_mul] at hsum
+    exact unit_ratios hR hS hh hk hsum hb
+  obtain ⟨t,ht⟩ := hb
+  have htpos : 0<t := by
+    by_contra! hn
+    have H' := mul_nonpos_of_nonneg_of_nonpos (show 0 ≤ 5*R*S by positivity) hn
+    omega
+  have hn := fixed_ratios hE hR hS hh htpos hsum
+    (show k+1=5*t*R*S by rw [ht]; ring)
+  apply hn
+  rcases H with ⟨u,hu⟩ | ⟨u,hu⟩
+  · exact Or.inl ⟨R*S*u-j,by linarith only [hu,hj]⟩
+  · exact Or.inr ⟨R*S*u-j*k,by linarith only [hu,congrArg (fun x : ℤ => x*k) hj]⟩
+
+/-- The affine Type I identity with fixed `r,W,e` and weight `e*W`
+also misses the profile if the entire power of 5 is contained in the weight.
+Here `f*k=5*(e*W)*r²+1` and the progression would require
+`5*(e*W)*r ∣ p+f`. -/
+theorem affine_progression {p e W r f k : ℤ}
+    (he : e=1 ∨ 5 ∣ e) (hW : 0<W) (hr : 0<r) (hf : 0<f) (hk : 0<k)
+    (hprod : f*k=5*e*W*r^2+1) (haway : 5*W*r ∣ p-1) (hat : 5*e ∣ p-21) :
+    ¬ 5*e*W*r ∣ p+f := by
+  obtain ⟨z,hz⟩ := haway
+  obtain ⟨j,hj⟩ := hat
+  rintro ⟨u,hu⟩
+  let X := e*u-z
+  have hfx : f+1=5*W*r*X := by dsimp [X]; linarith only [hz,hu]
+  let Y := X*k-e*r
+  have hky : k+1=5*W*r*Y := by
+    dsimp [Y]
+    linarith only [congrArg (fun v : ℤ => v*k) hfx,hprod]
+  have pos {v a : ℤ} (ha : 0<a) (hv : a+1=5*W*r*v) : 0<v := by
+    by_contra! hn
+    have H := mul_nonpos_of_nonneg_of_nonpos (show 0 ≤ 5*W*r by positivity) hn
+    omega
+  have hx := pos hf hfx
+  have hy := pos hk hky
+  have hfy : f*Y=e*r+X := by
+    have H : (5*W*r)*(f*Y)=(5*W*r)*(e*r+X) := by
+      linarith only [congrArg (fun v : ℤ => f*v) hky,hprod,hfx]
+    exact mul_left_cancel₀ (show 5*W*r ≠ 0 by positivity) H
+  rcases he with he | ⟨E,hE⟩
+  · rw [he,one_mul] at hfy
+    exact unit_ratios hr hx hy hf hfy ⟨W,by rw [hfx]; ring⟩
+  have H := fixed_ratios hE hr hx hy hW hfy (show f+1=5*W*r*X from hfx)
+  exact H (Or.inl ⟨W*r*u-j,by linarith only [hu,hj]⟩)
+
+#print axioms fixed_progression
+#print axioms affine_progression
+
 #print axioms fixed_ratios
 #print axioms unit_ratios
 
