@@ -92,11 +92,10 @@ private theorem not_dvd_six_mul {k Q : ℕ} (hk5 : k % 5 = 4) (hQ : 0 < Q)
   apply ha5
   rwa [hab, Nat.mul_mod, hb5, Nat.mul_one, Nat.mod_mod] at hk5
 
-private theorem composite_of_dvd_add_one {p k : ℕ} (hp : 5 < p)
+private theorem composite_of_dvd_add_one {p k : ℕ}
     (hp4 : p % 4 = 1) (hp5 : p % 5 = 1) (hk5 : k % 5 = 4) (hd : k ∣ p + 1) :
-    ∃ N e : ℕ, 1 < N ∧ ¬ N.Prime ∧ p < 5 * N ∧ 5 * N ≤ 3 * p ∧
+    ∃ N e : ℕ, 1 < N ∧ ¬ N.Prime ∧ p < 5 * N ∧ 5 * N ≤ p + (p + 1) / 9 + 1 ∧
       e ∣ N ^ 2 ∧ (5 * N - p) ∣ N + e := by
-  have hp1 : 1 ≤ p := Nat.le_trans (by decide : 1 ≤ 5) (Nat.le_of_lt hp)
   obtain ⟨s, hs⟩ := hd
   let w := (k + 1) / 5
   have hw : 5 * w = k + 1 := by omega
@@ -112,17 +111,14 @@ private theorem composite_of_dvd_add_one {p k : ℕ} (hp : 5 < p)
     · simp at hs
     · simp only [Nat.mul_one] at hs
       omega
-  have hsle : s ≤ p := by
-    have h := Nat.mul_le_mul_right s (show 2 ≤ k by omega)
-    omega
+  have hsle : s ≤ (p + 1) / 9 := by
+    apply (Nat.le_div_iff_mul_le (by decide : 0 < 9)).mpr
+    rw [hs, mul_comm s 9]
+    exact Nat.mul_le_mul_right s (by omega)
   have hN : 5 * (w * s) = p + s + 1 := by
     rw [← Nat.mul_assoc, hw, Nat.add_mul, ← hs, Nat.one_mul]
     omega
-  have hhi : 5 * (w * s) ≤ 3 * p := by
-    rw [hN]
-    have := Nat.add_le_add (Nat.add_le_add_left hsle p) hp1
-    omega
-  refine ⟨w * s, w, ?_, ?_, by omega, hhi, ?_, ?_⟩
+  refine ⟨w * s, w, ?_, ?_, by omega, by omega, ?_, ?_⟩
   · have h := Nat.mul_le_mul_right s (show 1 ≤ w by omega)
     simp only [Nat.one_mul] at h
     omega
@@ -131,15 +127,15 @@ private theorem composite_of_dvd_add_one {p k : ℕ} (hp : 5 < p)
   · rw [show 5 * (w * s) - p = s + 1 by omega, ← Nat.mul_add_one]
     exact dvd_mul_left _ _
 
-/-- Under the two divisor-residue hypotheses, a prime first denominator
-satisfying either target yields a composite first denominator for the sum target. -/
-theorem composite_pivot_of_prime {p M d : ℕ} (hpmod : p % 278460 = 1)
+/-- Under the two divisor-residue hypotheses, the composite replacement comes
+from a divisor of `p + 1` at least nine. -/
+theorem small_composite_pivot_of_prime {p M d : ℕ} (hpmod : p % 278460 = 1)
     (hlinear : ∀ t : ℕ, 0 < t → t ∣ (p + 5) / 6 → t % 5 = 1)
     (hquadratic : ∀ t : ℕ, 0 < t → t ∣ (p ^ 2 + 5) / 6 → t % 5 = 1)
-    (hp : p.Prime) (hpgt : 5 < p) (hM : M.Prime)
+    (hp : p.Prime) (hM : M.Prime)
     (hlo : p < 5 * M) (hhi : 5 * M ≤ 3 * p)
     (hd : d ∣ M ^ 2) (ht : (5 * M - p) ∣ M + d ∨ (5 * M - p) ∣ 5 * d + 1) :
-    ∃ N e : ℕ, 1 < N ∧ ¬ N.Prime ∧ p < 5 * N ∧ 5 * N ≤ 3 * p ∧
+    ∃ N e : ℕ, 1 < N ∧ ¬ N.Prime ∧ p < 5 * N ∧ 5 * N ≤ p + (p + 1) / 9 + 1 ∧
       e ∣ N ^ 2 ∧ (5 * N - p) ∣ N + e := by
   have hp4 : p % 4 = 1 := by omega
   have hp5 : p % 5 = 1 := by omega
@@ -153,9 +149,27 @@ theorem composite_pivot_of_prime {p M d : ℕ} (hpmod : p % 278460 = 1)
   rcases htargets with h | h | h
   · rw [show p + 5 = 6 * ((p + 5) / 6) by omega] at h
     exact (not_dvd_six_mul hk5 (by omega) hlinear h).elim
-  · exact composite_of_dvd_add_one hpgt hp4 hp5 hk5 h
+  · exact composite_of_dvd_add_one hp4 hp5 hk5 h
   · rw [show p ^ 2 + 5 = 6 * ((p ^ 2 + 5) / 6) by omega] at h
     exact (not_dvd_six_mul hk5 (by omega) hquadratic h).elim
+
+/-- Under the two divisor-residue hypotheses, a prime first denominator
+satisfying either target yields a composite first denominator for the sum target. -/
+theorem composite_pivot_of_prime {p M d : ℕ} (hpmod : p % 278460 = 1)
+    (hlinear : ∀ t : ℕ, 0 < t → t ∣ (p + 5) / 6 → t % 5 = 1)
+    (hquadratic : ∀ t : ℕ, 0 < t → t ∣ (p ^ 2 + 5) / 6 → t % 5 = 1)
+    (hp : p.Prime) (hpgt : 5 < p) (hM : M.Prime)
+    (hlo : p < 5 * M) (hhi : 5 * M ≤ 3 * p)
+    (hd : d ∣ M ^ 2) (ht : (5 * M - p) ∣ M + d ∨ (5 * M - p) ∣ 5 * d + 1) :
+    ∃ N e : ℕ, 1 < N ∧ ¬ N.Prime ∧ p < 5 * N ∧ 5 * N ≤ 3 * p ∧
+      e ∣ N ^ 2 ∧ (5 * N - p) ∣ N + e := by
+  obtain ⟨N, e, hN, hNc, hl, hu, he, hs⟩ :=
+    small_composite_pivot_of_prime hpmod hlinear hquadratic hp hM hlo hhi hd ht
+  have hp2 := Nat.le_trans (by decide : 2 ≤ 5) hpgt.le
+  have hbound : p + (p + 1) / 9 + 1 ≤ 3 * p := by
+    have hdiv := Nat.div_le_self (p + 1) 9
+    omega
+  exact ⟨N, e, hN, hNc, hl, hu.trans hbound, he, hs⟩
 
 #print axioms prime_targets_iff
 #print axioms composite_pivot_of_prime
