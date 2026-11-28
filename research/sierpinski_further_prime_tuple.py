@@ -4,8 +4,8 @@ For q=q0+step*n and p=278460q+1, impose simultaneous primality on 683
 linear and two quadratic polynomials. Under that condition the 675 pairs
 from SierpinskiLargePrimeCofactor all miss, all twelve earlier quotient
 tests are neutral, and both offsets 29 and 34 miss even at the literal
-Type II first denominator. A different choice of denominator works for
-every member of the progression, by an explicit identity.
+Type II first denominator. Every member splits at the first denominator
+(p+24)/5 by SierpinskiOffset24.decomposition_on_1021.
 
 The checks of local admissibility and divisor residues are unconditional.
 Infinitely many simultaneous primes would follow from Schinzel's hypothesis H.
@@ -131,6 +131,10 @@ def verify():
         if not any(all(((a*t + b)*t + c) % ell for a, b, c in reduced) for t in range(ell)):
             raise ValueError(f"Local obstruction at prime {ell}")
     # Above the total degree, the union of the roots cannot fill the field.
+
+    # The offset-24 identity applies to the entire progression, regardless of primality.
+    if P_STEP % 1320 or P0 % 1320 != 1021:
+        raise ValueError("The offset-24 identity does not cover the progression")
 
     # k=(p+10)/612649, s=61265*k-1 gives 1+s=61265*k and 10*s=p+k.
     h = 61265
