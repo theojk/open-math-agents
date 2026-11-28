@@ -1,14 +1,14 @@
-/-
-The two divisibility cases use the Type I and Type II parametrizations of
-Carl Pomerance and Andreas Weingartner, *Exceptions to the Erdős–Straus–Schinzel
-conjecture*, Section 2 (https://doi.org/10.1007/s11139-025-01312-2).
--/
-
 import FormalConjectures.Wikipedia.SierpinskiEgyptianFractionConjecture
 import Mathlib.Data.Nat.GCD.Basic
 import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+
+/-!
+The two divisibility cases use the Type I and Type II parametrizations of
+Carl Pomerance and Andreas Weingartner, *Exceptions to the Erdős–Straus–Schinzel
+conjecture*, Section 2 (https://doi.org/10.1007/s11139-025-01312-2).
+-/
 
 namespace SierpinskiPrimeNormalForm
 
@@ -82,10 +82,38 @@ private theorem extract_quotient {r s x g a c : ℕ} (hr : 0 < r) (hs : 0 < s)
   rw [← hred]
   exact ⟨5 * r * s * g, by ring⟩
 
+/-- Sorted parameters recover all three denominators, including their common factors. -/
+def DenominatorForm (p : ℕ) (ds : List ℕ) : Prop :=
+  ∃ w r s k h : ℕ, 0 < w ∧ 0 < r ∧ 0 < s ∧ r ≤ s ∧ 0 < k ∧ 0 < h ∧ r+s=k*h ∧
+    ((5*w*r*s=p*k+1 ∧ ds.Perm [p*w*r*s, w*h*r, w*h*s]) ∨
+     (5*w*r*s=p+k ∧ ds.Perm [w*r*s, p*w*h*r, p*w*h*s]))
+
+private theorem sort_parameters {p w r s k h : ℕ} {ds : List ℕ}
+    (hw : 0<w) (hr : 0<r) (hs : 0<s) (hk : 0<k) (hh : 0<h) (hsum : r+s=k*h)
+    (types : (5*w*r*s=p*k+1 ∧ ds.Perm [p*w*r*s,w*h*r,w*h*s]) ∨
+      (5*w*r*s=p+k ∧ ds.Perm [w*r*s,p*w*h*r,p*w*h*s])) : DenominatorForm p ds := by
+  by_cases hrs : r ≤ s
+  · exact ⟨w,r,s,k,h,hw,hr,hs,hrs,hk,hh,hsum,types⟩
+  refine ⟨w,s,r,k,h,hw,hs,hr,by omega,hk,hh,by omega,?_⟩
+  rw [show 5*w*s*r=5*w*r*s by ring]
+  rcases types with ⟨he,hd⟩ | ⟨he,hd⟩
+  · refine Or.inl ⟨he,hd.trans ?_⟩
+    rw [show p*w*s*r=p*w*r*s by ring]
+    exact List.Perm.cons _ (List.Perm.swap _ _ _)
+  · refine Or.inr ⟨he,hd.trans ?_⟩
+    rw [show w*s*r=w*r*s by ring]
+    exact List.Perm.cons _ (List.Perm.swap _ _ _)
+
+private theorem transfer {p : ℕ} {ds es : List ℕ} (hp : ds.Perm es)
+    (he : DenominatorForm p es) : DenominatorForm p ds := by
+  obtain ⟨w,r,s,k,h,hw,hr,hs,hrs,hk,hh,he,ht⟩ := he
+  refine ⟨w,r,s,k,h,hw,hr,hs,hrs,hk,hh,he,?_⟩
+  exact ht.imp (fun ⟨eq,perm⟩ => ⟨eq,hp.trans perm⟩) (fun ⟨eq,perm⟩ => ⟨eq,hp.trans perm⟩)
+
 private theorem typeI {p x y z : ℕ} (hp : Nat.Prime p)
     (hx : 0 < x) (hy : 0 < y) (hz : 0 < z)
     (hpy : ¬ p ∣ y) (hpz : ¬ p ∣ z)
-    (he : Decomposition p (p * x) y z) : NormalForm p := by
+    (he : Decomposition p (p * x) y z) : DenominatorForm p [p*x,y,z] := by
   obtain ⟨g, r, s, hg, hrs, rfl, rfl⟩ :=
     Nat.exists_coprime' (Nat.gcd_pos_of_pos_left z hy)
   have hr : 0 < r := Nat.pos_of_ne_zero (by rintro rfl; simp at hy)
@@ -103,7 +131,7 @@ private theorem typeI {p x y z : ℕ} (hp : Nat.Prime p)
       _ = 5 * (p * x) * (r * g) * (s * g) := by ring
       _ = _ := he
       _ = _ := by ring
-  obtain ⟨w, hw, _, hwe, hd⟩ :=
+  obtain ⟨w, hw, hxw, hwe, hd⟩ :=
     extract_quotient hr hs hx
       ((hp.coprime_iff_not_dvd.mpr hprs).symm.mul_right (coprime_mul_sum hrs)) hred
   simp only [one_mul] at hwe hd
@@ -129,12 +157,16 @@ private theorem typeI {p x y z : ℕ} (hp : Nat.Prime p)
     apply Nat.eq_of_mul_eq_mul_left hp.pos
     rw [← hth, hk, mul_assoc]
   have hkpos : 0 < k := Nat.pos_of_ne_zero (by rintro rfl; simp at hsum; omega)
-  refine ⟨r, s, k, hr, hs, hkpos, ⟨h, hsum⟩, Or.inr ⟨w, ?_⟩⟩
-  rw [← hk, ht]
+  apply sort_parameters hw hr hs hkpos (Nat.pos_of_ne_zero (by intro hz0; simp [hz0] at hsum; omega)) hsum
+  refine Or.inl ⟨?_,?_⟩
+  · rw [show 5*w*r*s=5*r*s*w by ring, ← hk, ht]
+  · rw [hxw,hh]
+    simp only [mul_comm, mul_left_comm]
+    exact List.Perm.refl _
 
 private theorem typeII {p x y z : ℕ} (hp : Nat.Prime p)
     (hx : 0 < x) (hy : 0 < y) (hz : 0 < z) (hpx : ¬ p ∣ x)
-    (he : Decomposition p x (p * y) (p * z)) : NormalForm p := by
+    (he : Decomposition p x (p * y) (p * z)) : DenominatorForm p [x,p*y,p*z] := by
   obtain ⟨g, r, s, hg, hrs, rfl, rfl⟩ :=
     Nat.exists_coprime' (Nat.gcd_pos_of_pos_left z hy)
   have hr : 0 < r := Nat.pos_of_ne_zero (by rintro rfl; simp at hy)
@@ -170,8 +202,12 @@ private theorem typeII {p x y z : ℕ} (hp : Nat.Prime p)
     intro hzero
     simp [hzero] at hsum
     omega)
-  refine ⟨r, s, k, hr, hs, hkpos, ⟨h, hsum⟩, Or.inl ⟨w, ?_⟩⟩
-  simpa [add_comm] using hk
+  apply sort_parameters hw hr hs hkpos (Nat.pos_of_ne_zero (by intro hz0; simp [hz0] at hsum; omega)) hsum
+  refine Or.inr ⟨?_,?_⟩
+  · rw [show 5*w*r*s=5*r*s*w by ring, ← hk, add_comm]
+  · rw [hxw,hh]
+    simp only [mul_comm, mul_left_comm]
+    exact List.Perm.refl _
 
 private theorem no_all_multiples {p x y z : ℕ} (hp : 0 < p)
     (hx : 0 < x) (hy : 0 < y) (hz : 0 < z)
@@ -194,9 +230,12 @@ private theorem no_all_multiples {p x y z : ℕ} (hp : 0 < p)
   have : 0 < x * y * z := by positivity
   omega
 
-theorem normalForm_of_decomposition {p x y z : ℕ} (hp : Nat.Prime p) (hp5 : 5 < p)
+theorem denominators_of_decomposition {p x y z : ℕ} (hp : Nat.Prime p) (hp5 : 5 < p)
     (hx : 0 < x) (hy : 0 < y) (hz : 0 < z) (he : Decomposition p x y z) :
-    NormalForm p := by
+    DenominatorForm p [x,y,z] := by
+  have swap : [x,y,z].Perm [y,x,z] := List.Perm.swap _ _ _
+  have rotate : [x,y,z].Perm [z,x,y] :=
+    (List.Perm.cons x (List.Perm.swap _ _ _)).trans (List.Perm.swap _ _ _)
   have hprod : p ∣ x * y * z := by
     have h5 : ¬ p ∣ 5 := fun hd => (not_le_of_gt hp5) (Nat.le_of_dvd (by decide) hd)
     apply (hp.dvd_mul.mp ?_).resolve_left h5
@@ -224,22 +263,43 @@ theorem normalForm_of_decomposition {p x y z : ℕ} (hp : Nat.Prime p) (hp5 : 5 
       (by simpa only [ha, hb, hc] using he)).elim
   · obtain ⟨a, ha⟩ := dx
     obtain ⟨b, hb⟩ := dy
+    apply transfer rotate
+    rw [ha,hb]
     exact typeII hp hz (hx' ha) (hy' hb) dz (by simpa only [ha, hb] using hzxy)
   · obtain ⟨a, ha⟩ := dx
     obtain ⟨c, hc⟩ := dz
+    apply transfer swap
+    rw [ha,hc]
     exact typeII hp hy (hx' ha) (hz' hc) dy (by simpa only [ha, hc] using hyxz)
   · obtain ⟨a, ha⟩ := dx
+    rw [ha]
     exact typeI hp (hx' ha) hy hz dy dz (by simpa only [ha] using he)
   · obtain ⟨b, hb⟩ := dy
     obtain ⟨c, hc⟩ := dz
+    rw [hb,hc]
     exact typeII hp hx (hy' hb) (hz' hc) dx (by simpa only [hb, hc] using he)
   · obtain ⟨b, hb⟩ := dy
+    apply transfer swap
+    rw [hb]
     exact typeI hp (hy' hb) hx hz dx dz (by simpa only [hb] using hyxz)
   · obtain ⟨c, hc⟩ := dz
+    apply transfer rotate
+    rw [hc]
     exact typeI hp (hz' hc) hx hy dx dy (by simpa only [hc] using hzxy)
   · rcases hp.dvd_mul.mp hprod with dxy | d
     · exact ((hp.dvd_mul.mp dxy).elim dx dy).elim
     · exact (dz d).elim
+
+theorem normalForm_of_decomposition {p x y z : ℕ} (hp : Nat.Prime p) (hp5 : 5 < p)
+    (hx : 0 < x) (hy : 0 < y) (hz : 0 < z) (he : Decomposition p x y z) :
+    NormalForm p := by
+  obtain ⟨w,r,s,k,h,_,hr,hs,_,hk,_,hsum,ht⟩ := denominators_of_decomposition hp hp5 hx hy hz he
+  refine ⟨r,s,k,hr,hs,hk,⟨h,hsum⟩,?_⟩
+  rcases ht with ⟨H,_⟩ | ⟨H,_⟩
+  · exact Or.inr ⟨w,by rw [← H]; ring⟩
+  · exact Or.inl ⟨w,by rw [← H]; ring⟩
+
+#print axioms denominators_of_decomposition
 
 theorem decomposition_iff_normalForm {p : ℕ} (hp : Nat.Prime p) (hp5 : 5 < p) :
     (∃ x y z : ℕ, 0 < x ∧ 0 < y ∧ 0 < z ∧ Decomposition p x y z) ↔ NormalForm p := by
