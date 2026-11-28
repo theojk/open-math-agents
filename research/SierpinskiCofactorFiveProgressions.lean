@@ -251,6 +251,31 @@ theorem normalForm_of_five_adic_lifts {n : ℕ}
     rw [he]
     certI (15625), (997974571391 + 1646157056544*t), (9852744), (101289 + 167076*t), (19)
 
+/-- A factor 19 gives a lift in the remaining coarse class n = 0 modulo 5. -/
+theorem normalForm_of_index_eighty {n : ℕ} (h : n%95=80) :
+    NormalForm (3341521+20884500*n) := by
+  let t := n/95
+  have he : n=80+95*t := by dsimp [t]; omega
+  rw [he]
+  certI (190), (26010251 + 30825522*t), (369), (70489 + 83538*t), (25)
+
+/-- The residue restrictions that a counterexample in this progression
+would still have to satisfy. -/
+def Remaining (n : ℕ) : Prop :=
+  n%1247 ∈ exceptions ∧ n%5≠1 ∧ n%125≠78 ∧ n%15125≠7492 ∧ n%11875≠7199 ∧ n%95≠80
+
+theorem normalForm_of_not_remaining {n : ℕ} (hp : (3341521+20884500*n).Prime)
+    (hn : ¬ Remaining n) : NormalForm (3341521+20884500*n) := by
+  by_contra h
+  exact hn ⟨Classical.byContradiction fun h' => h (normalForm_of_outside n hp h'),
+    fun h' => h (normalForm_of_index_one h'),
+    fun h' => h (normalForm_of_five_adic_lifts (Or.inl h')),
+    fun h' => h (normalForm_of_five_adic_lifts (Or.inr (Or.inl h'))),
+    fun h' => h (normalForm_of_five_adic_lifts (Or.inr (Or.inr h'))),
+    fun h' => h (normalForm_of_index_eighty h')⟩
+
+#print axioms normalForm_of_not_remaining
+#print axioms normalForm_of_index_eighty
 #print axioms normalForm_of_five_adic_lifts
 #print axioms normalForm_mod_5625
 #print axioms normalForm_of_index_one
