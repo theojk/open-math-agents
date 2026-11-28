@@ -18,6 +18,93 @@ local macro "certI " r:term "," s:term "," k:term "," h:term "," w:term : tactic
   `(tactic| exact ⟨$r, $s, $k, by positivity, by positivity, by positivity,
     ⟨$h, by ring⟩, Or.inr ⟨$w, by ring⟩⟩)
 
+private theorem cover19 (r u : ℕ) (hr : r < 19) :
+    NormalForm (candidate (r + 19 * u)) ∨ r ∈ [7, 12, 17] := by
+  unfold candidate
+  interval_cases r
+  · left
+    certI (35), (1124560 + 133541460 * u), (1119), (1005 + 119340 * u), (19)
+  · left
+    certII (1), (4845208 + 79361100 * u), (19), (255011 + 4176900 * u), (1)
+  · left
+    certII (2), (4511054 + 39680550 * u), (19), (237424 + 2088450 * u), (1)
+  · left
+    certI (5), (6113223 + 36756720 * u), (44), (138937 + 835380 * u), (19)
+  · left
+    certI (950), (6749167 + 30825522 * u), (369), (18293 + 83538 * u), (1)
+  · left
+    certI (95), (15654142 + 57641220 * u), (69), (226873 + 835380 * u), (1)
+  · left
+    certII (4), (6432427 + 19840275 * u), (19), (338549 + 1044225 * u), (1)
+  · exact Or.inr (by decide)
+  · left
+    certI (19), (25114161 + 58476600 * u), (14), (1793870 + 4176900 * u), (1)
+  · left
+    certII (5), (7671259 + 15912000 * u), (479454 + 994500 * u), (16), (1)
+  · left
+    certI (95), (27651254 + 51710022 * u), (619), (44671 + 83538 * u), (10)
+  · left
+    certI (23307104 + 39680550 * u), (285905817149115 + 973514387295450 * u + 828708446475000 * u ^ 2), (285905840456219 + 973514426976000 * u + 828708446475000 * u ^ 2), (1), (2)
+  · exact Or.inr (by decide)
+  · left
+    certI (19), (373203818 + 538820100 * u), (129), (2893053 + 4176900 * u), (1)
+  · left
+    certII (1), (29572454 + 39680550 * u), (19), (1556445 + 2088450 * u), (2)
+  · left
+    certI (1615), (139935306 + 175380660 * u), (3569), (39209 + 49140 * u), (1)
+  · left
+    certII (2), (16874677 + 19840275 * u), (19), (888141 + 1044225 * u), (2)
+  · exact Or.inr (by decide)
+  · left
+    certI (18963127 + 19840275 * u), (378526492213851 + 792070831822725 * u + 414354223237500 * u ^ 2), (189263255588489 + 396035425831500 * u + 207177111618750 * u ^ 2), (2), (2)
+
+private theorem cover23 (r u : ℕ) (hr : r < 23) :
+    NormalForm (candidate (r + 23 * u)) ∨ r ∈ [1, 2, 9, 21] := by
+  unfold candidate
+  interval_cases r
+  · left
+    certII (10), (33527 + 4819500 * u), (11179 + 1606500 * u), (3), (2)
+  · exact Or.inr (by decide)
+  · exact Or.inr (by decide)
+  · left
+    certI (1), (23), (4), (6), (2295479 + 16707600 * u)
+  · left
+    certII (1), (2482274 + 13724100 * u), (69), (35975 + 198900 * u), (7)
+  · left
+    certI (23), (8433706 + 37592100 * u), (9), (937081 + 4176900 * u), (1)
+  · left
+    certII (1), (23), (24), (1), (1118683 + 4176900 * u)
+  · left
+    certI (1242), (6489396 + 20845825 * u), (539), (12042 + 38675 * u), (2)
+  · left
+    certI (23), (66438135 + 187264350 * u), (269), (246982 + 696150 * u), (6)
+  · exact Or.inr (by decide)
+  · left
+    certII (2), (3031237 + 6862050 * u), (69), (43931 + 99450 * u), (7)
+  · left
+    certI (23), (99308522 + 204668100 * u), (49), (2026705 + 4176900 * u), (1)
+  · left
+    certII (14), (3627937 + 6862050 * u), (69), (52579 + 99450 * u), (1)
+  · left
+    certII (2), (27484009 + 48034350 * u), (69), (398319 + 696150 * u), (1)
+  · left
+    certI (23), (138861949 + 225552600 * u), (54), (2571518 + 4176900 * u), (1)
+  · left
+    certI (23), (809417845 + 1228008600 * u), (294), (2753122 + 4176900 * u), (1)
+  · left
+    certII (7), (9642674 + 13724100 * u), (69), (139749 + 198900 * u), (1)
+  · left
+    certII (3), (11945944 + 16011450 * u), (299), (39953 + 53550 * u), (2)
+  · left
+    certII (1), (23), (4), (6), (3297935 + 4176900 * u)
+  · left
+    certI (1242), (922045700 + 1106839825 * u), (28619), (32218 + 38675 * u), (2)
+  · left
+    certI (23), (36001246 + 41072850 * u), (59), (610191 + 696150 * u), (6)
+  · exact Or.inr (by decide)
+  · left
+    certII (1), (92560118 + 96068700 * u), (69), (1341451 + 1392300 * u), (1)
+
 private theorem cover29 (r u : ℕ) (hr : r < 29) :
     NormalForm (candidate (r + 29 * u)) ∨ r ∈ [1, 16, 24, 25] := by
   unfold candidate
@@ -251,6 +338,56 @@ theorem normalForm_of_five_adic_lifts {n : ℕ}
     rw [he]
     certI (15625), (997974571391 + 1646157056544*t), (9852744), (101289 + 167076*t), (19)
 
+/-- A factor 19 gives a lift in the remaining coarse class n = 0 modulo 5. -/
+theorem normalForm_of_index_eighty {n : ℕ} (h : n%95=80) :
+    NormalForm (3341521+20884500*n) := by
+  let t := n/95
+  have he : n=80+95*t := by dsimp [t]; omega
+  rw [he]
+  certI (190), (26010251 + 30825522*t), (369), (70489 + 83538*t), (25)
+
+/-- The residue restrictions that a counterexample in this progression
+would still have to satisfy. -/
+def Remaining (n : ℕ) : Prop :=
+  n%1247 ∈ exceptions ∧ n%5≠1 ∧ n%125≠78 ∧ n%15125≠7492 ∧ n%11875≠7199 ∧ n%95≠80
+
+theorem normalForm_of_not_remaining {n : ℕ} (hp : (3341521+20884500*n).Prime)
+    (hn : ¬ Remaining n) : NormalForm (3341521+20884500*n) := by
+  by_contra h
+  exact hn ⟨Classical.byContradiction fun h' => h (normalForm_of_outside n hp h'),
+    fun h' => h (normalForm_of_index_one h'),
+    fun h' => h (normalForm_of_five_adic_lifts (Or.inl h')),
+    fun h' => h (normalForm_of_five_adic_lifts (Or.inr (Or.inl h'))),
+    fun h' => h (normalForm_of_five_adic_lifts (Or.inr (Or.inr h'))),
+    fun h' => h (normalForm_of_index_eighty h')⟩
+
+/-- A possible failure must satisfy the prior restrictions and both
+of the extra congruence tests. -/
+theorem restrictions {n : ℕ} (hp : (3341521+20884500*n).Prime)
+    (hn : ¬ NormalForm (3341521+20884500*n)) :
+    Remaining n ∧ n%19 ∈ [12,17] ∧ n%23 ∈ [1,9,21] := by
+  have h19 := cover19 (n%19) (n/19) (Nat.mod_lt _ (by decide))
+  have h23 := cover23 (n%23) (n/23) (Nat.mod_lt _ (by decide))
+  rw [Nat.mod_add_div] at h19 h23
+  have h19' := h19.resolve_left hn
+  have h23' := h23.resolve_left hn
+  have avoid (d : ℕ) (hd : d=19 ∨ d=23) : ¬ d ∣ (3341521+20884500*n) := by
+    intro h
+    rcases (Nat.dvd_prime hp).mp h with h1 | h2 <;> omega
+  have a19 : n%19≠7 := by
+    intro h
+    apply avoid 19 (Or.inl rfl)
+    exact Nat.dvd_of_mod_eq_zero (by omega)
+  have a23 : n%23≠2 := by
+    intro h
+    apply avoid 23 (Or.inr rfl)
+    exact Nat.dvd_of_mod_eq_zero (by omega)
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at h19' h23' ⊢
+  exact ⟨Classical.byContradiction (fun h' => hn (normalForm_of_not_remaining hp h')), by tauto, by tauto⟩
+
+#print axioms restrictions
+#print axioms normalForm_of_not_remaining
+#print axioms normalForm_of_index_eighty
 #print axioms normalForm_of_five_adic_lifts
 #print axioms normalForm_mod_5625
 #print axioms normalForm_of_index_one
