@@ -219,6 +219,19 @@ theorem normalForm_of_outside (n : ℕ) (hp : Nat.Prime (3341521 + 20884500 * n)
   exact (hout (combine ⟨n % 1247, Nat.mod_lt _ (by decide)⟩ (from29 ▸ hm29)
     (from43 ▸ hm43) (from29 ▸ a29) (from43 ▸ a43) h1 h2 h3)).elim
 
+/-- A single affine identity covers one fifth of every exceptional
+class modulo 1247. It also applies to any p in this class modulo 5625. -/
+theorem normalForm_mod_5625 {p : ℕ} (h : p % 5625 = 4771) : NormalForm p := by
+  let t := p/5625
+  have he : p=4771+5625*t := by dsimp [t]; omega
+  rw [he]
+  certI (75), (419 + 494*t), (494), (1+t), (15)
+
+theorem normalForm_of_index_one {n : ℕ} (h : n%5=1) :
+    NormalForm (3341521+20884500*n) := normalForm_mod_5625 (by omega)
+
+#print axioms normalForm_mod_5625
+#print axioms normalForm_of_index_one
 #print axioms normalForm_of_outside
 
 end SierpinskiCofactorFiveProgressions
