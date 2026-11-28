@@ -6,7 +6,7 @@ Let $p>5$ and $Q$ be primes with $p=5aQ-4$, and assume every divisor of $aQ$ is 
 $$
 5wu^2+4\mid v(2u+vQ).
 $$
-Equivalently, test the positive divisors $b$ of $a^2$ for $5b+4\mid a(5aQ-8)$. Each successful triple gives first denominator $A+wu^2$, with $A=aQ$. Both remaining denominators are multiples of $Q$. This criterion leaves open the decompositions in which all three denominators are coprime to $Q$.
+Equivalently, test the positive divisors $b$ of $a^2$ for $5b+4\mid a(5aQ-8)$. Each successful triple gives first denominator $A+wu^2$, with $A=aQ$. Both remaining denominators are multiples of $Q$. The Lean theorem `carries_iff` proves both directions for the original denominators in any order. [Classification](SierpinskiLargeHeadDenominators.lean).
 
 ## Constructing the denominators
 
@@ -46,6 +46,8 @@ $
 M=aQ+b,\qquad Y=\frac{pM+4b}{F},\qquad Z=\frac{pMY}{4b}.
 $
 
+The Lean theorem `denominator_identities` verifies the two integer equations that determine $Y$ and $Z$. [Uniqueness at a fixed shift](SierpinskiTypeIUniqueness.lean).
+
 ## The head $A=5Q$
 
 On the cofactor-five progression $Q\equiv133661\bmod835380$ we have $Q\equiv2\bmod9$. The three factorizations $wuv=5$ reduce the criterion to two classes,
@@ -53,3 +55,5 @@ $$
 Q\equiv-2\bmod29 \quad\text{or}\quad Q\equiv-10\bmod129.
 $$
 The third factorization requires $2+5Q\equiv0\bmod9$, which fails. For example, $Q=1178854841$ and $p=29471371021$ are prime and the first class applies. The smallest denominator is $5894274210$. [Prime certificates and the three denominators](SierpinskiHeadPrimeSplit.lean).
+
+Write $p=3341521+20884500n$ and $Q=133661+835380n$. In the fifteen remaining classes of $n\bmod1247$, every possible decomposition has all three denominators coprime to $Q$. Each class has explicit solutions whenever $n\equiv1\pmod5$, $n\equiv78\pmod{125}$, $n\equiv7492\pmod{15125}$ or $n\equiv7199\pmod{11875}$. [Exclusion of multiples of $Q$](SierpinskiLargeHeadDenominators.lean) and [positive constructions](SierpinskiCofactorFiveProgressions.lean).
