@@ -59,7 +59,7 @@ private theorem eval_pos (u : ℕ) {as : List ℕ} (h : 0 < as.headD 0) : 0 < ev
     change 0 < a at h
     exact Nat.lt_of_lt_of_le h (Nat.le_add_right _ _)
 
-private structure Row where
+structure Row where
   period : ℕ
   residue : ℕ
   typeI : Bool
@@ -115,7 +115,7 @@ private instance (rows : List Row) (n : ℕ) : Decidable (Hit rows n) := by
   unfold Hit
   infer_instance
 
-private structure Stage where
+structure Stage where
   ell : ℕ
   remain : List ℕ
   rows : List Row
@@ -162,41 +162,44 @@ private theorem Stage.advance {B n m : ℕ} {prev : List ℕ} {s : Stage}
     exact Row.sound hvalid (n / row.period)
   · exact Or.inr next
 
-private def modulus : List Stage → ℕ
+def modulus : List Stage → ℕ
   | [] => 1
   | s :: ss => s.ell * modulus ss
 
-private def CoverValid (B m : ℕ) (prev : List ℕ) : List Stage → Prop
-  | [] => prev = []
-  | s :: ss => s.Valid B m prev ∧ CoverValid B (m * s.ell) s.remain ss
+/-- Each stage covers or forwards every viable residue, ending at the specified list. -/
+def CoverValid (B m : ℕ) (prev : List ℕ) (stages : List Stage)
+    (terminal : List ℕ := []) : Prop :=
+  match stages with
+  | [] => prev = terminal
+  | s :: ss => s.Valid B m prev ∧ CoverValid B (m * s.ell) s.remain ss terminal
 
-private instance (B m : ℕ) (prev : List ℕ) (stages : List Stage) :
-    Decidable (CoverValid B m prev stages) := by
+instance (B m : ℕ) (prev : List ℕ) (stages : List Stage) (terminal : List ℕ) :
+    Decidable (CoverValid B m prev stages terminal) := by
   induction stages generalizing m prev with
   | nil =>
-    change Decidable (prev = [])
+    change Decidable (prev = terminal)
     infer_instance
   | cons s ss ih =>
-    change Decidable (s.Valid B m prev ∧ CoverValid B (m * s.ell) s.remain ss)
+    change Decidable (s.Valid B m prev ∧ CoverValid B (m * s.ell) s.remain ss terminal)
     exact @instDecidableAnd _ _ (inferInstance) (ih _ _)
 
-private theorem cover_sound {B n m : ℕ} {prev : List ℕ} {stages : List Stage}
-    (h : CoverValid B m prev stages) (hm : 0 < m) (hprev : n % m ∈ prev)
+private theorem cover_sound {B n m : ℕ} {prev terminal : List ℕ} {stages : List Stage}
+    (h : CoverValid B m prev stages terminal) (hm : 0 < m) (hprev : n % m ∈ prev)
     (hp : (1 + B * n).Prime)
     (hindex : ∀ ell, ell ∣ modulus stages → 1 < ell → n % ell = 0 → n = ell) :
-    NormalForm (1 + B * n) := by
+    NormalForm (1 + B * n) ∨ n % (m * modulus stages) ∈ terminal := by
   induction stages generalizing m prev with
   | nil =>
-    change prev = [] at h
-    subst prev
-    exact (List.not_mem_nil hprev).elim
+    change prev = terminal at h
+    exact Or.inr (by simpa [modulus, h] using hprev)
   | cons s ss ih =>
-    change s.Valid B m prev ∧ CoverValid B (m * s.ell) s.remain ss at h
+    change s.Valid B m prev ∧ CoverValid B (m * s.ell) s.remain ss terminal at h
     obtain ⟨hstage, hrest⟩ := h
     have hdetails := hstage
     rcases hdetails with ⟨hell, hB, hperiod, hresidue, hfinite, _, _⟩
     by_cases hn : n % s.ell = 0
     · have he := hindex s.ell (dvd_mul_right _ _) hell hn
+      left
       simpa [he, hperiod, hresidue] using Row.sound hfinite 0
     · have hpmod : (1 + B * n) % s.ell ≠ 0 := by
         intro hz
@@ -205,26 +208,36 @@ private theorem cover_sound {B n m : ℕ} {prev : List ℕ} {stages : List Stage
         have hBn : B ≤ B * n := by simpa using Nat.mul_le_mul_left B hnpos
         omega
       rcases Stage.advance hstage hm hprev hn hpmod with hform | hnext
-      · exact hform
-      · apply ih hrest (Nat.mul_pos hm (by omega)) hnext
-        intro ell hd
-        exact hindex ell (hd.trans (dvd_mul_left _ _))
+      · exact Or.inl hform
+      · simpa only [modulus, ← Nat.mul_assoc] using
+          ih hrest (Nat.mul_pos hm (by omega)) hnext
+            (fun ell hd => hindex ell (hd.trans (dvd_mul_left _ _)))
+
+/-- A prime or coprime cofactor has a normal form unless it reaches a terminal residue. -/
+theorem cover_prime_or_coprime {B n : ℕ} {stages : List Stage} {terminal : List ℕ}
+    (h : CoverValid B 1 [0] stages terminal) (hp : (1 + B * n).Prime)
+    (hn : n.Prime ∨ n.Coprime (modulus stages)) :
+    NormalForm (1 + B * n) ∨ n % modulus stages ∈ terminal := by
+  have hindex (ell : ℕ) (hd : ell ∣ modulus stages) (hell : 1 < ell)
+      (hz : n % ell = 0) : n = ell := by
+    have hne : ell ≠ 1 := by omega
+    have hdiv := Nat.dvd_of_mod_eq_zero hz
+    rcases hn with hn | hc
+    · exact (((Nat.dvd_prime hn).mp hdiv).resolve_left hne).symm
+    · have hg := Nat.dvd_gcd hdiv hd
+      rw [hc.gcd_eq_one] at hg
+      exact (hne (Nat.dvd_one.mp hg)).elim
+  simpa only [one_mul] using cover_sound h (by decide) (by simp [Nat.mod_one]) hp hindex
 
 private theorem cover_coprime {B n : ℕ} {stages : List Stage}
     (h : CoverValid B 1 [0] stages) (hp : (1 + B * n).Prime)
-    (hc : n.Coprime (modulus stages)) : NormalForm (1 + B * n) := by
-  apply cover_sound h (by decide) (by simp [Nat.mod_one]) hp
-  intro ell hd hell hz
-  have hg := Nat.dvd_gcd (Nat.dvd_of_mod_eq_zero hz) hd
-  rw [hc.gcd_eq_one] at hg
-  exact False.elim ((show ell ≠ 1 by omega) (Nat.dvd_one.mp hg))
+    (hc : n.Coprime (modulus stages)) : NormalForm (1 + B * n) :=
+  (cover_prime_or_coprime h hp (Or.inr hc)).resolve_right (by simp)
 
 private theorem cover_prime {B n : ℕ} {stages : List Stage}
     (h : CoverValid B 1 [0] stages) (hp : (1 + B * n).Prime)
-    (hn : n.Prime) : NormalForm (1 + B * n) := by
-  apply cover_sound h (by decide) (by simp [Nat.mod_one]) hp
-  intro ell _ hell hz
-  exact (((Nat.dvd_prime hn).mp (Nat.dvd_of_mod_eq_zero hz)).resolve_left (by omega)).symm
+    (hn : n.Prime) : NormalForm (1 + B * n) :=
+  (cover_prime_or_coprime h hp (Or.inl hn)).resolve_right (by simp)
 
 -- The rows encode the period, residue, type-I flag, and coefficients of r, s, k, h, w.
 set_option maxRecDepth 4096
