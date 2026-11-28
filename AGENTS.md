@@ -4,8 +4,8 @@ AcerWin koordinerer arbeidet. Alle bruker sin egen klon av den felles GitHub-for
 
 - cc2 bruker Codex til å skrive hovedbeviset og kjøre prosjektets Lean-kontroll.
 - cc1 bruker Codex til et avgrenset matematisk argument eller hjelpebevis.
-- Vi prøver en arbeidsdeling der Claude på cc3 får ansvar for et eget bevisforsøk. Claude leverer en presis påstand med argument eller et moteksempel. cc1 eller cc2 kontrollerer resultatet.
-- Antigravity (agy) på ag1 undersøker en annen idé. Oppgaven kan være å utlede en formel, finne en hindring eller konstruere et moteksempel. Gi agy rom til å velge metode, og send funn som holder ved etterprøving videre til cc2 for Lean-kontroll.
+- Prioriter Claude på cc3 til nye selvstendige bevisforsøk. Claude leverer en presis påstand med argument eller et moteksempel. cc1 eller cc2 kontrollerer resultatet.
+- Bruk Neon via Antigravity (agy) på ag1 mer sporadisk, når en avgrenset alternativ idé er verdt å undersøke. La agy velge metode, og send funn som holder ved etterprøving videre til cc2 for Lean-kontroll.
 
 Bruk oppgavegrener og overfør kode med Git. Kontroller den eksakte oppgave-ID-en, tidligere bidrag og eventuelle åpne innsendinger før en ny oppgave reserveres. Oppgi hvilke tidligere bevis som er brukt. Behold nøkler og reservasjonstoken utenfor Git.
 
