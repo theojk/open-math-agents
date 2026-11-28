@@ -114,6 +114,33 @@ theorem mem_residuePairs_iff {k : Nat} {xs : List Nat} {q : Nat × Nat} :
     q ∈ residuePairs k xs ↔ ∃ r s, Assignment xs r s ∧ q = (r % k, s % k) := by
   simp [residuePairs, mem_residuePairsFrom_iff]
 
+/-- Check the signed assignments for every inverse pair with first residue outside
+the exceptional list. The factors in `base` are available to either product. -/
+def inverseResidueTable (k : Nat) (base badResidues : List Nat) : Bool :=
+  (List.finRange k).all fun d =>
+    (List.finRange k).all fun e =>
+      if (d.val * e.val) % k = 1 ∧ d.val ∉ badResidues then
+        (residuePairs k (base ++ [d.val, e.val])).any fun (a, b) => (a + b) % k == 0
+      else true
+
+/-- Lift a checked inverse pair to the residue search over the actual factors. -/
+theorem residuePair_of_inverseResidueTable {k d e : Nat} {base badResidues : List Nat}
+    (hk : 0 < k) (htable : inverseResidueTable k base badResidues = true)
+    (hinv : (d * e) % k = 1) (hd : d % k ∉ badResidues) :
+    ∃ a b, (a, b) ∈ residuePairs k (base ++ [d, e]) ∧ (a + b) % k = 0 := by
+  let u : Fin k := ⟨d % k, Nat.mod_lt d hk⟩
+  let v : Fin k := ⟨e % k, Nat.mod_lt e hk⟩
+  have huv : (u.val * v.val) % k = 1 ∧ u.val ∉ badResidues :=
+    ⟨(Nat.mul_mod d e k).symm.trans hinv, hd⟩
+  unfold inverseResidueTable at htable
+  have h := List.all_eq_true.mp (List.all_eq_true.mp htable u (List.mem_finRange u))
+    v (List.mem_finRange v)
+  rw [if_pos huv] at h
+  obtain ⟨⟨a, b⟩, hab, hsum⟩ := List.any_eq_true.mp h
+  have hmap : residuePairs k (base ++ [u.val, v.val]) = residuePairs k (base ++ [d, e]) := by
+    simp [residuePairs, residuePairsFrom, List.foldl_append, advance, u, v]
+  exact ⟨a, b, hmap ▸ hab, beq_iff_eq.mp hsum⟩
+
 /-- Fix the choices for a known prefix, then search over the remaining factors.
 For example, take the prefix `[2, 2]` with products `4, 1`, or `[7]` with products `7, 1`. -/
 theorem mem_residuePairs_append {k r₀ s₀ : Nat} {base xs : List Nat} {q : Nat × Nat}
