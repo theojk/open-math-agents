@@ -1,0 +1,55 @@
+# When a large prime in the head can divide a denominator
+
+Let $p>5$ and $Q$ be primes with $p=5aQ-4$, and assume every divisor of $aQ$ is $1\bmod4$. In particular $a,Q$ are odd, $Q\equiv1\bmod4$, and $p\equiv1\bmod5$. Suppose $Q>200a^2$.
+
+**Criterion.** A three-term decomposition of $5/p$ with at least one denominator divisible by $Q$ exists exactly when there are positive $w,u,v$ with $wuv=a$ and
+$$
+5wu^2+4\mid v(2u+vQ).
+$$
+Equivalently, test the positive divisors $b$ of $a^2$ for $5b+4\mid a(5aQ-8)$. Each successful triple gives first denominator $A+wu^2$, with $A=aQ$. Both remaining denominators are multiples of $Q$. This criterion leaves open the decompositions in which all three denominators are coprime to $Q$.
+
+## Constructing the denominators
+
+For such a triple put $F=5wu^2+4$, $r=(u+vQ)/2$, $k=(5wr^2+1)/F$, $h=2u$ and $s=kh-r$. The factors of $a$ are all odd and $Q>F$. The identity
+$$
+4(5wr^2+1)=F+5wvQ(2u+vQ)
+$$
+makes $k$ an integer. We have $5whr=p+F$ and $Fs=pr+h>0$. The Type I equations $r+s=kh$ and $5wrs=pk+1$ follow. They give the denominators $whr$, $whs$, $pwrs$. Since $pr+h\equiv-4r+2u=-2vQ\bmod Q$, the last two contain $Q$, and $whr=A+wu^2$. [Lean construction](SierpinskiHeadPrimeSplit.lean).
+
+## Necessity
+
+Use the standard Type I and Type II parametrizations, interchanging the ratio parameters so that $r\le s$. When $Q>40a^2$, the smallest denominator of any decomposition is coprime to $Q$. In Type II all three denominators are coprime to $Q$. Thus only Type I remains, with $r+s=kh$, $5wrs=pk+1$ and positive integer parameters. Here $M=whr$ is the smallest denominator since $s\ge r$, $h\le r+s\le2s$, and $p>5$. Consequently $Q\nmid whr$ and $M\le3p/5<3aQ$. Divisibility of any denominator by $Q$ forces $Q\mid s$. [Normal forms, §2](https://math.dartmouth.edu/~carlp/ESS-ExceptionsV9.pdf) and [Lean exclusions](SierpinskiTypeIILargePrime.lean).
+
+Modulo $Q$ the equations now give $4k\equiv1$ and $h\equiv4r$. Put $f=5whr-p$. Then $fk=5wr^2+1$, so $f>0$. If $h=4r$, the positive divisor $4k-1$ of $(4k-1)f=p+4=5aQ$ would be $3\bmod4$. This contradicts the head assumption. If $h\ge Q$, the bound on $M$ gives $wr<3a$, so $k\le5wr^2+1\le45a^2+1$. This contradicts $Q\mid4k-1$ and $Q>200a^2$. It follows that $4r=h+jQ$ with $j\ge1$. In particular $whj<12a$, and each of $wh,wj,h,j$ is at most $12a$.
+
+Put $T=whj$, $B=5(T-4a)$, $C=5wh^2+16$, and $D=4f=BQ+C$. Since $k\equiv4\bmod5$ and $Q\mid4k-1$, there is a positive integer $L$ with $4k-1=5QL$. Subtracting $f=5whr-p$ from $4fk=4(5wr^2+1)$ gives $f(4k-1)=5Q(wrj+a)$. Therefore
+$$
+LD=wj^2Q+T+4a,\qquad D(wj^2-LB)=80a^2+16wj^2.
+$$
+For the second identity, subtract $B(LD)$ from $(BQ+C)wj^2$ and use $T=whj$.
+
+If $B<0$, we have $wh\le T<4a$, giving $C\le80a^2+16<5Q$ while $B\le-5$, contrary to $D>0$. If $B>0$, write $e=T-4a$ so $1\le e\le8a$. The positive multiple of $D$ in the preceding display gives
+$$
+5Q < \frac{80a^2+16(4a+e)^2}{e}
+     \le 336a^2+256a <1000a^2.
+$$
+This contradicts $Q>200a^2$, proving $whj=4a$. This sharper bound is proved here by integer arithmetic. The Lean resultant proof supplies an independent coefficient bound at $Q>10^6a^4$. [Lean resultant](SierpinskiTypeIResultant.lean).
+
+The relation $4r=h+jQ$ makes $h$ and $j$ of the same parity. If both are odd, each divides $a$, so $h+jQ\equiv2\bmod4$. Hence they are both even. Writing $h=2u$, $j=2v$ gives $wuv=a$, $2r=u+vQ$, and $f=F=5wu^2+4$. The identity in the construction shows $F\mid5wvQ(2u+vQ)$. Since $\gcd(F,5wQ)=1$, this is exactly the stated test.
+
+To express the result as a divisor test, put $b=wu^2$ and $c=wv^2$, so $bc=a^2$ and $F=5b+4$. Conversely, for $b\mid a^2$ take $g=\gcd(a,b)$, $u=b/g$, $v=a/g$, and $w=g/u$. Indeed $u\mid g$ follows from $u\mid gv^2$ and $\gcd(u,v)=1$. Since $5b$ and $w$ are units modulo $F$, the equivalence follows from
+$
+5b\,w v(2u+vQ)=5b(2a+cQ)\equiv a(5aQ-8)\pmod F.
+$
+For fixed $b$ the triple is unique up to permutation. From the Type I denominators we have $Z/Y=pr/h=pM/(4b)$. Substitution gives $FY=pM+4b$, hence
+$
+M=aQ+b,\qquad Y=\frac{pM+4b}{F},\qquad Z=\frac{pMY}{4b}.
+$
+
+## The head $A=5Q$
+
+On the cofactor-five progression $Q\equiv133661\bmod835380$ we have $Q\equiv2\bmod9$. The three factorizations $wuv=5$ reduce the criterion to two classes,
+$$
+Q\equiv-2\bmod29 \quad\text{or}\quad Q\equiv-10\bmod129.
+$$
+The third factorization requires $2+5Q\equiv0\bmod9$, which fails. For example, $Q=1178854841$ and $p=29471371021$ are prime and the first class applies. The smallest denominator is $5894274210$. [Prime certificates and the three denominators](SierpinskiHeadPrimeSplit.lean).
