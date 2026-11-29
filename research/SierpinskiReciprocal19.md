@@ -47,3 +47,50 @@ $18$ exactly when $B+N\le6$. Since $B-N\equiv0\pmod{18}$ by
 $V\equiv1\pmod{19}$, this forces $B=N\le3$. Conversely these budgets
 give an absolute bound of $8$ on every centered log. The odd case with
 all factors of residue $1$ is included in both criteria.
+
+## Joint restrictions and witnesses
+
+Use the five surviving residues from [the fixed-19 analysis at
+`7f3e76b`](SierpinskiFixed19Structure.md). For $p\equiv7,11\pmod{19}$,
+$Q$ must be odd with prime factors in $\{1,7,11\}$. For $p\equiv1$ it
+may have either fixed-19 failure pattern. For $p\equiv2,10$, its signed
+sums obey $B_Q,N_Q\le3$ and $B_Q-N_Q=1,-1$, respectively. Since
+$V=19Q-18$, both quotients have the same parity and their gcd is $1$
+when odd and $2$ when even ($Q\equiv1\pmod3$).
+
+For odd $t$, the only possible pairs $(v_2(Q),v_2(V))$ under both failures
+are $(2,1),(1,2),(3,1),(1,3)$, with $(3,1)$ excluded at $p\equiv10$.
+Indeed $t\equiv5\pmod{16}$ gives $16\mid Q$ and the literal Type I
+divisor $2048$. At $t\equiv7\pmod{16}$, $16\mid V$ gives the reciprocal
+pair $(32,V/16)$. At $t\equiv13\pmod{16}$ and $p\equiv10\pmod{19}$,
+$8\mid Q$ and $1024$ is a literal Type II divisor. The remaining odd
+classes yield the displayed valuation pairs. For even $Q$ at $p\equiv7$
+or $11$, literal Type I divisors are $32Q$ and $Q/2$, respectively.
+Also, $25\mid Q$ gives the literal Type I divisor $1250$, and $25\mid V$
+gives the reciprocal pair $(25,2V/25)$.
+
+Write $W=(29p+1)/30=1+269178t$. The first condition of
+[`FurtherResidual`](SierpinskiOffset29Residual.lean) requires all
+divisors of $W$ to have allowed residues from
+[`SierpinskiOffset29.lean`](SierpinskiOffset29.lean); a forbidden divisor
+gives the factor-pair witness there. The identity $58V-57W=1$ gives
+$\gcd(V,W)=1$. The second condition excludes $43\mid p+29$ by the
+normal-form pair $(1,86)$ at offset 29.
+
+The third condition and the six templates in
+[`SierpinskiFiveCofactor.lean`](SierpinskiFiveCofactor.lean) leave
+$t\not\equiv2\pmod5$ or $t\equiv12\pmod{75}$. In the latter branch
+$p\equiv21\pmod{25}$ and $v_5(V)=1$, so reciprocal failure requires
+$B=N\in\{2,3\}$. Two short Type I certificates eliminate this whole
+branch at $p\equiv10,11\pmod{19}$. They extend the rows
+$t/6\equiv2,17\pmod{95}$ to the corresponding cases with odd $t$ as well.
+
+| $p\bmod19$ | $a$ | $w$ | $k$ | $m=5wa$ | $c$ |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 10 | 35 | 19 | 1119 | 3325 | 104 |
+| 11 | 95 | 1 | 69 | 475 | 654 |
+
+In both rows $ma+1=kc$ and $m\mid p+c$ by the congruences modulo 25
+and 19, with $p\equiv1\pmod7$ for the first row. Thus
+$b=(kp+1)/m$ is a positive integer, $5wab=kp+1$ and
+$a+b=k(p+c)/m$.
