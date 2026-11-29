@@ -20,7 +20,8 @@ private instance (q r : ℕ) : Decidable (IsListedPair q r) := by
 def Residual (t : ℕ) : Prop :=
   ∃ q r w : ℕ, IsListedPair q r ∧ 1 < w ∧ t = (q * r) * w
 
-private theorem pair_primes {q r : ℕ} (h : IsListedPair q r) :
+/-- Every listed pair consists of two distinct primes. -/
+theorem pair_primes {q r : ℕ} (h : IsListedPair q r) :
     q.Prime ∧ r.Prime ∧ q ≠ r := by
   have H : ∀ z ∈ pairs, z.1.Prime ∧ z.2.Prime ∧ z.1 ≠ z.2 := by decide
   rcases h with h | h
