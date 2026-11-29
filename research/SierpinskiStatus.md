@@ -22,6 +22,8 @@ Sett $m=(p+4)/5$ og la første nevner være $m+u$. For primtallet $p=11757489444
 
 Den samme metoden gir positive resultater for andre primtall. Når $p=5ab-4$ og $19a+4$ deler $b+4$, kan vi bruke første nevner $a(b+4)$. Notatet viser at familien inneholder uendelig mange primtall som oppfyller H2-vilkårene, ved en setning om primtall representert av forskjøvne kvadratiske former. Eksemplene og de negative søkene er kontrollert med eksakt heltallsaritmetikk. [Bevis og vilkår](SierpinskiAdaptive42.md) og [kontrollprogram](sierpinski_check_adaptive42.py).
 
+De to primtallene $3086267846256241921$ og $238807357825161696481$ passerer også samtlige tolv kvotienttester og faller utenfor alle de 872 tabellradene. For begge gir $u=3$ den første oppsplittingen blant positive forskyvninger. Ved det største primtallet feiler begge divisorreglene, også etter kontroll av alle 32 898 reduserte faktorpar. Valget $u=3$ gir her formler for hele klassen $n\equiv42639\pmod{120175}$ i $t=42n$, $n>1$. Det minste primtallet dekkes også av den eldre testen `fixed29`, siden $p\equiv12\pmod{29}$. Det største ligger i unntakslistene til både `fixed19` og `fixed29`. Disse resultatene er kontrollert med heltallsaritmetikk. [Sertifikater og formler for begge klassene](SierpinskiResidual42.md) og [de eldre testene](SierpinskiPivotResidues.lean).
+
 ## Utgangspunktet ved pausen 28. november
 
 Skriv et gjenværende primtall som $p=1+278460t$. Vi skal finne positive heltall $x,y,z$ slik at $5/p=1/x+1/y+1/z$.
@@ -42,6 +44,6 @@ For 15 av de 16 parene dekker tabellen alle tilfeller der $R$ er innbyrdes primi
 
 1. Kjør `python research/sierpinski_check_factor_pairs.py` fra prosjektroten. Forvent 801 identiteter, 16 par og SHA-256 `e338c37d6bd05749bc0efd7d42f464e50cc2ebec0407e6188eade8adf0c8898c`.
 2. Kjør `python research/sierpinski_check_437.py`, `python research/sierpinski_check_437_extension.py` og `python research/sierpinski_check_pair_support.py` for å gjenta heltallskontrollene.
-3. Kjør `python research/sierpinski_check_adaptive42.py` og undersøk divisorregelen når $t=42n$ både passerer de tolv kvotienttestene og faller utenfor samtlige tidligere tabellrader. De to kjente eksemplene i dette forsøket ligger i tabellene. En endelig tabell med nevnere som er faste rasjonale funksjoner av $n$, etterlater alltid en hel restklasse med uendelig mange primtall $p$. [Beviset for denne begrensningen](SierpinskiZeroResidueObstruction.md).
+3. Kjør `python research/sierpinski_check_adaptive42.py` og `python research/sierpinski_check_residual42.py`. Undersøk hvilke primfaktorer i $m+3$ som kan tvinge frem en oppsplitting når $p$ ligger i unntakslistene til `fixed19` og `fixed29`. En endelig tabell med nevnere som er faste rasjonale funksjoner av $n$, etterlater alltid en hel restklasse med uendelig mange primtall $p$. [Beviset for denne begrensningen](SierpinskiZeroResidueObstruction.md).
 
 Ved gjenopptakelse gjelder [prosjektets arbeidsdeling](../AGENTS.md).
