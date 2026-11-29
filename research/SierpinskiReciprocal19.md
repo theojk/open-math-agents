@@ -94,3 +94,79 @@ In both rows $ma+1=kc$ and $m\mid p+c$ by the congruences modulo 25
 and 19, with $p\equiv1\pmod7$ for the first row. Thus
 $b=(kp+1)/m$ is a positive integer, $5wab=kp+1$ and
 $a+b=k(p+c)/m$.
+
+## Small shifts and the three denominators
+
+For positive integers $r,h,d$ suppose $dmid hp+r$, $5rhmid d+1$,
+and $hmid p-1$. Put $s=(hp+r)/d$ and $w=(d+1)/(5rh)$.
+Since $dequiv-1pmod h$, we have $sequiv-rpmod h$. Thus
+$k=(r+s)/h$ is a positive integer and $(d+1)s=hp+r+s$ gives
+$5wrs=p+k$. The three denominators are $wrs,pwhr,pwhs$. Their
+reciprocals sum to
+[
+rac{ph+r+s}{pwh rs}=rac{p+k}{pwrs}=rac5p.
+]
+This is the divisor interface of
+[SierpinskiDivisorSwap](SierpinskiDivisorSwap.lean), with the
+fixed-$w$ identity also used in
+[SierpinskiVariableOffset](SierpinskiVariableOffset.lean).
+[SierpinskiSmallDivisorSource](SierpinskiSmallDivisorSource.lean)
+shows that for $1le ale4$, all positive $r,h$ for a divisor
+of $p+a$ reduce to testing $dmid p+a$, $5amid d+1$. The direct
+choice is $(r,h)=(a,1)$. For a divisor of $ap+1$ the test is
+$dmid ap+1$, $5amid d+1$, with $(r,h)=(1,a)$.
+
+For the reciprocal test at a gap $g$, put $X=(gp+1)/5$.
+If $abmid X$ and $gmid a+b$, let $w=X/(ab)$ and $h=(a+b)/g$.
+The denominators $pX,wha,whb$ give $1/(pX)+g/X=5/p$.
+Equivalently, when $gcd(g,X)=1$, one can certify or exhaust
+this first denominator with $Dmid X^2$, $gmid X+D$.
+The other terms then have denominators $(X+D)/g$ and
+$(X+X^2/D)/g$. The product identity in
+[SierpinskiFixedDenominator](SierpinskiFixedDenominator.lean)
+proves the converse for this first denominator.
+
+## Exact prime surviving the two gap-19 tests
+
+For $t=7759878$ the prime is $p=2160815627881$.
+The [checker](sierpinski_check_reciprocal19.py) verifies full
+factorizations with recursive Lucas certificates, using trial division
+at the leaves. It verifies a composite head with all prime factors
+$1mod4$ and checks the pair-cofactor shortcuts and all 872 rows.
+The applicable pairs are $6,14,21$, with 179 rows in total.
+
+The two gap-19 quotients factor as $Q=5cdot21608156279$ and
+$V=373cdot5503417819$, with weights $(1,2)$ and $(3,3)$.
+Exhausting the square divisors gives failure at both first denominators.
+The same prime misses the gap-29 lookup, satisfies all three
+`FurtherResidual` conditions, and has no split with first denominator
+$(p+29)/5$. Its reciprocal gap-29 first denominator does split, with
+square divisor $2039796020$. The ordinary gap-34 first denominator
+also splits, with divisor $61$.
+
+Here is one offending prime factor for each failed test among the
+[twelve quotients](SierpinskiTwelveQuotients.lean), in the order
+used by the checker. Tests 1, 2 and 9 pass.
+
+| Test | Quotient | Offending prime |
+| ---: | :--- | ---: |
+| 3 | $(p+9)/10$ | 43 |
+| 4 | $(9p+1)/10$ | 41 |
+| 5 | $(p+14)/15$ | 233 |
+| 6 | $(14p+1)/15$ | 47 |
+| 7 | $(5p+1)/6$ | 439 |
+| 8 | $(20p+1)/21$ | 263 |
+| 10 | $(p+20)/21$ | 58403 |
+| 11 | $(p^2+5)/6$ | 43 |
+| 12 | $(p^2+20)/21$ | 5399175583 |
+
+Of the five small sources above, $p+1$ and $2p+1$ give no qualifying
+divisor. The sources $p+2$, $p+3$ and $3p+1$ give divisors
+$32701479$, $194$ and $18899$, respectively. For instance $d=194$
+gives the denominators $(434390770554,84271809487359,
+312879455206784305405358)$ by the displayed Type II formula.
+The checker verifies the sum for all three divisors.
+
+```sh
+python3 -B research/sierpinski_check_reciprocal19.py
+```
