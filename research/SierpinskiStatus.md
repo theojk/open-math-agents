@@ -8,7 +8,9 @@ For et primtall $p=1+278460t$ finnes en oppsplitting av $5/p$ i tre positive enh
 
 Lean har også bekreftet at både H2 og hovedformodningen følger dersom vi løser de gjenværende tilfellene der $t$ har **minst tre forskjellige primfaktorer**. De tidligere vilkårene om faktorpar og de tolv kvotientene gjelder fortsatt. [De formelle ekvivalensene for H2 og hovedformodningen](SierpinskiThreePrimeIndexReduction.lean).
 
-For et primtall $p=1+278460\cdot437R$ med $R$ prim eller $\gcd(R,106581090)=1$ gir cc1s 67 nye identiteter en oppsplitting unntatt muligens når $R\equiv24120889$ eller $77368699\pmod{106581090}$. Lean-beviset inkluderer tilfellene $R=29$ og $R=37$, der $p$ er sammensatt. Heltallskontrollen kan gjentas med `python research/sierpinski_check_437.py`. [Bevisdata og eksakte vilkår](Sierpinski437Reduction.md) · [Lean-bevis](Sierpinski437Reduction.lean).
+For et primtall $p=1+278460\cdot437R$ finnes oppsplittingen når $R$ er et primtall eller $\gcd(R,106581090)=1$. De første 67 identitetene etterlot to restklasser. Fire nye identiteter dekker begge. Lean har kontrollert de to trinnene, også tilfellene $R=29$ og $R=37$ der $p$ er sammensatt. [Reduksjonen til to klasser](Sierpinski437Reduction.lean) og [beviset for begge klassene](Sierpinski437Terminal.lean).
+
+For et mulig moteksempel må $t$ være delelig med alle tre primtallene i minst én av 31 bestemte tripler. cc1 fant dem ved å kontrollere de 872 identitetene mot alle delmengder av $\{2,3,5,7,11,19,23,29,37,43\}$. Én følge er at alle $t$ med $\gcd(t,1009470)=30$ gir en oppsplitting når $p$ er primtall, uansett hvor mange andre primfaktorer $t$ har. Heltallskontrollen for denne familien dekker 19 278 restklasser. Reduksjonen til de 31 triplene er foreløpig kontrollert i Python. [Listene og utledningen](SierpinskiPairSupport.md) og [kontrollprogrammet](sierpinski_check_pair_support.py).
 
 Claude på cc3 har utledet et kriterium for Type I-løsninger når en faktor $R$ i $p-1$ deler parameteren $r$. Kriteriet og et talleksempel er dokumentert som et separat bevis på papir. [Utledningen](SierpinskiTypeIRDividesR.md).
 
@@ -31,6 +33,7 @@ For 15 av de 16 parene dekker tabellen alle tilfeller der $R$ er innbyrdes primi
 ## Neste økt
 
 1. Kjør `python research/sierpinski_check_factor_pairs.py` fra prosjektroten. Forvent 801 identiteter, 16 par og SHA-256 `e338c37d6bd05749bc0efd7d42f464e50cc2ebec0407e6188eade8adf0c8898c`.
-2. Undersøk de to gjenværende klassene for primtall $R$, og søk en metode som også omfatter indekser med vilkårlig mange forskjellige primfaktorer.
+2. Kjør `python research/sierpinski_check_437.py`, `python research/sierpinski_check_437_extension.py` og `python research/sierpinski_check_pair_support.py` for å gjenta heltallskontrollene.
+3. Prøv å velge en divisor ut fra det aktuelle tallet når $t=42n$. En endelig tabell med nevnere som er faste rasjonale funksjoner av $n$, vil alltid etterlate en hel restklasse med uendelig mange primtall $p$. Dette gjelder for alle de 31 trippelproduktene. Argumentet er skrevet ut på papir. [Beviset for begrensningen ved endelige tabeller](SierpinskiZeroResidueObstruction.md).
 
 Ved gjenopptakelse gjelder [prosjektets arbeidsdeling](../AGENTS.md).
