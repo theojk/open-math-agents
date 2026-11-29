@@ -4,6 +4,8 @@ Målet er å bevise den opprinnelige formodningen i Lean eller å finne et Lean-
 
 ## Etter gjenopptakelsen 29. november
 
+Lean har bevist at for et primtall $p=1+278460t$ er $5/p$ summen av tre positive enhetsbrøker når $t$ har høyst tre primfaktorer regnet med gjentakelser. Det omfatter alle produkter $t=abc$ av tre primtall. Sammen med resultatet for høyst to forskjellige primfaktorer betyr dette at en gjenværende indeks må ha **minst fire primfaktorer totalt, hvorav minst tre er forskjellige**. Lean har kontrollert denne reduksjonen både for H2 og for hovedformodningen med `--trust=0`. De to setningene bruker bare `propext`, `Classical.choice` og `Quot.sound`. [Delbeviset og de to ekvivalensene](SierpinskiFourFactorReduction.lean).
+
 For et primtall $p=1+278460t$ finnes en oppsplitting av $5/p$ i tre positive enhetsbrøker når $t$ har høyst to **forskjellige** primfaktorer. Eksponentene kan være vilkårlig store. cc2 har verifisert alle 801 restklasseidentiteter i Lean og vist at $19^a23^b$ unngår de tre restklassene i tabellen for $d=437$. [Tabellbeviset](SierpinskiFactorPairCover.lean), [potensene av 19 og 23](SierpinskiFactorPairOrbit.lean) og [setningen for høyst to primfaktorer](SierpinskiTwoPrimeIndexCover.lean).
 
 Lean har også bekreftet at både H2 og hovedformodningen følger dersom vi løser de gjenværende tilfellene der $t$ har **minst tre forskjellige primfaktorer**. De tidligere vilkårene om faktorpar og de tolv kvotientene gjelder fortsatt. [De formelle ekvivalensene for H2 og hovedformodningen](SierpinskiThreePrimeIndexReduction.lean).
@@ -34,6 +36,6 @@ For 15 av de 16 parene dekker tabellen alle tilfeller der $R$ er innbyrdes primi
 
 1. Kjør `python research/sierpinski_check_factor_pairs.py` fra prosjektroten. Forvent 801 identiteter, 16 par og SHA-256 `e338c37d6bd05749bc0efd7d42f464e50cc2ebec0407e6188eade8adf0c8898c`.
 2. Kjør `python research/sierpinski_check_437.py`, `python research/sierpinski_check_437_extension.py` og `python research/sierpinski_check_pair_support.py` for å gjenta heltallskontrollene.
-3. Prøv å velge en divisor ut fra det aktuelle tallet når $t=42n$. En endelig tabell med nevnere som er faste rasjonale funksjoner av $n$, vil alltid etterlate en hel restklasse med uendelig mange primtall $p$. Dette gjelder for alle de 31 trippelproduktene. Argumentet er skrevet ut på papir. [Beviset for begrensningen ved endelige tabeller](SierpinskiZeroResidueObstruction.md).
+3. Undersøk divisorer som avhenger av det aktuelle tallet når $t=42n$. Claude prøvde de faste valgene $k=4$ og $k=5$ og kom tilbake til kriterier som prosjektet allerede bruker. En endelig tabell med nevnere som er faste rasjonale funksjoner av $n$, vil alltid etterlate en hel restklasse med uendelig mange primtall $p$. Dette gjelder for alle de 31 trippelproduktene. Argumentet er skrevet ut på papir. [Beviset for begrensningen ved endelige tabeller](SierpinskiZeroResidueObstruction.md).
 
 Ved gjenopptakelse gjelder [prosjektets arbeidsdeling](../AGENTS.md).
