@@ -1,5 +1,5 @@
 import SierpinskiTwoPrimeIndexCover
-import Mathlib.NumberTheory.ArithmeticFunction.Moebius
+import Mathlib.NumberTheory.ArithmeticFunction.Misc
 
 /-! # Indices with at most three prime factors, counted with multiplicity
 
@@ -22,7 +22,9 @@ namespace SierpinskiThreeFactorIndex
 open SierpinskiFiveCofactor (NormalForm)
 open SierpinskiFactorPairCover (moduli normalForm_of_ne437)
 open SierpinskiIndexFactorSupport (pairs IsListedPair pair_primes residual_of_no_normalForm)
-open ArithmeticFunction (cardFactors cardFactors_mul cardFactors_apply cardFactors_apply_prime)
+open ArithmeticFunction
+  (cardFactors cardFactors_mul cardFactors_apply cardFactors_apply_prime
+    cardFactors_pos_iff_one_lt cardFactors_eq_one_iff_prime)
 
 /-- Interface for the `437 = 19 * 23` pair: for every prime `s` such that
 `1 + (278460 * 437) * s` is prime, that prime has a normal form. -/
@@ -55,36 +57,6 @@ theorem normalForm_of_listed_pair_mul_prime (h437 : Prime437Cofactor) {q r s : �
 
 /-! ## Counting prime factors with multiplicity -/
 
-/-- A number greater than one with at most one prime factor (with multiplicity) is prime. -/
-private theorem prime_of_cardFactors_le_one {w : ℕ} (hw : 1 < w) (h : cardFactors w ≤ 1) :
-    w.Prime := by
-  by_contra hnp
-  obtain ⟨p, hp, u, hu⟩ : ∃ p, p.Prime ∧ ∃ u, w = p * u := by
-    obtain ⟨u, hu⟩ := Nat.minFac_dvd w
-    exact ⟨w.minFac, Nat.minFac_prime (by omega), u, hu⟩
-  have hu0 : u ≠ 0 := by
-    rintro rfl
-    rw [Nat.mul_zero] at hu
-    omega
-  have hu1 : u ≠ 1 := by
-    rintro rfl
-    rw [Nat.mul_one] at hu
-    exact hnp (by rw [hu]; exact hp)
-  obtain ⟨q, hq, v, hv⟩ : ∃ q, q.Prime ∧ ∃ v, u = q * v := by
-    obtain ⟨v, hv⟩ := Nat.minFac_dvd u
-    exact ⟨u.minFac, Nat.minFac_prime hu1, v, hv⟩
-  have hv0 : v ≠ 0 := by
-    rintro rfl
-    rw [Nat.mul_zero] at hv
-    exact hu0 hv
-  have hw1 : cardFactors w = cardFactors p + cardFactors u := by
-    rw [hu, cardFactors_mul hp.ne_zero hu0]
-  have hu2 : cardFactors u = cardFactors q + cardFactors v := by
-    rw [hv, cardFactors_mul hq.ne_zero hv0]
-  have hp1 := cardFactors_apply_prime hp
-  have hq1 := cardFactors_apply_prime hq
-  omega
-
 /-- Every prime in the residual progression whose index has at most three prime factors,
 counted with multiplicity, has a normal form, whenever the `437` case holds. -/
 theorem normalForm_of_index_cardFactors_le_three (h437 : Prime437Cofactor) {t : ℕ}
@@ -102,7 +74,8 @@ theorem normalForm_of_index_cardFactors_le_three (h437 : Prime437Cofactor) {t : 
     exact h3
   have hq1 := cardFactors_apply_prime hq
   have hr1 := cardFactors_apply_prime hr
-  have hwp : w.Prime := prime_of_cardFactors_le_one hw (by omega)
+  have hwpos := cardFactors_pos_iff_one_lt.mpr hw
+  have hwp : w.Prime := cardFactors_eq_one_iff_prime.mp (by omega)
   rw [ht] at hp hf
   exact hf (normalForm_of_listed_pair_mul_prime h437 hpair hwp hp)
 
