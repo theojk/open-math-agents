@@ -1,8 +1,18 @@
-# Sierpińskis 5/n-formodning – status ved pause 28. november 2026
+# Sierpińskis 5/n-formodning – status 29. november 2026
 
 Målet er å bevise den opprinnelige formodningen i Lean eller å finne et Lean-verifisert moteksempel. H2 og hovedformodningen er fortsatt åpne. Prosjektmappen er `C:\math\sierpinski-h2` og Git-grenen er `math/sierpinski-h2` i `theojk/open-math-agents`.
 
-## Dette har Lean kontrollert
+## Etter gjenopptakelsen 29. november
+
+For et primtall $p=1+278460t$ finnes en oppsplitting av $5/p$ i tre positive enhetsbrøker når $t$ har høyst to **forskjellige** primfaktorer. Eksponentene kan være vilkårlig store. cc2 har verifisert alle 801 restklasseidentiteter i Lean og vist at $19^a23^b$ unngår de tre restklassene i tabellen for $d=437$. [Tabellbeviset](SierpinskiFactorPairCover.lean), [potensene av 19 og 23](SierpinskiFactorPairOrbit.lean) og [setningen for høyst to primfaktorer](SierpinskiTwoPrimeIndexCover.lean).
+
+Lean har også bekreftet at både H2 og hovedformodningen følger dersom vi løser de gjenværende tilfellene der $t$ har **minst tre forskjellige primfaktorer**. De tidligere vilkårene om faktorpar og de tolv kvotientene gjelder fortsatt. [De formelle ekvivalensene for H2 og hovedformodningen](SierpinskiThreePrimeIndexReduction.lean).
+
+For $p=1+278460\cdot437R$ med $R$ prim eller $\gcd(R,106581090)=1$ har cc1 utvidet tabellen med 67 identiteter. Det gir oppsplitting i alle tilfeller unntatt muligens $R\equiv24120889$ eller $77368699\pmod{106581090}$. Heltallskontrollen kan gjentas med `python research/sierpinski_check_437.py`. Disse 67 radene gjenstår å formalisere i Lean. [Bevisdata og eksakte vilkår](Sierpinski437Reduction.md).
+
+Claude på cc3 har utledet et kriterium for Type I-løsninger når en faktor $R$ i $p-1$ deler parameteren $r$. Kriteriet og et talleksempel er dokumentert som et separat bevis på papir. [Utledningen](SierpinskiTypeIRDividesR.md).
+
+## Utgangspunktet ved pausen 28. november
 
 Skriv et gjenværende primtall som $p=1+278460t$. Vi skal finne positive heltall $x,y,z$ slik at $5/p=1/x+1/y+1/z$.
 
@@ -12,16 +22,16 @@ Skriv et gjenværende primtall som $p=1+278460t$. Vi skal finne positive heltall
 
 Lean har også kontrollert at både hovedformodningen og H2 er ekvivalente med sine gjenværende tilfeller blant disse faktorparene. Navnene på setningene er `universal_iff_factored_index` og `h2_iff_factored_index`. Kontrollen på cc2 brukte `--trust=0` og rapporterte bare `propext`, `Classical.choice` og `Quot.sound`. [Koblingen til hovedformodningen og H2](SierpinskiFactoredIndexReduction.lean).
 
-## Arbeidet som gjenstår
+## Tabellene som forelå ved pausen
 
-For hvert av de 16 parene har vi undersøkt $p=1+278460dR$, der $d=qr$. [Data for alle faktorparene](sierpinski_factor_pair_candidates.json) inneholder 801 polynomidentiteter og de små unntakstilfellene. [Kontrollprogrammet](sierpinski_check_factor_pairs.py) har kontrollert identitetene koeffisient for koeffisient og sjekket restklassene med heltallsaritmetikk. Lean-formaliseringen av denne tabellen gjenstår.
+For hvert av de 16 parene har vi undersøkt $p=1+278460dR$, der $d=qr$. [Data for alle faktorparene](sierpinski_factor_pair_candidates.json) inneholder 801 polynomidentiteter og de små unntakstilfellene. [Kontrollprogrammet](sierpinski_check_factor_pairs.py) kontrollerer identitetene koeffisient for koeffisient og sjekker restklassene med heltallsaritmetikk.
 
 For 15 av de 16 parene dekker tabellen alle tilfeller der $R$ er innbyrdes primisk med modulen i parets siste trinn. Tabellen dekker også alle primtall $R$ for disse 15 parene. For $d=437=19\cdot23$ gjenstår $R\equiv39139,83029,89959\pmod{99330}$ under samme forutsetninger. Kontrollprogrammet sjekker denne restlisten eksplisitt.
 
-## Gjenopptakelse
+## Neste økt
 
 1. Kjør `python research/sierpinski_check_factor_pairs.py` fra prosjektroten. Forvent 801 identiteter, 16 par og SHA-256 `e338c37d6bd05749bc0efd7d42f464e50cc2ebec0407e6188eade8adf0c8898c`.
-2. Bruk restklassekontrollen i `SierpinskiSemiprimeIndexCover.lean` på den lagrede tabellen. For $d=437$ skal Lean kunne returnere enten en oppsplitting eller medlemskap i listen over tre restklasser.
-3. Undersøk først $R=19^a23^b$ i denne siste grenen. De tre restklassene gir $R\bmod301\in\{9,254,261\}$. Et endelig søk i potensene til $19$ og $23$ modulo $301=7\cdot43$ traff ingen av dem. Dette gir et konkret neste Lean-lemma. Tilfellet med vilkårlig primtall $R$ er fremdeles åpent i denne grenen.
+2. Formaliser cc1s to nye tabelltrinn for $d=437$, og inkluder tilfellene $R=29$ og $R=37$.
+3. Undersøk de to gjenværende klassene for primtall $R$, og søk en metode som også omfatter indekser med vilkårlig mange forskjellige primfaktorer.
 
 Ved gjenopptakelse gjelder [prosjektets arbeidsdeling](../AGENTS.md).
