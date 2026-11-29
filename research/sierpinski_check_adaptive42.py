@@ -91,19 +91,25 @@ def require(condition, message):
         raise ValueError(message)
 
 
-@lru_cache(maxsize=None)
-def verify_prime(q):
-    require(q > 1, f"Invalid prime {q}")
-    if q <= 1_000_000:
-        require(all(q % d for d in range(2, isqrt(q) + 1)), f"Composite {q}")
-        return
-    base, factors = PRIME_CERTIFICATES[q]
-    require(prod(factors) == q - 1, f"Incomplete predecessor for {q}")
-    for r in set(factors):
-        verify_prime(r)
-    require(pow(base, q - 1, q) == 1, f"Bad Lucas base for {q}")
-    require(all(gcd(pow(base, (q - 1) // r, q) - 1, q) == 1 for r in set(factors)),
-            f"Bad Lucas order for {q}")
+def prime_verifier(certificates):
+    @lru_cache(maxsize=None)
+    def verify(q):
+        require(q > 1, f"Invalid prime {q}")
+        if q <= 1_000_000:
+            require(all(q % d for d in range(2, isqrt(q) + 1)), f"Composite {q}")
+            return
+        base, factors = certificates[q]
+        require(prod(factors) == q - 1, f"Incomplete predecessor for {q}")
+        for r in set(factors):
+            verify(r)
+        require(pow(base, q - 1, q) == 1, f"Bad Lucas base for {q}")
+        require(all(gcd(pow(base, (q - 1) // r, q) - 1, q) == 1 for r in set(factors)),
+                f"Bad Lucas order for {q}")
+
+    return verify
+
+
+verify_prime = prime_verifier(PRIME_CERTIFICATES)
 
 
 def verify_factorization(value, factors):
