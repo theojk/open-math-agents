@@ -57,7 +57,8 @@ def print_base():
 
 
 def print_437_lifts():
-    raw = CHECKPOINT.read_bytes()
+    # Match the LF Git blob even when the checkout uses CRLF.
+    raw = CHECKPOINT.read_bytes().replace(b"\r\n", b"\n")
     assert sha256(raw).hexdigest() == LIFT_DIGEST
     declarations = []
     for stage in json.loads(raw):
