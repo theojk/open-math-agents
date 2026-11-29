@@ -21,8 +21,8 @@ divisibility conditions. In particular it needs no factorization of
 $n$, the head $(p+4)/5$, or any of the twelve neutral quotients.
 
 Take $(d,r,h,w)=(299,10,3,2)$. Since $13\mid p-1$, we get
-$13\mid3p+10$. Since $11695320\equiv19\pmod{23}$, we have
-$3p+10\equiv13+11n\pmod{23}$, which vanishes at $n\equiv20\pmod{23}$.
+$13\mid3p+10$. Since $11695320\equiv4\pmod{23}$, we have
+$3p+10\equiv13+12n\pmod{23}$, which vanishes at $n\equiv20\pmod{23}$.
 Thus **299 covers the whole classes $18604$ and $22376$**.
 
 To exhaust one fixed $d$, enumerate $rh\mid(d+1)/5$ and solve
