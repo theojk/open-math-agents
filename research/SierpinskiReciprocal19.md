@@ -97,30 +97,29 @@ $a+b=k(p+c)/m$.
 
 ## Small shifts and the three denominators
 
-For positive integers $r,h,d$ suppose $dmid hp+r$, $5rhmid d+1$,
-and $hmid p-1$. Put $s=(hp+r)/d$ and $w=(d+1)/(5rh)$.
-Since $dequiv-1pmod h$, we have $sequiv-rpmod h$. Thus
+For positive integers $r,h,d$ suppose $d\mid hp+r$ and $5rh\mid d+1$. Put $s=(hp+r)/d$ and $w=(d+1)/(5rh)$.
+Since $d\equiv-1\pmod h$, we have $s\equiv-r\pmod h$. Thus
 $k=(r+s)/h$ is a positive integer and $(d+1)s=hp+r+s$ gives
 $5wrs=p+k$. The three denominators are $wrs,pwhr,pwhs$. Their
 reciprocals sum to
-[
-rac{ph+r+s}{pwh rs}=rac{p+k}{pwrs}=rac5p.
-]
+$$
+\frac{ph+r+s}{pwh rs}=\frac{p+k}{pwrs}=\frac{5}{p}.
+$$
 This is the divisor interface of
 [SierpinskiDivisorSwap](SierpinskiDivisorSwap.lean), with the
 fixed-$w$ identity also used in
 [SierpinskiVariableOffset](SierpinskiVariableOffset.lean).
 [SierpinskiSmallDivisorSource](SierpinskiSmallDivisorSource.lean)
-shows that for $1le ale4$, all positive $r,h$ for a divisor
-of $p+a$ reduce to testing $dmid p+a$, $5amid d+1$. The direct
+shows that for $1\le a\le4$, all positive $r,h$ for a divisor
+of $p+a$ reduce to testing $d\mid p+a$, $5a\mid d+1$. The direct
 choice is $(r,h)=(a,1)$. For a divisor of $ap+1$ the test is
-$dmid ap+1$, $5amid d+1$, with $(r,h)=(1,a)$.
+$d\mid ap+1$, $5a\mid d+1$, with $(r,h)=(1,a)$.
 
 For the reciprocal test at a gap $g$, put $X=(gp+1)/5$.
-If $abmid X$ and $gmid a+b$, let $w=X/(ab)$ and $h=(a+b)/g$.
+If $ab\mid X$ and $g\mid a+b$, let $w=X/(ab)$ and $h=(a+b)/g$.
 The denominators $pX,wha,whb$ give $1/(pX)+g/X=5/p$.
-Equivalently, when $gcd(g,X)=1$, one can certify or exhaust
-this first denominator with $Dmid X^2$, $gmid X+D$.
+Equivalently, when $\gcd(g,X)=1$, one can certify or exhaust
+this first denominator with $D\mid X^2$, $g\mid X+D$.
 The other terms then have denominators $(X+D)/g$ and
 $(X+X^2/D)/g$. The product identity in
 [SierpinskiFixedDenominator](SierpinskiFixedDenominator.lean)
@@ -132,11 +131,11 @@ For $t=7759878$ the prime is $p=2160815627881$.
 The [checker](sierpinski_check_reciprocal19.py) verifies full
 factorizations with recursive Lucas certificates, using trial division
 at the leaves. It verifies a composite head with all prime factors
-$1mod4$ and checks the pair-cofactor shortcuts and all 872 rows.
+$1\bmod 4$ and checks the pair-cofactor shortcuts and all 872 rows.
 The applicable pairs are $6,14,21$, with 179 rows in total.
 
-The two gap-19 quotients factor as $Q=5cdot21608156279$ and
-$V=373cdot5503417819$, with weights $(1,2)$ and $(3,3)$.
+The two gap-19 quotients factor as $Q=5\cdot21608156279$ and
+$V=373\cdot5503417819$, with weights $(1,2)$ and $(3,3)$.
 Exhausting the square divisors gives failure at both first denominators.
 The same prime misses the gap-29 lookup, satisfies all three
 `FurtherResidual` conditions, and has no split with first denominator

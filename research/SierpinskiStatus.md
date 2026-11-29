@@ -40,6 +40,8 @@ For den gjenværende grenen $t\equiv12\pmod{75}$ gir to eksplisitte oppsplitting
 
 Claude på cc3 har også bevist en regel for andre primtall $k\equiv4\pmod5$. Første nevner $x=(p+k)/5$ virker dersom minst $(k-1)/2$ av primfaktorene i $x$, med gjentakelser, har partallsorden modulo $k$. cc1 har gjennomgått beviset og kontrollert koblingen til divisortesten. Et valg av $k$ som virker for hvert gjenværende $p$, står fortsatt åpent. [Bevis og eksempel](SierpinskiVariablePrimeGap.md).
 
+Primtallet $p=2160815627881$ viser at begge valgene ved 19 kan svikte samtidig. Det oppfyller H2-forutsetningene og `FurtherResidual` og unngår alle 872 tabellrader. Ni av de tolv tidligere kvotienttestene gir likevel en oppsplitting. En direkte kontroll gir blant annet nevnerne $434390770554$, $84271809487359$ og $312879455206784305405358$. [Bevis og faktorisering](SierpinskiReciprocal19.md#exact-prime-surviving-the-two-gap-19-tests) og [kontrollprogram](sierpinski_check_reciprocal19.py).
+
 ## Utgangspunktet ved pausen 28. november
 
 Skriv et gjenværende primtall som $p=1+278460t$. Vi skal finne positive heltall $x,y,z$ slik at $5/p=1/x+1/y+1/z$.
