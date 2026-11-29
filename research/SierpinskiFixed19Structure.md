@@ -86,6 +86,42 @@ and avoid all 872 row covers.
 [TwelveQuotients](SierpinskiTwelveQuotients.lean),
 [row audit](SierpinskiPairSupport.md)
 
+### All index supports
+
+For $p=1+278460t$, the checker exhausts the 1024 possible supports of
+$t$ among $U=\{2,3,5,7,11,19,23,29,37,43\}$. The pair cofactor shortcuts
+leave 781 supports to check. For each active pair $d$ it excludes the
+translated classes $t\equiv da\pmod m$ from the rows, since $d\mid t$
+and $\gcd(d,m)=1$. The CRT check uses moduli $16,25$ and the remaining
+primes of $U$. It imposes both lookups and excludes a residue when a
+prime in $U$ would divide $p$ or violate a quotient test. It also
+excludes prime powers forced in $Q$ whose individual weights exceed
+the budgets for that value of $p\bmod19$, or whose residues are outside
+the subgroup in case 2. For case 1, if $j$ is the signed log of
+$p\bmod19$, then $B-N=j$, $B\le\min(3,3+j)$ and
+$N\le\min(3,3-j)$.
+
+| Gap-19 failure family | $p\bmod19$ | Compatible index supports |
+| --- | ---: | ---: |
+| Weight budgets | 1 | 413 |
+| Weight budgets | 2 | 248 |
+| Weight budgets | 10 | 88 |
+| Odd subgroup | 1 | 128 |
+| Odd subgroup | 7 | 96 |
+| Odd subgroup | 11 | 64 |
+
+Across both families 701 distinct supports remain. In particular the
+budget case at $p\equiv8,12\pmod{19}$ is ruled out on every support.
+The support projections are the same when the local tests also include
+the two offset-34 quotients and all three `FurtherResidual` conditions.
+A compatible support certifies a CRT class for these local tests.
+Primality and the absence of forbidden divisors made from other primes
+or from combinations of factors require separate checks.
+[FurtherResidual](SierpinskiOffset29Residual.lean),
+[PivotNeutral](SierpinskiResidualDivisorSearch.lean)
+
+### The certified 42 progression
+
 For the projected 42 progression at `13979c5`, $p=1+11695320n$ and
 $Q=1+584766n$. Its four row-avoiding classes modulo $24035$ have
 $p\equiv2$ for $n\equiv7746,22376,23421$ and $p\equiv10$ for
