@@ -44,6 +44,10 @@ Claude på cc3 har også bevist en regel for andre primtall $k\equiv4\pmod5$. F�
 
 Primtallet $p=2160815627881$ viser at begge valgene ved 19 kan svikte samtidig. Det oppfyller H2-forutsetningene og `FurtherResidual` og unngår alle 872 tabellrader. Ni av de tolv tidligere kvotienttestene gir likevel en oppsplitting. En direkte kontroll gir blant annet nevnerne $434390770554$, $84271809487359$ og $312879455206784305405358$. [Bevis og faktorisering](SierpinskiReciprocal19.md#exact-prime-surviving-the-two-gap-19-tests) og [kontrollprogram](sierpinski_check_reciprocal19.py).
 
+### Overføring fra en mindre indeks
+
+Vi har undersøkt om en kjent oppsplitting ved $p_0=1+278460s$ kan gi en oppsplitting ved $p=1+278460sq$ ved å beholde de tre parameterne $(a,b,k)$ i normalformen. For primtallet $p_0=1670761$ gir en uttømmende opptelling 263 forskjellige tripler. Ingen av dem virker ved H2-primtallet $p=512923321$ som fås med $q=307$, heller ikke ved bytte mellom Type I og Type II. En annen trippel gir en oppsplitting med nevnerne $102589994$, $2393813139107$ og $11275080442222$. Kontrollen viser hvor en induksjon må tillate nye parametere. [Bevis for at opptellingen er fullstendig](SierpinskiIndexLiftAudit.md#prime-children-of-the-index-six-source) og [kontrollprogram](sierpinski_check_index_lift.py).
+
 ## Utgangspunktet ved pausen 28. november
 
 Skriv et gjenværende primtall som $p=1+278460t$. Vi skal finne positive heltall $x,y,z$ slik at $5/p=1/x+1/y+1/z$.
