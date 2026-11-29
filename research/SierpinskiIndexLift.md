@@ -1,7 +1,8 @@
 # Lifting a split from the index t/q to t
 
-Status: hand proofs only, by Claude on cc3. Not machine-checked, not formalized.
-Awaiting independent review (cc1).
+Hand proofs by Claude on cc3, independently reviewed by cc1. The
+[cc1 audit](SierpinskiIndexLiftAudit.md) gives the independent witness bounds,
+type-change criterion, and exact checks of prime children.
 Earlier results used: `fixed_denominator_iff_offsets` in
 [FixedDenominator](SierpinskiFixedDenominator.lean) and the pure divisor
 criterion in [SierpinskiFixed19Structure.md](SierpinskiFixed19Structure.md).
@@ -85,6 +86,87 @@ same-type lifts are excluded.
 $D=15/\gcd(15,10)=3$. For $q=4$: $p=41$, $41+4=45=3\cdot15$ ✓. For $q=7$:
 $p=71$, $75=5\cdot15$ ✓. For $q=2\equiv-1\pmod3$: $p=21$, $25$ is not
 divisible by $15$ — the lift fails, as A2 says.
+
+**Theorem C (finitely many witnesses).** For fixed $p_0>0$ there are only
+finitely many positive witnesses $(a,b,k)$ (both types together).
+
+*Proof.* The conditions are symmetric in $a,b$, so assume $a\le b$. Since
+$k\mid a+b$, $k\le a+b\le2b$.
+
+Type II: $0<p_0+k$ and $5ab\mid p_0+k$, so $5ab\le p_0+2b$, i.e.
+$b(5a-2)\le p_0$. Hence $a\le b\le p_0/3$ and $k\le2b$.
+
+Type I: put $h=(a+b)/k$ and $w=(p_0k+1)/(5ab)$, both positive integers. Then
+$5abwh=p_0kh+h=p_0(a+b)+h$, that is
+$$b\,(5awh-p_0)=p_0a+h. \tag{$*$}$$
+With $h\le a+b\le2b$ and $a\le b$: $5abwh\le2p_0b+2b$, so
+$5awh\le2(p_0+1)$. Thus $a,w,h$ take finitely many values. The right side of
+$(*)$ is positive, so $5awh-p_0>0$, and $(*)$ fixes $b$; then $k=(a+b)/h$.
+$\square$
+
+**Corollary C1 (one progression defeats all same-type lifts).** Let $N$ be
+the lcm of $D$ over **all** positive witnesses of $p_0$ (finite by Theorem C).
+If $q\equiv-1\pmod N$, then no positive witness of $p_0$ is a same-type
+witness of $p=1+q(p_0-1)$. Since the witness set does not depend on $q$, this
+holds even if the witness is chosen after $q$ is known.
+
+*Proof.* Corollary A2 applied to the whole finite list. $\square$
+
+**Theorem D (cross-type lift).** Let $p_0>5$ be prime with
+$p_0\equiv1\pmod5$, let $(a,b,k)$ be a positive witness for $p_0$, and let
+$L,D,p$ be as in Theorem A.
+
+(i) $p_0$ and $k$ are units modulo $L$. Type II: by Theorem C's proof
+(applied to $\min$ and $\max$ of $a,b$), $a,b\le p_0/3<p_0$, and
+$p_0\ne5$, so $\gcd(p_0,L)=1$; a common divisor of $k$ and $L$ divides
+$p_0+k$, hence $p_0$, hence is $1$. Type I: $p_0k\equiv-1\pmod L$.
+
+(ii) $(a,b,k)$ is a witness of the **opposite** type for $p$ iff
+$p_0p\equiv1\pmod L$, iff $qp_0\equiv-1\pmod D$.
+
+*Proof of (ii).* From Type II to Type I: $k\equiv-p_0$, so
+$pk+1\equiv1-p_0p\pmod L$. From Type I to Type II: $k\equiv-p_0^{-1}$, so
+$p+k\equiv p_0^{-1}(p_0p-1)\pmod L$. Next,
+$$p_0p-1=(p_0-1)+qp_0(p_0-1)=(p_0-1)(1+qp_0),$$
+and dividing by $\gcd(L,p_0-1)$ as in Theorem A, $L\mid p_0p-1\iff
+D\mid1+qp_0$. $\square$
+
+So, by Theorems A and D, an inherited witness (either type for $p$) occurs
+exactly for $q$ in the union of the two unit residues $1$ and $-p_0^{-1}$
+modulo $D$.
+
+**Corollary D1 ($q\equiv-1$).** With $q\equiv-1\pmod D$, the cross-type lift
+occurs iff $D\mid p_0-1$, iff $L\mid(p_0-1)^2$, iff $L\mid(k+1)^2$.
+
+*Proof.* $qp_0\equiv-p_0$, so the condition is $p_0\equiv1\pmod D$. With
+$g=\gcd(L,p_0-1)$: $D\mid p_0-1\Rightarrow L\mid g(p_0-1)\mid(p_0-1)^2$;
+conversely $L\mid(p_0-1)^2$ gives $D\mid\frac{p_0-1}{g}(p_0-1)$ with
+$\gcd(D,\frac{p_0-1}{g})=1$, so $D\mid p_0-1$. Finally $p_0\equiv-k$ (Type II)
+or $p_0\equiv-k^{-1}$ (Type I) modulo $L$, so $(p_0-1)^2\equiv(k+1)^2$ resp.
+$k^{-2}(k+1)^2$, and $k$ is a unit. $\square$
+
+**The condition cannot be ruled out: a positive example.** Take
+$(a,b,k)=(4,5,9)$: $9\mid9$, $L=100$, $(k+1)^2=100$.
+
+- $p_0=11$, Type I: $11\cdot9+1=100$. $D=100/\gcd(100,10)=10$, and
+  $10\mid p_0-1$. For $q=19\equiv-1\pmod{10}$: $p=1+19\cdot10=191$ (prime),
+  and $191+9=200=2\cdot100$, so $(4,5,9)$ is a Type II witness for $191$.
+  Also $q=9$: $p=91$, $91+9=100$ (here $p$ is not prime).
+- $p_0=191$, Type II: $191+9=200$. $D=100/\gcd(100,190)=10\mid190$. For
+  $q=9$: $p=1711$, $1711\cdot9+1=15400=154\cdot100$, a Type I witness.
+
+So crossing does rescue $q\equiv-1$ for some witnesses; Corollary C1 only
+excludes same-type lifts.
+
+**Corollary D2 (multiples of $N$ defeat both types).** Under the hypotheses
+of Theorem D, let $N$ be as in Corollary C1. If $N\mid q$, then no positive
+witness of $p_0$ is a witness of either type for $p=1+q(p_0-1)$.
+
+*Proof.* For each witness $D\ge3$ (Lemma A1) and $D\mid q$. Same type needs
+$D\mid q-1$, i.e. $D\mid1$; opposite type needs $D\mid1+qp_0$, i.e. $D\mid1$.
+$\square$
+
+No claim is made that $q\equiv0\pmod N$ contains $q$ with $p$ prime.
 
 ## 2. Shared first denominator
 
