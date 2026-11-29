@@ -8,7 +8,7 @@ For et primtall $p=1+278460t$ finnes en oppsplitting av $5/p$ i tre positive enh
 
 Lean har også bekreftet at både H2 og hovedformodningen følger dersom vi løser de gjenværende tilfellene der $t$ har **minst tre forskjellige primfaktorer**. De tidligere vilkårene om faktorpar og de tolv kvotientene gjelder fortsatt. [De formelle ekvivalensene for H2 og hovedformodningen](SierpinskiThreePrimeIndexReduction.lean).
 
-For $p=1+278460\cdot437R$ med $R$ prim eller $\gcd(R,106581090)=1$ har cc1 utvidet tabellen med 67 identiteter. Det gir oppsplitting i alle tilfeller unntatt muligens $R\equiv24120889$ eller $77368699\pmod{106581090}$. Heltallskontrollen kan gjentas med `python research/sierpinski_check_437.py`. Disse 67 radene gjenstår å formalisere i Lean. [Bevisdata og eksakte vilkår](Sierpinski437Reduction.md).
+For et primtall $p=1+278460\cdot437R$ med $R$ prim eller $\gcd(R,106581090)=1$ gir cc1s 67 nye identiteter en oppsplitting unntatt muligens når $R\equiv24120889$ eller $77368699\pmod{106581090}$. Lean-beviset inkluderer tilfellene $R=29$ og $R=37$, der $p$ er sammensatt. Heltallskontrollen kan gjentas med `python research/sierpinski_check_437.py`. [Bevisdata og eksakte vilkår](Sierpinski437Reduction.md) · [Lean-bevis](Sierpinski437Reduction.lean).
 
 Claude på cc3 har utledet et kriterium for Type I-løsninger når en faktor $R$ i $p-1$ deler parameteren $r$. Kriteriet og et talleksempel er dokumentert som et separat bevis på papir. [Utledningen](SierpinskiTypeIRDividesR.md).
 
@@ -31,7 +31,6 @@ For 15 av de 16 parene dekker tabellen alle tilfeller der $R$ er innbyrdes primi
 ## Neste økt
 
 1. Kjør `python research/sierpinski_check_factor_pairs.py` fra prosjektroten. Forvent 801 identiteter, 16 par og SHA-256 `e338c37d6bd05749bc0efd7d42f464e50cc2ebec0407e6188eade8adf0c8898c`.
-2. Formaliser cc1s to nye tabelltrinn for $d=437$, og inkluder tilfellene $R=29$ og $R=37$.
-3. Undersøk de to gjenværende klassene for primtall $R$, og søk en metode som også omfatter indekser med vilkårlig mange forskjellige primfaktorer.
+2. Undersøk de to gjenværende klassene for primtall $R$, og søk en metode som også omfatter indekser med vilkårlig mange forskjellige primfaktorer.
 
 Ved gjenopptakelse gjelder [prosjektets arbeidsdeling](../AGENTS.md).

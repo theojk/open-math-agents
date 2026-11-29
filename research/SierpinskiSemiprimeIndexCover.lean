@@ -115,29 +115,30 @@ private instance (rows : List Row) (n : ℕ) : Decidable (Hit rows n) := by
   unfold Hit
   infer_instance
 
-structure Stage where
+/-- The polynomial rows and surviving residues for one modulus lift. -/
+structure ResidueStage where
   ell : ℕ
   remain : List ℕ
   rows : List Row
-  finite : Row
 
-private def Stage.Valid (B m : ℕ) (prev : List ℕ) (s : Stage) : Prop :=
-  1 < s.ell ∧ s.ell < B ∧
-  s.finite.period = 0 ∧ s.finite.residue = s.ell ∧ s.finite.Valid B ∧
+/-- Every compatible lift either hits a valid polynomial row or survives the stage. -/
+def ResidueStage.Valid (B m : ℕ) (prev : List ℕ) (s : ResidueStage) : Prop :=
+  1 < s.ell ∧
   (∀ row ∈ s.rows, row.period ∣ m * s.ell ∧ row.Valid B) ∧
   ∀ a ∈ prev, ∀ i : Fin s.ell, let z := a + m * i.val
     z % s.ell ≠ 0 → (1 + B * z) % s.ell ≠ 0 → Hit s.rows z ∨ z ∈ s.remain
 
-private instance (B m : ℕ) (prev : List ℕ) (s : Stage) :
+instance (B m : ℕ) (prev : List ℕ) (s : ResidueStage) :
     Decidable (s.Valid B m prev) := by
-  unfold Stage.Valid
+  unfold ResidueStage.Valid
   infer_instance
 
-private theorem Stage.advance {B n m : ℕ} {prev : List ℕ} {s : Stage}
+/-- A cofactor and denominator both nonzero modulo the new factor advance one stage. -/
+theorem ResidueStage.Valid.advance {B n m : ℕ} {prev : List ℕ} {s : ResidueStage}
     (h : s.Valid B m prev) (hm : 0 < m) (hprev : n % m ∈ prev)
     (hn : n % s.ell ≠ 0) (hp : (1 + B * n) % s.ell ≠ 0) :
     NormalForm (1 + B * n) ∨ n % (m * s.ell) ∈ s.remain := by
-  rcases h with ⟨hell, _, _, _, _, hrows, htable⟩
+  rcases h with ⟨hell, hrows, htable⟩
   let z := n % (m * s.ell)
   have hz : z < m * s.ell := Nat.mod_lt _ (Nat.mul_pos hm (by omega))
   have hquot : z / m < s.ell :=
@@ -161,6 +162,24 @@ private theorem Stage.advance {B n m : ℕ} {prev : List ℕ} {s : Stage}
     rw [← hindex]
     exact Row.sound hvalid (n / row.period)
   · exact Or.inr next
+
+structure Stage where
+  ell : ℕ
+  remain : List ℕ
+  rows : List Row
+  finite : Row
+
+private def Stage.residueStage (s : Stage) : ResidueStage :=
+  ⟨s.ell, s.remain, s.rows⟩
+
+private def Stage.Valid (B m : ℕ) (prev : List ℕ) (s : Stage) : Prop :=
+  s.ell < B ∧ s.finite.period = 0 ∧ s.finite.residue = s.ell ∧ s.finite.Valid B ∧
+    s.residueStage.Valid B m prev
+
+private instance (B m : ℕ) (prev : List ℕ) (s : Stage) :
+    Decidable (s.Valid B m prev) := by
+  unfold Stage.Valid
+  infer_instance
 
 def modulus : List Stage → ℕ
   | [] => 1
@@ -195,8 +214,8 @@ private theorem cover_sound {B n m : ℕ} {prev terminal : List ℕ} {stages : L
   | cons s ss ih =>
     change s.Valid B m prev ∧ CoverValid B (m * s.ell) s.remain ss terminal at h
     obtain ⟨hstage, hrest⟩ := h
-    have hdetails := hstage
-    rcases hdetails with ⟨hell, hB, hperiod, hresidue, hfinite, _, _⟩
+    rcases hstage with ⟨hB, hperiod, hresidue, hfinite, hstep⟩
+    have hell : 1 < s.ell := hstep.1
     by_cases hn : n % s.ell = 0
     · have he := hindex s.ell (dvd_mul_right _ _) hell hn
       left
@@ -207,9 +226,9 @@ private theorem cover_sound {B n m : ℕ} {prev terminal : List ℕ} {stages : L
         have hnpos : 0 < n := Nat.pos_of_ne_zero (by rintro rfl; simp at hn)
         have hBn : B ≤ B * n := by simpa using Nat.mul_le_mul_left B hnpos
         omega
-      rcases Stage.advance hstage hm hprev hn hpmod with hform | hnext
+      rcases hstep.advance hm hprev hn hpmod with hform | hnext
       · exact Or.inl hform
-      · simpa only [modulus, ← Nat.mul_assoc] using
+      · simpa only [Stage.residueStage, modulus, ← Nat.mul_assoc] using
           ih hrest (Nat.mul_pos hm (by omega)) hnext
             (fun ell hd => hindex ell (hd.trans (dvd_mul_left _ _)))
 

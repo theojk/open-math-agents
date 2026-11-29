@@ -43,3 +43,9 @@ CRT, and checks all eight finite cofactor cases. The 67 added rows preserve the
 The base data were committed in `f037e1e`. The checked decomposition criterion
 is shared with the factor-pair checker. The Lean reduction to these factor
 pairs is in [SierpinskiFactoredIndexReduction.lean](SierpinskiFactoredIndexReduction.lean).
+
+The 67 Lean rows are in [Sierpinski437Certificate.lean](Sierpinski437Certificate.lean).
+Regenerate them with `python3 research/sierpinski_generate_factor_pair_lean.py --lift-437`.
+The theorem `Sierpinski437Reduction.decomposition_or_terminal` reuses the base
+cover and the finite factorizations above.
+[Lean reduction](Sierpinski437Reduction.lean).
