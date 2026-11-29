@@ -185,10 +185,10 @@ theorem both_targets_miss_iff (rs : List Nat) (h : ∀ r ∈ rs, r ∈ units) :
     rw [State.criterion, (run_weights rs).1, (run_weights rs).2.1, (run_weights rs).2.2]
     simp [hc, List.all_eq_true]
   have hi : (run rs).missesI = true ↔ 15 ∉ squareResidues rs := by
-    simp [State.missesI, run_divisors, List.contains_iff_mem]
+    simp [State.missesI, run_divisors]
   have hii : (run rs).missesII = true ↔
       (19 - (4 * rs.prod) % 19) % 19 ∉ squareResidues rs := by
-    simp [State.missesII, run_divisors, run_qmod, Nat.mul_mod_mod, List.contains_iff_mem]
+    simp [State.missesII, run_divisors, run_qmod, Nat.mul_mod_mod]
   rw [← hi, ← hii, ← htest]
   rcases valid_cases (valid_run rs h) with hm | ⟨hmi, hmc⟩
   · have ht := checked_of_mem hm
@@ -196,6 +196,7 @@ theorem both_targets_miss_iff (rs : List Nat) (h : ∀ r ∈ rs, r ∈ units) :
     simp [ht.1.1.1, ht.1.1.2, ht.1.2]
   · simp [hmi, hmc]
 
+#print axioms signedLog_spec
 #print axioms both_targets_miss_iff
 
 end SierpinskiFixed19
