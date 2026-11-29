@@ -1,4 +1,5 @@
 import SierpinskiPairSupport
+import SierpinskiFourFactorReduction
 
 /-! The official conjecture and H2 restricted by the prime-support obstruction
 and the bound on the number of prime factors counted with multiplicity. -/
@@ -6,7 +7,7 @@ and the bound on the number of prime factors counted with multiplicity. -/
 namespace SierpinskiPairSupportReduction
 
 open SierpinskiEgyptianFractionConjecture (HasSierpinskiDecomposition)
-open SierpinskiFourFactorReduction
+open SierpinskiFourFactorReduction (universal_iff_four_prime_factors h2_iff_four_prime_factors)
 open SierpinskiPairSupport (HasMinimalTriple hasMinimalTriple_of_no_decomposition)
 open SierpinskiTwelveQuotients (TwelveQuotientsNeutral)
 open OMA.R_SierpinskiEgyptianFractionConjecture_sierpinski_egyptian_fraction_conjecture_R1 (H2)
