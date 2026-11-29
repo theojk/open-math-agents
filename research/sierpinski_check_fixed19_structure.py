@@ -2,10 +2,11 @@
 """Independently verify the gap-19 classification and the residual examples."""
 
 import json
+from collections import Counter
 from math import gcd, prod
 
 from sierpinski_check_adaptive42 import divisors, prime_verifier, quotient_specs, require
-from sierpinski_check_pair_support import BASE, load_covers
+from sierpinski_check_pair_support import BASE, load_covers, residue_witness, subsets
 from sierpinski_check_residual42 import CERTIFICATES, check_crt, check_witness, split_at
 
 
@@ -13,6 +14,7 @@ LOGS = {pow(2, j, 19): (j if j <= 9 else j - 18) for j in range(18)}
 SUBGROUP = {1, 7, 11}
 EXCEPTIONAL19 = {1, 2, 4, 5, 7, 8, 10, 11, 12}
 EXCEPTIONAL29 = {1, 2, 4, 5, 6, 7, 8, 11, 15, 18, 21, 22, 25}
+BAD34 = {1, 3, 5, 7, 9, 11, 15, 19, 23, 25, 31}
 
 
 def factor_weights(factors):
@@ -68,6 +70,79 @@ def check_lookup_filters():
             "Incorrect interaction with the twelve tests")
 
 
+def local_exclusions(universe, powers, residue19, subgroup, full):
+    extra_forms = [(29, 1, 30), (34, 1, 35), (1, 34, 35)]
+    require(all(BASE % d == (c + k) % d == 0 for c, k, d in extra_forms) and
+            all(BASE % d == constant % d == 0 for constant, d, _ in quotient_specs(1)),
+            "Nonintegral coefficients")
+    if full:
+        require(75 * BASE == 20_884_500 and BASE % 10 == 0, "Invalid further-residual period")
+    log_p = LOGS[residue19]
+    for prime, power in zip(universe, powers):
+        for t in range(power):
+            p = 1 + BASE * t
+            if (prime == 19 and p % 19 != residue19 or
+                    prime == 29 and p % 29 not in EXCEPTIONAL29 or
+                    any((numerator // d) % prime == 0 and prime % m != 1
+                        for numerator, d, m in quotient_specs(p))):
+                yield power, t
+                continue
+            if full and (prime == 43 and (p + 29) % 43 == 0 or any(
+                ((c * p + k) // d) % prime == 0 and prime % m not in allowed
+                for (c, k, d), (m, allowed) in zip(extra_forms, ((29, EXCEPTIONAL29), (34, BAD34), (34, BAD34)))
+            )):
+                yield power, t
+                continue
+            Q = 1 + (BASE // 20) * t
+            exponent = sum(Q % prime**e == 0 for e in range(1, power.bit_length()) if prime**e <= power)
+            if exponent:
+                log = LOGS[prime % 19]
+                if (subgroup and prime % 19 not in SUBGROUP or not subgroup and
+                        (exponent * log > min(3, 3 + log_p) or -exponent * log > min(3, 3 - log_p))):
+                    yield power, t
+    if full:
+        for t in range(75):
+            p = 1 + BASE * t
+            if (p + 4) % 25 == 0 and p % 20_884_500 != 3_341_521:
+                yield 75, t
+
+
+def check_index_supports():
+    blockers, rows = load_covers()
+    universe = tuple(sorted(set().union(*blockers.values())))
+    powers = tuple({2: 16, 5: 25}.get(q, q) for q in universe)
+    active = {}
+    for support in subsets(universe):
+        radical = prod(support)
+        pairs = [d for d in rows if radical % d == 0]
+        if pairs and all(gcd(radical // d, prod(blockers[d])) > 1 for d in pairs):
+            active[support] = [(m, d * a % m) for d in pairs for m, a in rows[d]]
+    require(len(active) == 781 and sum(map(len, rows.values())) == 872, "Incorrect row scope")
+    period = prod(powers)
+    require(period % 75 == 0 and
+            all(gcd(d, m) == 1 and period % m == 0 for d, table in rows.items() for m, _ in table),
+            "Incorrect CRT row period")
+    results = []
+    for full in (False, True):
+        passing = set()
+        for subgroup, residues in ((False, (1, 2, 4, 5, 8, 10, 12)), (True, (1, 7, 11))):
+            for r in residues:
+                local = list(local_exclusions(universe, powers, r, subgroup, full))
+                for support, translated_rows in active.items():
+                    exclusions = translated_rows + local
+                    t = residue_witness(support, universe, powers, exclusions)
+                    if t is not None:
+                        require(all(t % m != a for m, a in exclusions), "Invalid CRT witness")
+                        passing.add((support, subgroup, r))
+        results.append(passing)
+    require(results[0] == results[1], "Further-residual local sieves change the support projections")
+    counts = Counter((subgroup, r) for _, subgroup, r in results[0])
+    require(counts == {(False, 1): 413, (False, 2): 248, (False, 10): 88,
+                       (True, 1): 128, (True, 7): 96, (True, 11): 64} and
+            len({support for support, _, _ in results[0]}) == 701, "Incorrect support projections")
+    print(f"Checked all 1024 index supports. Local sieves leave {len(results[0])} support/family/residue triples.")
+
+
 def check_certified_examples():
     blockers, rows = load_covers()
     classes = check_crt(blockers, rows)
@@ -116,6 +191,7 @@ def main():
     require(__debug__, "Run with Python assertions enabled")
     check_all_factor_patterns()
     check_lookup_filters()
+    check_index_supports()
     check_certified_examples()
 
 
