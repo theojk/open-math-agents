@@ -26,7 +26,9 @@ Når $p+4=5ab$, kan vi prøve første nevner $a(b+c)$ for et positivt heltall $c
 
 De to primtallene $3086267846256241921$ og $238807357825161696481$ passerer også samtlige tolv kvotienttester og faller utenfor alle de 872 tabellradene. For begge gir $u=3$ den første oppsplittingen blant positive forskyvninger. Ved det største primtallet feiler begge divisorreglene, også etter kontroll av alle 32 898 reduserte faktorpar. Valget $u=3$ gir her formler for hele klassen $n\equiv42639\pmod{120175}$ i $t=42n$, $n>1$. Det minste primtallet dekkes også av den eldre testen `fixed29`, siden $p\equiv12\pmod{29}$. Det største ligger i unntakslistene til både `fixed19` og `fixed29`. Disse resultatene er kontrollert med heltallsaritmetikk. [Sertifikater og formler for begge klassene](SierpinskiResidual42.md) og [de eldre testene](SierpinskiPivotResidues.lean).
 
-For $t=42n$ gir ett divisorvalg en oppsplitting for alle $n\equiv20\pmod{23}$. Sett $s=(3p+10)/299$. De tre nevnerne er $20s$, $60p$ og $6ps$. Dette dekker begge klassene $n\equiv18604,22376\pmod{24035}$ som de to store primtallene ovenfor tilhører. Av de fire klassene fra denne spesifikke gjennomgangen av tabellene står dermed $7746$ og $23421$ igjen. [Utledning](SierpinskiCRT42.md) og [heltallskontroll](sierpinski_check_crt42.py).
+For $t=42n$ gir ett divisorvalg en oppsplitting for alle $n\equiv20\pmod{23}$. Sett $s=(3p+10)/299$. De tre nevnerne er $20s$, $60p$ og $6ps$. Dette dekker begge klassene $n\equiv18604,22376\pmod{24035}$ som de to store primtallene ovenfor tilhører. [Utledning](SierpinskiCRT42.md).
+
+Av de fire klassene i denne gjennomgangen er nå også $n\equiv23421\pmod{24035}$ dekket for alle primtall $p=1+11695320n$. I den fjerde klassen, $n\equiv7746\pmod{24035}$, gjenstår to underklasser, $n\equiv131334986$ eller $221946936\pmod{299716450}$. Utledningen kombinerer seks tidligere Lean-verifiserte formler med nye brøkidentiteter, primtallsdeling og de tolv kvotientene. De nye stegene er kontrollert i Python. [Beviset for underklassene](SierpinskiCRT42.md) og [heltallskontrollen](sierpinski_check_crt42.py).
 
 ### Nøyaktig kriterium for første nevner $(p+19)/5$
 
