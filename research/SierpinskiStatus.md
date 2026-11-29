@@ -32,6 +32,8 @@ Når vi kombinerer kriteriet med de tidligere testene, må ethvert moteksempel h
 
 Det største av de to primtallene ovenfor dekkes dessuten av et eldre Lean-resultat. Primtallet $71$ deler $(29p+1)/30$ og er $13$ modulo $29$. Dermed går også dette eksemplet ut før den sterkere betingelsen `FurtherResidual` er oppfylt. [Det eldre delbeviset](SierpinskiOffset29.lean).
 
+Et annet valg i normalformen bruker $V=(19p+1)/20=19Q-18$. Her er $V\equiv1\pmod{19}$, slik at begge divisortestene for $4V$ har samme mål, $15$ modulo $19$. Et mulig moteksempel må derfor også ha enten et odde $V$ med alle primfaktorer i $\{1,7,11\}$ modulo $19$, eller like store positive og negative eksponentsummer for $V$, begge høyst tre. Dette er vist på papir. En separat heltallskontroll bekrefter kriteriet for alle 6 316 verdier $V\equiv1\pmod{19}$ under 120 000. [Beviset for det andre valget](SierpinskiReciprocal19.md).
+
 ## Utgangspunktet ved pausen 28. november
 
 Skriv et gjenværende primtall som $p=1+278460t$. Vi skal finne positive heltall $x,y,z$ slik at $5/p=1/x+1/y+1/z$.
