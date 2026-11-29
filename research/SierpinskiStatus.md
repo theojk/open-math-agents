@@ -68,7 +68,20 @@ For hvert av de 16 parene har vi undersøkt $p=1+278460dR$, der $d=qr$. [Data fo
 
 For 15 av de 16 parene dekker tabellen alle tilfeller der $R$ er innbyrdes primisk med modulen i parets siste trinn. Tabellen dekker også alle primtall $R$ for disse 15 parene. For $d=437=19\cdot23$ gjenstår $R\equiv39139,83029,89959\pmod{99330}$ under samme forutsetninger. Kontrollprogrammet sjekker denne restlisten eksplisitt.
 
-## Neste økt
+## Pausepunkt 29. november kl. 08.29
+
+Siste integrerte resultater er lagret ved `7cd8d28`. Lean har bekreftet reduksjonen til 38 tripler for både H2 og hovedformodningen. Innsnevringen til 31 er kontrollert i Python. Av fire undersøkte klasser for $t=42n$ er tre dekket for primtall $p$. I den fjerde står to underklasser igjen.
+
+Alle prosjektjobbene på cc1, cc2 og cc3 er stanset. I Git-repoet på `C:\math\sierpinski-h2` er fire påbegynte arbeider bevart på egne lokale grener.
+
+| Lokal gren | Commit | Ved gjenopptakelse |
+| --- | --- | --- |
+| `pause/cc2-five-residues` | `b55eb11` | Start her. Kjør `research/SierpinskiFiveResidues.lean` på cc2 med `--trust=0` og prosjektets faktiske importer. Kontrollen ble avbrutt ved pausen. Se etter aksiomutskriften fra `mod19_mem_of_no_decomposition`. |
+| `pause/cc2-refined-support` | `32f19bb` | Fortsett Lean-beviset for indekser med $\gcd(t,1009470)=30$, som første trinn fra 38 til 31 tripler. |
+| `pause/cc1-prime-factor` | `9dc3890` | Gjennomgå og kjør det uferdige kontrollprogrammet for restklasser modulo 23. |
+| `pause/cc3-quadratic-norm` | `7c8df41` | Korriger arbeidsnotatet om $p=1+5u^2$ før bruk. Forslaget med $29\mid u^2+6$ gir $29\mid p$. Den generelle påstanden om polynomer mangler bevis. |
+
+## Tidligere kontroller som kan gjentas
 
 1. Kjør `python research/sierpinski_check_factor_pairs.py` fra prosjektroten. Forvent 801 identiteter, 16 par og SHA-256 `e338c37d6bd05749bc0efd7d42f464e50cc2ebec0407e6188eade8adf0c8898c`.
 2. Kjør `python research/sierpinski_check_437.py`, `python research/sierpinski_check_437_extension.py` og `python research/sierpinski_check_pair_support.py` for å gjenta heltallskontrollene.
