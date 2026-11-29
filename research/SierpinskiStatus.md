@@ -16,6 +16,12 @@ For et mulig moteksempel må $t$ være delelig med alle tre primtallene i minst 
 
 Claude på cc3 har utledet et kriterium for Type I-løsninger når en faktor $R$ i $p-1$ deler parameteren $r$. Kriteriet og et talleksempel er dokumentert som et separat bevis på papir. [Utledningen](SierpinskiTypeIRDividesR.md).
 
+### Valg av første nevner for $t=42n$
+
+Sett $m=(p+4)/5$ og la første nevner være $m+u$. For primtallet $p=11757489444071281$ passerer alle tolv kvotienttester. Ingen av de fire positive divisorene i $m$ virker som valg av $u$. Også en videre Type II-regel, der én av to innbyrdes primiske faktorer må være en ekte divisor større enn 1 i $m$, mislykkes etter uttømmende kontroll av 88 287 kandidater. Derimot gir $u=3$ og divisoren 2 en eksakt oppsplitting. Dette primtallet dekkes allerede av de tidligere tabellene. Eksemplet avgrenser derfor hva divisorregelen kan bevise på egen hånd.
+
+Den samme metoden gir positive resultater for andre primtall. Når $p=5ab-4$ og $19a+4$ deler $b+4$, kan vi bruke første nevner $a(b+4)$. Notatet viser at familien inneholder uendelig mange primtall som oppfyller H2-vilkårene, ved en setning om primtall representert av forskjøvne kvadratiske former. Eksemplene og de negative søkene er kontrollert med eksakt heltallsaritmetikk. [Bevis og vilkår](SierpinskiAdaptive42.md) og [kontrollprogram](sierpinski_check_adaptive42.py).
+
 ## Utgangspunktet ved pausen 28. november
 
 Skriv et gjenværende primtall som $p=1+278460t$. Vi skal finne positive heltall $x,y,z$ slik at $5/p=1/x+1/y+1/z$.
@@ -36,6 +42,6 @@ For 15 av de 16 parene dekker tabellen alle tilfeller der $R$ er innbyrdes primi
 
 1. Kjør `python research/sierpinski_check_factor_pairs.py` fra prosjektroten. Forvent 801 identiteter, 16 par og SHA-256 `e338c37d6bd05749bc0efd7d42f464e50cc2ebec0407e6188eade8adf0c8898c`.
 2. Kjør `python research/sierpinski_check_437.py`, `python research/sierpinski_check_437_extension.py` og `python research/sierpinski_check_pair_support.py` for å gjenta heltallskontrollene.
-3. Undersøk divisorer som avhenger av det aktuelle tallet når $t=42n$. Claude prøvde de faste valgene $k=4$ og $k=5$ og kom tilbake til kriterier som prosjektet allerede bruker. En endelig tabell med nevnere som er faste rasjonale funksjoner av $n$, vil alltid etterlate en hel restklasse med uendelig mange primtall $p$. Dette gjelder for alle de 31 trippelproduktene. Argumentet er skrevet ut på papir. [Beviset for begrensningen ved endelige tabeller](SierpinskiZeroResidueObstruction.md).
+3. Kjør `python research/sierpinski_check_adaptive42.py` og undersøk divisorregelen når $t=42n$ både passerer de tolv kvotienttestene og faller utenfor samtlige tidligere tabellrader. De to kjente eksemplene i dette forsøket ligger i tabellene. En endelig tabell med nevnere som er faste rasjonale funksjoner av $n$, etterlater alltid en hel restklasse med uendelig mange primtall $p$. [Beviset for denne begrensningen](SierpinskiZeroResidueObstruction.md).
 
 Ved gjenopptakelse gjelder [prosjektets arbeidsdeling](../AGENTS.md).
