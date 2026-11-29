@@ -28,6 +28,8 @@ De to primtallene $3086267846256241921$ og $238807357825161696481$ passerer ogs�
 
 Sett $Q=(p+19)/20$, slik at første nevner er $4Q$. cc1 har vist nøyaktig når denne nevneren svikter. Skriv hver primfaktor i $Q$ som en potens av $2$ modulo $19$, med eksponent mellom $-8$ og $9$. Tell med gjentakelser. Den første familien består av de $Q$ der summen av de positive eksponentene og summen av absoluttverdiene av de negative eksponentene begge er høyst tre. Den andre består av odde $Q$ der hver primfaktor er $1$, $7$ eller $11$ modulo $19$. For alle andre $Q$ gir $4Q$ en oppsplitting. En uttømmende Python-kontroll bekrefter kriteriet på alle 1 018 tilstander, også når en primfaktor gjentas vilkårlig mange ganger. [Beviset](SierpinskiFixed19Structure.md) og [kontrollprogrammet](sierpinski_check_fixed19_structure.py).
 
+Når vi kombinerer kriteriet med de tidligere testene, må ethvert moteksempel ha **$p\bmod19\in\{1,2,7,10,11\}$**. Kontrollen går gjennom alle 1 024 delmengder av de ti primtallene i faktortabellen. De tre restene $1,2,10$ kan forekomme i den første familien, og $1,7,11$ i den andre. Dette er nødvendige vilkår. Om noen av de gjenværende primtallene kan være et moteksempel, er fortsatt åpent. [Utledning og antall per restklasse](SierpinskiFixed19Structure.md#all-index-supports).
+
 Det største av de to primtallene ovenfor dekkes dessuten av et eldre Lean-resultat. Primtallet $71$ deler $(29p+1)/30$ og er $13$ modulo $29$. Dermed går også dette eksemplet ut før den sterkere betingelsen `FurtherResidual` er oppfylt. [Det eldre delbeviset](SierpinskiOffset29.lean).
 
 ## Utgangspunktet ved pausen 28. november
