@@ -2,6 +2,14 @@
 
 Målet er å bevise den opprinnelige formodningen i Lean eller å finne et Lean-verifisert moteksempel. H2 og hovedformodningen er fortsatt åpne. Prosjektmappen er `C:\math\sierpinski-h2` og Git-grenen er `math/sierpinski-h2` i `theojk/open-math-agents`.
 
+## Gjenopptakelse 1. desember
+
+For et primtall $p=1+278460t$ holder det nå å undersøke $p\equiv1,4,6\pmod{23}$. For hver av de andre 19 restene blant $1,\ldots,22$ oppgir tabellen en brøkidentitet. Divisibilitetskravene er bevart når $p$ økes med $23\cdot278460$. Primtallet 23 ligger utenfor den opprinnelige progresjonen. cc1 har kontrollert nevnerne og brøklikningene med heltallsaritmetikk. For kvadratfamilien $p=1+5u^2$ følger det at $u\equiv0,1,-1\pmod{23}$ i et mulig moteksempel. Av de 23 verdiene av $u$ gir ingen $5u^2+1\equiv4$, og bare $u=\pm1$ gir rest 6. [Restklassetabellen og kontrollprogrammet](sierpinski_check_prime_factor_cover.py).
+
+For primtall av formen $p=5v^4+1$ i den samme progresjonen må $v$ være delelig med **4 056 234** dersom $5/p$ mangler en oppsplitting. Grunnvilkåret gir $9282\mid v$. Fem formler med første nevner $v^4+4$ og de tidligere testene gir $19\mid v$. Restklassene modulo 23 og to ekstra identiteter modulo 115 gir $23\mid v$. Claude utledet formlene, og cc1 kontrollerte identitetene og restklassene. [Beviset](SierpinskiQuadraticNormBranch.md) og [den uavhengige heltallskontrollen](sierpinski_check_quartic_norm.py).
+
+For denne økten er stoppgrensen 39 % brukt av samlet Codex-ukekvote. Claude på cc3 kan brukes fritt innen prosjektet, og agy på ag1 kan bruke inntil to femtimerskvoter. Første agy-forsøk ble startet 1. desember.
+
 ## Etter gjenopptakelsen 29. november
 
 Lean har redusert både H2 og hovedformodningen til primtall av formen $p=1+278460t$ der $t$ er delelig med produktet av minst én av **38 oppførte tripler av primtall**. For eksempel står $(2,3,7)$ på listen, slik at denne grenen gjelder multipler av 42. Kravet om minst fire primfaktorer med gjentakelser og vilkårene på de tolv kvotientene gjelder samtidig. Lean kontrollerte alle 1 024 delmengder av de ti aktuelle primtallene. Begge ekvivalensene ble kontrollert med `--trust=0` og bruker bare `propext`, `Classical.choice` og `Quot.sound`. [De 38 triplene](SierpinskiPairSupportArithmetic.lean) og [ekvivalensene for H2 og hovedformodningen](SierpinskiPairSupportReduction.lean).
