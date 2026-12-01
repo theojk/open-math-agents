@@ -4,9 +4,15 @@ Målet er å bevise den opprinnelige formodningen i Lean eller å finne et Lean-
 
 ## Gjenopptakelse 1. desember
 
+For et mulig moteksempel i den reduserte progresjonen $p=1+278460t$ har Lean bevist $p\bmod19\in\{1,2,7,10,11\}$. To kvotienttester utelukker 4 og 5, og to eksplisitte brøkidentiteter utelukker 8 og 12 fra den tidligere listen på ni. Lean bekreftet også et positivt brøksertifikat for alle $t\equiv12\pmod{23}$. Det formelle beviset på cc2 fullførte med `--trust=0` på commit `b55eb11`. Begge setningene bruker bare `propext`, `Classical.choice` og `Quot.sound`. [Beviset for de fem restklassene](SierpinskiFiveResidues.lean).
+
 For et primtall $p=1+278460t$ holder det nå å undersøke $p\equiv1,4,6\pmod{23}$. For hver av de andre 19 restene blant $1,\ldots,22$ oppgir tabellen en brøkidentitet. Divisibilitetskravene er bevart når $p$ økes med $23\cdot278460$. Primtallet 23 ligger utenfor den opprinnelige progresjonen. cc1 har kontrollert nevnerne og brøklikningene med heltallsaritmetikk. For kvadratfamilien $p=1+5u^2$ følger det at $u\equiv0,1,-1\pmod{23}$ i et mulig moteksempel. Av de 23 verdiene av $u$ gir ingen $5u^2+1\equiv4$, og bare $u=\pm1$ gir rest 6. [Restklassetabellen og kontrollprogrammet](sierpinski_check_prime_factor_cover.py).
 
 For primtall av formen $p=5v^4+1$ i den samme progresjonen må $v$ være delelig med **4 056 234** dersom $5/p$ mangler en oppsplitting. Grunnvilkåret gir $9282\mid v$. Fem formler med første nevner $v^4+4$ og de tidligere testene gir $19\mid v$. Restklassene modulo 23 og to ekstra identiteter modulo 115 gir $23\mid v$. Claude utledet formlene, og cc1 kontrollerte identitetene og restklassene. [Beviset](SierpinskiQuadraticNormBranch.md) og [den uavhengige heltallskontrollen](sierpinski_check_quartic_norm.py).
+
+For hver av de to gjenværende klassene i $t=42n$ gir $23^2\mid(p+19)/20$ og $37\mid(p+19)/20$ to familier med eksplisitte nevnere. De dekker til sammen 59 av 851 underklasser i hver. [Tabell med underklasser og formler](SierpinskiCRT42.md#two-further-lifts-at-gap-19).
+
+Ved neste gjenopptakelse ligger det første Lean-lemmaet for reduksjonen fra 38 til 31 tripler på den lokale grenen `pause/cc2-refined-support`, commit `bdc569c`. cc2 kontrollerte `ProjectedRow.hit` med `--trust=0` etter en rettelse av likhetstypen. Neste trinn er å koble de projiserte restklassene til de faktiske bevisradene for $\gcd(t,1009470)=30$.
 
 For denne økten er stoppgrensen 39 % brukt av samlet Codex-ukekvote. Claude på cc3 kan brukes fritt innen prosjektet, og agy på ag1 kan bruke inntil to femtimerskvoter. Første agy-forsøk ble startet 1. desember.
 
