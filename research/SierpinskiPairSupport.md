@@ -239,17 +239,57 @@ restriction when $23\nmid t$ gives these 20 classes modulo 345.
 The class $0\pmod{345}$ includes positive indices. The index $t=0$ itself
 gives $p=1$ and fails the prime hypothesis.
 
+### Direct exclusion with 16 pair rows
+
+Start with all 24 residues $a\in[0,344]$ satisfying $23\mid a$ or
+$a\bmod115\in\{20,87,112\}$. By `hasMinimalTriple_of_no_decomposition`,
+at least one of the 38 minimal triple products $z$ divides $t$. If
+$t\equiv a\pmod{345}$ and $z\mid t$, then $\gcd(z,345)\mid a$ and
+$\gcd(345,a)=\gcd(345,t)$. Thus $L=\operatorname{lcm}(z,\gcd(345,a))$
+divides $t$. Forming $(a,L)$ for every compatible $a$ and $z$ gives
+295 distinct cells.
+
+The 16 rows below come from the base pair tables. Each row $(d,m,j)$
+gives a decomposition when $d\mid t$ and $t/d\equiv j\pmod m$.
+[Base pair tables](sierpinski_factor_pair_candidates.json)
+
+| $d$ | $m$ | $j$ |
+| --- | --- | --- |
+| 6 | 5 | 1, 4 |
+| 14 | 5 | 1, 4 |
+| 14 | 15 | 8, 13 |
+| 21 | 5 | 1, 4 |
+| 33 | 5 | 2, 3 |
+| 209 | 15 | 8, 13 |
+| 437 | 5 | 2, 3 |
+| 437 | 15 | 1, 11 |
+
+For every row, $m\mid345$ and $\gcd(d,m)=1$. If $d\mid L$ and
+$a\equiv dj\pmod m$, then every $t$ represented by the cell satisfies
+$d\mid t$ and $t\equiv dj\pmod m$. Cancelling $d$ modulo $m$ applies
+the row to the whole cell. The cells left after these exclusions project
+onto exactly 12 classes modulo 345. Every counterexample index must lie
+in one of them.
+
+```
+0, 20, 23, 87, 115, 135, 138, 207, 230, 250, 253, 342
+```
+
+### Reproducing the restriction
+
 ```sh
 python3 -B research/sierpinski_check_global345.py
 python3 -B research/sierpinski_check_global345.py --json
+python3 -B tests/test_sierpinski_global345.py
 ```
 
-The [generator](sierpinski_check_global345.py) emits `SierpinskiSemiprimeIndexCover.Row`
-fields with coefficients in ascending powers of $j$ for
-$p=1+278460(a+\text{period}\cdot j)$, where `residue` is $a$ and $j\in\mathbb N$
-includes zero. It interpolates the original parameters at $j=0,1,2$ and
-checks positivity at $j=0$, all coefficient signs, and the normal-form
-identities coefficient by coefficient. The six pair rows use
-$t=d(R_0+15j)$, so the exported residue is $dR_0$ and the period is $15d$.
-Their coefficients are copied from the pair-cover data and checked against
-the same formula for $p$. All 32 polynomial rows hold for every $j\ge0$.
+The checker emits `SierpinskiSemiprimeIndexCover.Row`
+fields with coefficients in ascending powers of $k$ for
+$p=1+278460(a+\text{period}\cdot k)$, where `residue` is $a$ and $k\ge0$.
+It interpolates the `MOD23` and `LIFT115` parameters at $k=0,1,2$.
+It reads the pair rows from the base table, writing $t=d(j+mk)$ with
+exported residue $dj$ and period $dm$. For each row, `checked_row`
+checks positivity at $k=0$, all coefficient signs, and the normal-form
+identities coefficient by coefficient. The JSON gives the 20-class gcd
+projection as `admissible_mod345` and the 12-class direct projection as
+`surviving_mod345`. [Checker](sierpinski_check_global345.py)

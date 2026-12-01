@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the global gcd restriction and emit the polynomial rows for cc2."""
+"""Verify the global restriction modulo 345 and emit the polynomial rows for cc2."""
 
 from argparse import ArgumentParser
 import json
@@ -8,6 +8,16 @@ from math import gcd, lcm, prod
 from sierpinski_check_factor_pairs import BASE, SOURCE, TYPE_I, canonical, identity
 from sierpinski_check_pair_support import load_covers, minima, subsets
 from sierpinski_check_prime_factor_cover import LIFT115, M, MOD23, check_certificate
+
+
+DIRECT_PAIR_KEYS = (
+    (6, 5, 1), (6, 5, 4),
+    (14, 5, 1), (14, 5, 4), (14, 15, 8), (14, 15, 13),
+    (21, 5, 1), (21, 5, 4),
+    (33, 5, 2), (33, 5, 3),
+    (209, 15, 8), (209, 15, 13),
+    (437, 5, 2), (437, 5, 3), (437, 15, 1), (437, 15, 11),
+)
 
 
 def checked_row(period, residue, kind, polys):
@@ -58,7 +68,7 @@ def mod23_and_lifts():
     return mod23, lift115, survivors, minimum_p
 
 
-def coprime_triple_products():
+def minimal_triple_products():
     # Recompute the 38 minimal supports from the existing pair moduli.
     blockers, _ = load_covers()
     passing = set()
@@ -69,13 +79,20 @@ def coprime_triple_products():
             passing.add(support)
     triples = minima(passing)
     assert len(triples) == 38 and all(len(triple) == 3 for triple in triples)
-    coprime = {tuple(sorted(triple)) for triple in triples if gcd(prod(triple), 345) == 1}
-    assert coprime == {(2, 7, 11), (2, 7, 19), (2, 11, 19), (7, 11, 19)}
-    return sorted(map(prod, coprime))
+    products = sorted(map(prod, triples))
+    assert len(set(products)) == 38
+    return products
 
 
-def pair_period15_rows():
-    covers = json.loads(SOURCE.read_text())
+def checked_pair_row(d, old):
+    # t/d = j + m*k, so the same coefficients apply at base M.
+    m, j = old["l"], old["j"]
+    polys = [tuple(map(int, poly)) for poly in old["poly"]]
+    row = checked_row(d * m, d * j, old["type"], polys)
+    return {"factor": d, "cofactor_residue": j, **row}
+
+
+def pair_period15_rows(covers):
     rows = []
     for d, expected in ((14, [8, 13]), (22, [1, 11]), (77, [1, 11])):
         assert gcd(d, 15) == 1
@@ -84,12 +101,37 @@ def pair_period15_rows():
         old_rows = [row for stage in covers[str(d)]["stages"]
                     for row in stage["rows"] if row["l"] == 15]
         assert sorted(row["j"] for row in old_rows) == residues
-        for old in sorted(old_rows, key=lambda row: row["j"]):
-            r = old["j"]
-            # t/d = r + 15*j, so the same coefficients apply at base M.
-            row = checked_row(15 * d, r * d, old["type"], [tuple(map(int, p)) for p in old["poly"]])
-            rows.append({"factor": d, "cofactor_residue": r, **row})
+        rows.extend(checked_pair_row(d, old) for old in sorted(old_rows, key=lambda row: row["j"]))
     return rows
+
+
+def direct_pair_rows(covers):
+    assert len(set(DIRECT_PAIR_KEYS)) == len(DIRECT_PAIR_KEYS) == 16
+    rows = []
+    for d, m, j in DIRECT_PAIR_KEYS:
+        assert 345 % m == 0 and gcd(d, m) == 1
+        matches = [row for stage in covers[str(d)]["stages"] for row in stage["rows"]
+                   if (row["l"], row["j"]) == (m, j)]
+        assert len(matches) == 1, (d, m, j)
+        rows.append(checked_pair_row(d, matches[0]))
+    return rows
+
+
+def direct_exclusion(prefiltered, triples, rows):
+    # Each cell records a residue of t and a guaranteed divisor of t.
+    cells = {(a, lcm(z, gcd(345, a))) for z in triples for a in prefiltered
+             if a % gcd(z, 345) == 0}
+    cell_count = len(cells)
+    assert cell_count == 295
+    for row in rows:
+        d = row["factor"]
+        m = row["period"] // d
+        dj = row["residue"]
+        cells = {(a, multiple) for a, multiple in cells
+                 if not (multiple % d == 0 and (a - dj) % m == 0)}
+    surviving = sorted({a for a, _ in cells})
+    assert surviving == [0, 20, 23, 87, 115, 135, 138, 207, 230, 250, 253, 342]
+    return cell_count, surviving
 
 
 def verify():
@@ -97,22 +139,29 @@ def verify():
         raise RuntimeError("Run with assertions enabled")
     assert M == BASE == 278_460
     mod23, lift115, survivors, minimum_p = mod23_and_lifts()
-    triples = coprime_triple_products()
-    pair_rows = pair_period15_rows()
-    assert all(any(triple % row["factor"] == 0 for row in pair_rows) for triple in triples)
+    triples = minimal_triple_products()
+    coprime = [z for z in triples if gcd(z, 345) == 1]
+    assert set(coprime) == {2 * 7 * 11, 2 * 7 * 19, 2 * 11 * 19, 7 * 11 * 19}
+    covers = json.loads(SOURCE.read_text())
+    pair_rows = pair_period15_rows(covers)
+    assert all(any(z % row["factor"] == 0 for row in pair_rows) for z in coprime)
     assert [a for a in survivors if gcd(a, 5) == 1] == [87, 112]
     assert all(a % 5 == 2 for a in (87, 112))
 
     # Independently test the coprime branch over one full joint period.
-    period = lcm(345, *triples, *(row["period"] for row in pair_rows))
+    period = lcm(345, *coprime, *(row["period"] for row in pair_rows))
     assert period == 1_009_470
     for t in range(period):
-        if gcd(t, 345) == 1 and t % 115 in survivors and any(t % n == 0 for n in triples):
+        if gcd(t, 345) == 1 and t % 115 in survivors and any(t % z == 0 for z in coprime):
             assert hits(t, pair_rows), t
 
-    admissible = [a for a in range(345)
-                  if gcd(a, 345) > 1 and (a % 23 == 0 or a % 115 in survivors)]
+    prefiltered = [a for a in range(345) if a % 23 == 0 or a % 115 in survivors]
+    assert len(prefiltered) == 24
+    admissible = [a for a in prefiltered if gcd(a, 345) > 1]
     assert len(admissible) == 20 and admissible[0] == 0  # t = 0 itself gives p = 1.
+    direct_rows = direct_pair_rows(covers)
+    cell_count, surviving_mod345 = direct_exclusion(prefiltered, triples, direct_rows)
+    assert set(surviving_mod345) <= set(admissible)
     return {
         "base": M,
         "mod23": mod23,
@@ -121,6 +170,9 @@ def verify():
         "prime_exclusion": {"period": 23, "residue": 1, "divisor": 23, "minimum_p": minimum_p},
         "surviving_mod115_when_23_not_dvd_t": survivors,
         "admissible_mod345": admissible,
+        "direct_pair_rows": direct_rows,
+        "direct_cell_count": cell_count,
+        "surviving_mod345": surviving_mod345,
     }
 
 
@@ -134,7 +186,9 @@ def main():
     else:
         print("Verified 19 MOD23 rows, seven LIFT115 rows and six period-15 pair rows for j >= 0.")
         print("Modulo 115 when 23 does not divide t", result["surviving_mod115_when_23_not_dvd_t"])
-        print("Admissible t modulo 345", result["admissible_mod345"])
+        print("Admissible t modulo 345 after the gcd restriction", result["admissible_mod345"])
+        print(f"Checked {result['direct_cell_count']} cells against 16 verified direct pair rows.")
+        print("Surviving t modulo 345", result["surviving_mod345"])
 
 
 if __name__ == "__main__":
