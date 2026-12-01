@@ -4,19 +4,23 @@ Målet er å bevise den opprinnelige formodningen i Lean eller å finne et Lean-
 
 ## Gjenopptakelse 2. desember
 
-For et primtall $p=1+278460t$ som mangler en oppsplitting, må resten av $t$ modulo 345 være én av disse tolv:
+For et primtall $p=1+278460t$ som mangler en oppsplitting, må $t$ ha en av de følgende tolv restene modulo 345.
 
 ```text
 0, 20, 23, 87, 115, 135, 138, 207, 230, 250, 253, 342
 ```
 
+Lean har bevist både at et mulig moteksempel må ligge i disse klassene, og at det er nok å bevise H2 der, med de tidligere vilkårene om kofaktoren, kvotientene og primfaktorene. Begge setningene ble kontrollert med `--trust=0` og bruker bare `propext`, `Classical.choice` og `Quot.sound`. Definisjonen av H2 i prosjektet har samme Git-innhold som på LeftToSolves hovedgren 2. desember. [Det formelle beviset](SierpinskiIndex345Reduction.lean) og [oppgaven hos LeftToSolve](https://lefttosolve.com/p/SierpinskiEgyptianFractionConjecture.sierpinski_egyptian_fraction_conjecture.R1.H2).
+
 Restklassene gjelder hele progresjonen. Modulo 23 og 115 gir 26 polynomidentiteter først 24 mulige rester modulo 345 når $p$ er primtall. Lean har tidligere vist at minst ett av 38 bestemte produkter av tre primtall må dele $t$. Det gir 295 kombinasjoner av rest og kjent divisor. Seksten brøkidentiteter utelukker samtlige kombinasjoner i ytterligere tolv restklasser. Hver av de tolv gjenværende restene er delelig med 3, 5 eller 23. Beregningen og koeffisientene er kontrollert med Python både på cc1 og på AcerWin. Lean har nå også kontrollert [de 26 identitetene modulo 23 og 115](SierpinskiIndex115.lean) og [overgangen fra de 38 triplene til de tolv restene](SierpinskiIndex345.lean) med `--trust=0`. Begge delbevisene bruker bare `propext` og `Quot.sound`. [Utledning](SierpinskiPairSupport.md#global-restriction-modulo-345) og [kontrollprogram](sierpinski_check_global345.py).
 
 Når også betingelsene modulo 19 og 29 tas med, går listen over minimale primtallstripler fra 31 til 29. Den separate kontrollen gir 689 mulige eksakte delmengder av de ti undersøkte primtallene, med én kontrollert restrepresentant for hver. [Beregning](sierpinski_check_joint_support.py) og [restrepresentanter](sierpinski_joint_support_witnesses.tsv).
 
-De eldre Lean-resultatene for $25\mid p+4$ gjelder i tre av de tolv klassene. Når disse betingelsene tas med, faller antallet mulige primfaktormønstre fra 689 til 645. Av disse er 26 minimale: 25 tripler og gruppen $\{3,11,19,29\}$. I klassen $t\equiv342\pmod{345}$ faller antallet fra 86 til 34. Alle tolv restklassene inneholder fortsatt tall som passerer de undersøkte testene. [Utledning og tabell](SierpinskiPairSupport.md#cofactor-five-intersection) og [kontrollprogram](sierpinski_check_cofactor_support.py).
+De eldre Lean-resultatene for $25\mid p+4$ gjelder i tre av de tolv klassene. Når disse betingelsene tas med, faller antallet mulige primfaktormønstre fra 689 til 645. De 26 minimale mønstrene består av 25 tripler og gruppen $\{3,11,19,29\}$. I klassen $t\equiv342\pmod{345}$ faller antallet fra 86 til 34. Alle tolv restklassene inneholder fortsatt tall som passerer de undersøkte testene. [Utledning og tabell](SierpinskiPairSupport.md#cofactor-five-intersection) og [kontrollprogram](sierpinski_check_cofactor_support.py).
 
 Lean har i tillegg bevist at ethvert primtall $p=1+278460t$ med $\gcd(t,1009470)=30$ gir en oppsplitting av $5/p$. Dette gjelder uansett hvor mange andre primfaktorer $t$ har. De 55 sertifikatradene samsvarer med den opprinnelige tabellen. En ny kjøring av den offisielle setningen på cc2 fullførte med `--trust=0` og aksiomene `propext`, `Classical.choice` og `Quot.sound`. [Den offisielle setningen](SierpinskiRefinedSupport30.lean) og [de 55 radene](SierpinskiRefinedSupport30Light.lean).
+
+Et konkret utgangspunkt for neste økt er odde $t$ med $p\equiv6\pmod{23}$. Heltallskontrollen reduserer denne grenen til tre restklasser for $t$ modulo 899149350. Restene er 606203037, 857128437 og 878038887. Hver klasse har en representant som passerer testene. [Utledningen med kofaktoren](SierpinskiPairSupport.md#cofactor-five-intersection).
 
 ## Gjenopptakelse 1. desember
 
