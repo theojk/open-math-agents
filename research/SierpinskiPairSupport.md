@@ -334,6 +334,12 @@ pairs give 60 triples when $m\bmod544939$ is included. On the common period
 $L=6404191245375000$, the successive full residue counts for `Residual15`,
 `Remaining` and `restrictions38` are 84,012,500, 66,537,900 and 25,417,260.
 
+For odd $t$ in this branch, $11\mid t$ and $t=29412+32775k$ give
+$k\equiv15\pmod{22}$. The additional condition $29\mid t$ leaves
+$k\bmod1247\in\{602,1037,1211\}$. Together these conditions leave
+$t\bmod899149350\in\{606203037,857128437,878038887\}$. Each of the three
+classes has a representative in the joint sieve.
+
 ### The 12 classes modulo 345
 
 The cofactor-five results apply when $t\equiv2\pmod5$, which occurs in

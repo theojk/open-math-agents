@@ -149,6 +149,14 @@ def verify():
     possible = [s for s in subsets(set(U) - {5, 23}) if {3, 19} <= s]
     assert supports(before[87]) == {s for s in possible if 2 in s or 11 in s}
     assert supports(result[87][0][-1]) == {s for s in possible if 2 in s or {11, 29} <= s}
+    # For odd t in class 87, t = 29412 + 32775*k and 11*29 divides t.
+    k_mod_1247 = {(m - 392) // 437 for _, _, m in result[87][0][-1]}
+    assert k_mod_1247 == {5, 179, 602, 817, 1037, 1211}
+    step = 32775 * 1247 * 22
+    residues = {(29412 + 32775*k) % step for k in range(1247 * 22)
+                if k % 1247 in k_mod_1247 and k % 22 == 15 and (29412 + 32775*k) % 29 == 0}
+    odd_witnesses = {t % step for t in result[87][0][-1].values() if t % 2}
+    assert step == 899149350 and residues == odd_witnesses == {606203037, 857128437, 878038887}
     return before, result
 
 
