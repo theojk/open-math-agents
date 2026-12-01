@@ -293,3 +293,83 @@ checks positivity at $k=0$, all coefficient signs, and the normal-form
 identities coefficient by coefficient. The JSON gives the 20-class gcd
 projection as `admissible_mod345` and the 12-class direct projection as
 `surviving_mod345`. [Checker](sierpinski_check_global345.py)
+
+## Cofactor-five intersection
+
+Write $p=1+278460t$. In the branch $p\equiv6\pmod{23}$, the joint sieve
+gives $t\equiv1007\pmod{2185}$ and the modulo 345 restriction gives $3\mid t$.
+Thus $t=3192+6555n$ and $t\equiv2\pmod5$, so $25\mid p+4$.
+The Lean condition `Residual15` forces $t\equiv12\pmod{75}$, hence
+$n\equiv4\pmod5$ and $t=29412+32775k$. The index in the Lean tables is
+$m=(t-12)/75=392+437k$.
+[Residual15](SierpinskiCofactorFive29Reduction.lean)
+
+The 15 exceptional values of $m\bmod1247$ remove $p\equiv15\pmod{29}$.
+All 15 have joint completions in this branch. The five exclusions in
+`Remaining` preserve the projections because each base CRT class admits a
+lift with $m\equiv3\pmod{125}$, which avoids all five exclusions. The local
+restrictions $m\bmod19\in\{12,17\}$ and $m\bmod23\in\{1,9,21\}$ are already
+satisfied here. The cross-modulus theorem `restrictions38` then leaves
+exactly six classes of $k$ modulo 1247 and removes $p\equiv18\pmod{29}$.
+[Remaining and local restrictions](SierpinskiCofactorFiveProgressions.lean)
+[Cross-modulus restrictions](SierpinskiCrossModulus.lean)
+
+| $k\bmod1247$ | $m\bmod544939$ | $p\bmod29$ | Exact supports | Example $t$ |
+| --- | --- | --- | --- | --- |
+| 5 | 2577 | 5 | 8 | 6627507440862 |
+| 179 | 78615 | 5 | 8 | 2798281284612 |
+| 602 | 263466 | 1 | 12 | 3728751243987 |
+| 817 | 357421 | 5 | 8 | 26259806184612 |
+| 1037 | 453561 | 1 | 12 | 156628362 |
+| 1211 | 529599 | 1 | 12 | 947661393987 |
+
+The 48 original exact supports in this branch become **40**. The eight
+removed supports are $\{3,11,19\}\cup E$ for $E\subseteq\{7,37,43\}$.
+Equivalently, the new inclusion minima are $\{2,3,19\}$ and
+$\{3,11,19,29\}$, and every extension within $U\setminus\{5,23\}$ occurs.
+In particular, odd $t$ in this branch must be divisible by $11\cdot29$.
+There are 88 original pairs of an exact support and $t\bmod63365$, 64 after
+`Residual15` and `Remaining`, and 40 after `restrictions38`. The final 40
+pairs give 60 triples when $m\bmod544939$ is included. On the common period
+$L=6404191245375000$, the successive full residue counts for `Residual15`,
+`Remaining` and `restrictions38` are 84,012,500, 66,537,900 and 25,417,260.
+
+### The 12 classes modulo 345
+
+The cofactor-five results apply when $t\equiv2\pmod5$, which occurs in
+classes 87, 207 and 342. The local restrictions remove the entire
+$t\equiv1357\pmod{2185}$ class inside 207. All **12 classes modulo 345**
+survive. The union of their exact supports has size 689 through
+`Remaining`, 681 after the local restrictions, and **645** after
+`restrictions38`. Among these 645 supports, 26 are inclusion-minimal: 25 triples and the quartet $\{3,11,19,29\}$. Of the former 29 minima, $\{2,3,23\}$, $\{3,19,29\}$, $\{3,11,19\}$ and $\{3,11,29\}$ cease to occur as exact supports.
+
+| $t\bmod345$ | Joint supports | After `Remaining` | After local restrictions | After `restrictions38` | Example $t$ |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 112 | 112 | 112 | 112 | 0 |
+| 20 | 48 | 48 | 48 | 48 | 58190825 |
+| 23 | 79 | 79 | 79 | 79 | 467235593 |
+| 87 | 48 | 48 | 48 | 40 | 156628362 |
+| 115 | 112 | 112 | 112 | 112 | 305917480 |
+| 135 | 88 | 88 | 88 | 88 | 913552200 |
+| 138 | 80 | 80 | 80 | 80 | 660184203 |
+| 207 | 120 | 120 | 112 | 112 | 7987715862 |
+| 230 | 96 | 96 | 96 | 96 | 160613600 |
+| 250 | 84 | 84 | 84 | 84 | 422014600 |
+| 253 | 32 | 32 | 32 | 32 | 796923688 |
+| 342 | 86 | 86 | 86 | 34 | 118890628362 |
+
+The verifier uses the joint checker to fix $a=t\bmod63365$ and tests both
+possible nonzero coordinates modulo 3 when $3\nmid t$. In the cofactor-five
+classes, each admissible $a$ and each $m\bmod1247$ fix a unique class of $t$
+modulo $75\cdot544939$. The verifier scans its translates modulo
+$5\cdot186303745320$, checks the applicable pair rows, and counts the lifts
+modulo $L$ using the disjoint exclusions of `Remaining`. Each example
+represents a full class modulo $L$ with $\gcd(1+278460t,278460L)=1$.
+Dirichlet's theorem supplies prime values in each class, including positive
+indices in the class represented by 0. These witnesses establish exactness
+for the listed sieve conditions. [Verifier](sierpinski_check_cofactor_support.py)
+
+```sh
+python3 -B research/sierpinski_check_cofactor_support.py
+python3 -B research/sierpinski_check_cofactor_support.py --witnesses
+```
