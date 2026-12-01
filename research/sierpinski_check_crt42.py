@@ -145,10 +145,41 @@ def check_lifts():
     print(f"Modulus {m2}, unresolved residues {lift2}; every other lift covered.")
 
 
+def check_gap19_lifts():
+    period = 299_716_450
+    delta = STEP*period//20
+    assert 20*delta == STEP*period
+    for a, k23, k37 in ((131_334_986, 11, 30), (221_946_936, 0, 34)):
+        q0 = (20 + STEP*a)//20
+        assert 20*q0 == 20 + STEP*a
+        assert gcd(delta, 529) == 23 and gcd(delta, 37) == 1
+        covered = 0
+        for k in range(23*37):
+            q = q0 + delta*k
+            p, x = 20*q-19, 4*q
+            assert p % 19 == 2 and q % 23 == 0
+            assert (q % 529 == 0) == (k % 23 == k23)
+            assert (q % 37 == 0) == (k % 37 == k37)
+            if q % 529 == 0:
+                d = 8*23**4
+                assert x*x % d == 0
+                y, yr = divmod(p*x + x*x//d, 19)
+                z, zr = divmod(p*x + p*p*d, 19)
+                assert yr == zr == 0
+                check_fractions(p, (x, y, z))
+            if q % 37 == 0:
+                check_fractions(p, (x, 2*p*x, 2*p*x//37))
+            if q % 529 == 0 or q % 37 == 0:
+                covered += 1
+        assert covered == 59
+    print("Gap 19 covers 59 of 851 lifts for each of the two remaining classes.")
+
+
 def main():
     assert __debug__, "Run with Python assertions enabled"
     check_small_divisors()
     check_lifts()
+    check_gap19_lifts()
 
 
 if __name__ == "__main__":

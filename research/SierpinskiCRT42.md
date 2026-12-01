@@ -100,3 +100,16 @@ Run the exact arithmetic verifier from the repository root.
 ```sh
 python3 -B research/sierpinski_check_crt42.py
 ```
+
+## Two further lifts at gap 19
+
+Write $n=a+299716450k$ for either of the two residues in the last table. Both give $p\equiv2\pmod{19}$ and $p\equiv4\pmod{23}$. Set $Q=(p+19)/20$, $x=4Q$ and $m=px$. Then $23\mid Q$, $5x=p+19$ and $5/p-1/x=19/m$.
+
+| $a$ | $529\mid Q$ | $37\mid Q$ |
+| ---: | --- | --- |
+| 131334986 | $k\equiv11\pmod{23}$ | $k\equiv30\pmod{37}$ |
+| 221946936 | $k\equiv0\pmod{23}$ | $k\equiv34\pmod{37}$ |
+
+If $529\mid Q$, take $D=8\cdot23^4$. It divides $x^2$ and has residue $15$ modulo 19. Thus $m+x^2/D$ and $m+p^2D$ are multiples of 19. Their cofactors $y,z$ give the required split because $(19y-m)(19z-m)=m^2$. If $37\mid Q$, take $y=2m$ and $z=2m/37$. Their reciprocals sum to $19/m$. Both constructions work for every nonnegative $k$ in the displayed classes. For each $a$ the two tests together cover 59 of the 851 classes modulo $23\cdot37$.
+
+The [exact gap-19 theorem](SierpinskiFixed19Classification.lean) also describes when this first denominator fails. Write $U$ for a product of primes congruent to 1 modulo 19, including the empty product. The only failure shapes for $Q/23$ are $Uq$ with $q\equiv10$, $Urs$ with $(r,s)\equiv(2,5)$, or $Urss'$ with $(r,s,s')\equiv(2,10,10)$ modulo 19. The lower-case factors are primes, and $s=s'$ is allowed in the last shape. Indeed $23$ contributes weight $+2$ to the positive log sum $B$. Since $Q\equiv2$, $B-N\equiv1\pmod{18}$, so the bounds $B,N\le3$ give exactly $(B,N)=(2,1)$ or $(3,2)$. The order-three subgroup case is impossible since $23\equiv4\pmod{19}$. These shapes characterize failure at $x$ only.
