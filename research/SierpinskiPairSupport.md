@@ -107,3 +107,106 @@ python3 -B research/sierpinski_check_437.py
 python3 -B research/sierpinski_check_437_extension.py
 python3 -B research/sierpinski_check_pair_support.py
 ```
+
+## Joint sieve with the prime projections and index lifts
+
+Starting at `7fba2cf`, keep the support conditions and every applicable one
+of the 872 rows above. For prime $p=1+278460t$, also impose the following
+conditions. The middle and right columns describe the same restriction.
+
+| Modulus | Allowed $p$ residues | Allowed $t$ residues |
+| --- | --- | --- |
+| 19 | 1, 2, 7, 10, 11 | 0, 7, 8, 12, 14 |
+| 23 | 1, 4, 6 | 0, 18, 20 |
+| 29 | 1, 2, 5, 6, 8, 11, 15, 18, 21, 22 | 0, 2, 5, 7, 10, 15, 17, 18, 23, 25 |
+
+The modulo 19 input is `mod19_mem_of_no_decomposition` from the
+[five-residue proof](SierpinskiFiveResidues.lean). The modulo 29 input is
+the `fixed29` exception list from the [pivot proof](SierpinskiPivotResidues.lean)
+with $4,7,25$ removed. The modulo 23 cover and the three extra modulo 29
+certificates come from the [prime-factor cover checker](sierpinski_check_prime_factor_cover.py).
+Its lift tables exclude the following **index** residues.
+
+| Modulus | Excluded $t$ residues |
+| --- | --- |
+| 115 | 18, 41, 43, 64, 66, 89, 110 |
+| 2185 | 202, 432, 1812, 1927 |
+| 437 | 411 |
+
+For the entry stored at `LIFT2185[411]`, the Type I certificate uses
+$a=161$, $w=19$, $k=454$, $m=5aw=15295$ and $f=(ma+1)/k=5424$.
+At $t=411$, $m$ divides $p+f$ and $h=(p+f)/m$ and $b=kh-a$ are positive.
+Increasing $t$ by $437$ increases $h$ by $7956$ and $b$ by $454\cdot7956$,
+preserving the certificate. The shorter period adds exclusions at $1285$
+and $1722$ modulo $2185$ after the modulo 115 sieve. Both already have
+zero completions against the pair rows and the prime projections.
+
+Exactly **689 of the 701 exact supports** survive. Their counts at sizes
+3 through 10 are $29,109,189,189,117,45,10,1$. The 12 newly covered
+supports fall into two families.
+
+| Exact supports removed | Count | Sufficient extra projection |
+| --- | --- | --- |
+| $\{2,7,11\}\cup E$ for any $E\subseteq\{29,37,43\}$ | 8 | modulo 23 |
+| $\{3,7,11\}\cup E$ for any $E\subseteq\{37,43\}$ | 4 | modulo 29 |
+
+The **29 inclusion minima** are the old 31 triples with $(2,7,11)$ and
+$(3,7,11)$ removed. There are no new inclusion minima. Indices divisible by
+$2\cdot7\cdot11$ must now include at least one of $3,5,23$ in their support.
+For indices divisible by $3\cdot7\cdot11$ the corresponding list is
+$2,5,19,23,29$. Each extension in these two lists occurs in the sieve.
+The full support $U$ survives at $t\equiv0\pmod{4\prod U}$, so this
+intersection does not cover all multiples of any triple from $U$.
+
+The exact joint projection of all surviving classes onto
+$(t\bmod2185,p\bmod29)$ is below. Write
+$A=\{1,2,5,6,8,11,15,18,21,22\}$.
+
+| $t\bmod2185$ | Possible $p\bmod29$ |
+| --- | --- |
+| 0 | $A\setminus\{22\}$ |
+| 342 | 1, 5 |
+| 437, 1007 | 1, 5, 15, 18 |
+| 805, 920, 943, 1357, 1380, 1515, 1610, 1952, 2047, 2090 | $A$ |
+| 1748 | 1, 2, 6, 8, 11, 15, 21 |
+
+In particular, $p\equiv6\pmod{23}$ forces $t\equiv1007\pmod{2185}$
+and $p\equiv1\pmod{19}$. For $p\equiv4\pmod{23}$ the possibilities
+are $t\equiv342,1515,1952,2090\pmod{2185}$, so $p\bmod19$ is 1 or 2.
+The prime projections alone leave 3,884 feasible pairs of an exact support
+and a residue modulo $63365=2185\cdot29$. `LIFT115` reduces this to
+3,724 and `LIFT2185` to 3,684. Applying the period 437 leaves that
+count unchanged. The last 3,684 pairs use 126 distinct residues modulo
+63365, described by the table.
+
+### Reproducing the joint sieve
+
+The [joint checker](sierpinski_check_joint_support.py) reuses the old support
+checker to recover the 701 inputs. For each support it enumerates compatible
+residues modulo 63365, followed by the remaining coprime CRT coordinates
+in order of domain size. Grouped row checks fire as soon as the partial
+modulus is a multiple of their period. Every pruned branch hits a row
+throughout that branch. The CRT coordinates exhaust all classes modulo
+$4\prod U=186303745320$, and the earlier traversal independently agrees
+on support membership. Every reported completion is checked directly
+against the original $t/d$ rows.
+
+The [witness table](sierpinski_joint_support_witnesses.tsv) records one
+canonical representative in $[0,4\prod U)$ per exact support. The
+`--projections` output gives an exact lookup of the remaining projected
+classes **for each support**, with a completion for every entry.
+
+```sh
+python3 -B research/sierpinski_check_prime_factor_cover.py
+python3 -B research/sierpinski_check_joint_support.py
+python3 -B research/sierpinski_check_joint_support.py --witnesses |
+  cmp - research/sierpinski_joint_support_witnesses.tsv
+python3 -B research/sierpinski_check_joint_support.py --projections
+```
+
+Each witness class has positive indices and its progression for $p$
+is coprime to its modulus $278460\cdot4\prod U$, so Dirichlet's theorem
+supplies primes in the class. These are witnesses of compatibility with
+the listed filters only. The twelve quotient conditions, the factor-count
+condition and the H2 nonprime-cofactor hypothesis in the
+[pair-support reduction](SierpinskiPairSupportReduction.lean) still apply.
