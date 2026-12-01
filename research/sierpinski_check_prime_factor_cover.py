@@ -103,6 +103,7 @@ def representative(residue, ell):
 
 
 def check_certificate(p, period, certificate):
+    """Verify the certificate at p and return its parameters (r, s, k, h, w)."""
     kind, u, v, z = certificate
     claim = (p, period, certificate)
     type_i = kind in ("I", "variable r, I")
@@ -146,6 +147,7 @@ def check_certificate(p, period, certificate):
     x, y, z = (p * w * a * b, w * h * a, w * h * b) if type_i else (
         w * a * b, p * w * h * a, p * w * h * b)
     require(5 * x * y * z == p * (x * y + x * z + y * z), claim)
+    return a, b, k, h, w
 
 
 def check_projections():

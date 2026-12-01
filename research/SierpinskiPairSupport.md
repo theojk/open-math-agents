@@ -210,3 +210,46 @@ supplies primes in the class. These are witnesses of compatibility with
 the listed filters only. The twelve quotient conditions, the factor-count
 condition and the H2 nonprime-cofactor hypothesis in the
 [pair-support reduction](SierpinskiPairSupportReduction.lean) still apply.
+
+## Global restriction modulo 345
+
+Let $t\in\mathbb N$ and suppose $p=1+278460t$ is prime and $5/p$ has no
+decomposition. If $23\nmid t$, the `MOD23` rows leave $t\equiv18,20\pmod{23}$.
+The excluded class $t\equiv1\pmod{23}$ has $23\mid p$ and starts at
+$p=278461>23$. The seven `LIFT115` rows then leave $t\bmod115\in\{20,87,112\}$.
+Both tables come from the [prime-factor cover checker](sierpinski_check_prime_factor_cover.py).
+
+Suppose $\gcd(t,345)=1$. The 38-triple theorem leaves only $(2,7,11)$,
+$(2,7,19)$, $(2,11,19)$ and $(7,11,19)$, so one of $d=14,22,77$ divides
+$t$. The class $20\pmod{115}$ would give $5\mid t$, leaving $87$ and $112$,
+both $2\pmod5$. For $R=t/d$ we have $3\nmid R$ and $dR\equiv2\pmod5$.
+This puts $R\bmod15$ in $\{8,13\}$ for $d=14$ or $\{1,11\}$ for
+$d=22,77$. Each of those six rows gives a normal form on its whole
+progression. The proof uses `hasMinimalTriple_of_no_decomposition` and
+the period-15 identities in the existing pair cover. [38-triple theorem](SierpinskiPairSupport.lean), [pair cover](SierpinskiFactorPairCover.lean)
+
+Thus $\gcd(t,345)>1$. Intersecting this condition with the modulo 115
+restriction when $23\nmid t$ gives these 20 classes modulo 345.
+
+```
+0, 20, 23, 46, 69, 87, 92, 115, 135, 138, 161, 184, 207, 230, 250,
+253, 276, 299, 322, 342
+```
+
+The class $0\pmod{345}$ includes positive indices. The index $t=0$ itself
+gives $p=1$ and fails the prime hypothesis.
+
+```sh
+python3 -B research/sierpinski_check_global345.py
+python3 -B research/sierpinski_check_global345.py --json
+```
+
+The [generator](sierpinski_check_global345.py) emits `SierpinskiSemiprimeIndexCover.Row`
+fields with coefficients in ascending powers of $j$ for
+$p=1+278460(a+\text{period}\cdot j)$, where `residue` is $a$ and $j\in\mathbb N$
+includes zero. It interpolates the original parameters at $j=0,1,2$ and
+checks positivity at $j=0$, all coefficient signs, and the normal-form
+identities coefficient by coefficient. The six pair rows use
+$t=d(R_0+15j)$, so the exported residue is $dR_0$ and the period is $15d$.
+Their coefficients are copied from the pair-cover data and checked against
+the same formula for $p$. All 32 polynomial rows hold for every $j\ge0$.
