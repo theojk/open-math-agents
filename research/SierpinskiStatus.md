@@ -1,6 +1,18 @@
-# Sierpińskis 5/n-formodning – status 29. november 2026
+# Sierpińskis 5/n-formodning – status 2. desember 2026
 
 Målet er å bevise den opprinnelige formodningen i Lean eller å finne et Lean-verifisert moteksempel. H2 og hovedformodningen er fortsatt åpne. Prosjektmappen er `C:\math\sierpinski-h2` og Git-grenen er `math/sierpinski-h2` i `theojk/open-math-agents`.
+
+## Gjenopptakelse 2. desember
+
+For et primtall $p=1+278460t$ som mangler en oppsplitting, må resten av $t$ modulo 345 være én av disse tolv:
+
+```text
+0, 20, 23, 87, 115, 135, 138, 207, 230, 250, 253, 342
+```
+
+Restklassene gjelder hele progresjonen. Modulo 23 og 115 gir 26 polynomidentiteter først 24 mulige rester modulo 345 når $p$ er primtall. Lean har tidligere vist at minst ett av 38 bestemte produkter av tre primtall må dele $t$. Det gir 295 kombinasjoner av rest og kjent divisor. Seksten brøkidentiteter utelukker samtlige kombinasjoner i ytterligere tolv restklasser. Hver av de tolv gjenværende restene er delelig med 3, 5 eller 23. Beregningen og koeffisientene er kontrollert med Python både på cc1 og på AcerWin. Den samlede Lean-setningen om de tolv restene gjenstår. [Utledning](SierpinskiPairSupport.md#global-restriction-modulo-345) og [kontrollprogram](sierpinski_check_global345.py).
+
+Når også betingelsene modulo 19 og 29 tas med, går listen over minimale primtallstripler fra 31 til 29. Den separate kontrollen gir 689 mulige eksakte delmengder av de ti undersøkte primtallene, med én kontrollert restrepresentant for hver. [Beregning](sierpinski_check_joint_support.py) og [restrepresentanter](sierpinski_joint_support_witnesses.tsv).
 
 ## Gjenopptakelse 1. desember
 
