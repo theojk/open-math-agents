@@ -16,7 +16,7 @@ from sierpinski_check_pair_support import load_covers, minima, residue_witness, 
 
 
 def lean_list(source, name):
-    contents = Path(__file__).with_name(source + ".lean").read_text()
+    contents = Path(__file__).with_name(source + ".lean").read_text(encoding="utf-8")
     match = re.search(rf"def {name} : List ℕ := \[([\d, ]+)\]", contents)
     return set(map(int, match[1].split(",")))
 

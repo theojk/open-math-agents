@@ -14,6 +14,8 @@ Restklassene gjelder hele progresjonen. Modulo 23 og 115 gir 26 polynomidentitet
 
 Når også betingelsene modulo 19 og 29 tas med, går listen over minimale primtallstripler fra 31 til 29. Den separate kontrollen gir 689 mulige eksakte delmengder av de ti undersøkte primtallene, med én kontrollert restrepresentant for hver. [Beregning](sierpinski_check_joint_support.py) og [restrepresentanter](sierpinski_joint_support_witnesses.tsv).
 
+De eldre Lean-resultatene for $25\mid p+4$ gjelder i tre av de tolv klassene. Når disse betingelsene tas med, faller antallet mulige primfaktormønstre fra 689 til 645. Av disse er 26 minimale: 25 tripler og gruppen $\{3,11,19,29\}$. I klassen $t\equiv342\pmod{345}$ faller antallet fra 86 til 34. Alle tolv restklassene inneholder fortsatt tall som passerer de undersøkte testene. [Utledning og tabell](SierpinskiPairSupport.md#cofactor-five-intersection) og [kontrollprogram](sierpinski_check_cofactor_support.py).
+
 ## Gjenopptakelse 1. desember
 
 For et mulig moteksempel i den reduserte progresjonen $p=1+278460t$ har Lean bevist $p\bmod19\in\{1,2,7,10,11\}$. To kvotienttester utelukker 4 og 5, og to eksplisitte brøkidentiteter utelukker 8 og 12 fra den tidligere listen på ni. Lean bekreftet også et positivt brøksertifikat for alle $t\equiv12\pmod{23}$. Det formelle beviset på cc2 fullførte med `--trust=0` på commit `b55eb11`. Begge setningene bruker bare `propext`, `Classical.choice` og `Quot.sound`. [Beviset for de fem restklassene](SierpinskiFiveResidues.lean).
