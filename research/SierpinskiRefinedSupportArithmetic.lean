@@ -32,6 +32,8 @@ theorem ProjectedRow.hit {s u : ℕ} {r : ProjectedRow} (hr : r.Valid s)
     ((s / r.pair) * u) % r.period = r.residue := by
   have he := (Nat.mod_modEq u r.projectedPeriod).symm
   rw [hu] at he
-  exact ((he.mul_left' (s / r.pair)).of_dvd hr.2.1).trans hr.2.2
+  exact Eq.trans ((he.mul_left' (s / r.pair)).of_dvd hr.2.1) hr.2.2
+
+#print axioms ProjectedRow.hit
 
 end SierpinskiRefinedSupport
