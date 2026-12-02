@@ -375,6 +375,32 @@ $t\equiv5\pmod{16}$, and the Type I row of period 92 also covers the
 $t\equiv7\pmod{16}$ lifts. The six residues are necessary conditions and
 leave the other earlier tests to be applied. [Earlier gap-19 criteria](SierpinskiReciprocal19.md#joint-restrictions-and-witnesses)
 
+### Five further identities on the odd branch
+
+The five identities give a normal form whenever any one of the following
+conditions holds for the index in $p=1+278460t$.
+
+| Index modulus | Sufficient residues |
+| --- | --- |
+| 7 | 3, 4, 5 |
+| 14 | 1 |
+| 805 | 317 |
+
+In the odd branch under consideration, every one of the six possible indices
+above satisfies $t\equiv87\pmod{115}$. The common period of 115, 2 and
+the five identities is 1610. Among the odd residues congruent to 87 modulo
+115, only 777 and 1007 survive the five identities. Their residues modulo
+7 are 0 and 6. The modulus 7193194800 is coprime to 7, so the six classes
+leave twelve possible classes modulo $50352363600$. The original three
+classes had 168 lifts to this same modulus. For example, the possible indices
+$t=857128437+899149350j$ have $j\bmod56\in\{2,10,30,38,44,52\}$.
+[Five Lean certificates](SierpinskiOddSeven.lean) and [theorem for the original decomposition](SierpinskiOddBranchReduction.lean).
+
+For the whole reduced progression, the twelve original classes modulo 345
+give 168 classes modulo 4830. Applying just these five identities to those
+classes leaves 82 modulo 4830. This separate count does not assume an odd
+index or a value of $p\bmod23$. [Exact finite checks](sierpinski_check_cofactor_support.py).
+
 ### The 12 classes modulo 345
 
 The cofactor-five results apply when $t\equiv2\pmod5$, which occurs in

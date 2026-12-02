@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Intersect the joint support sieve with the cofactor-five theorems and three global rows."""
+"""Intersect the joint support sieve with the cofactor-five theorems and positive residue covers."""
 
 from argparse import ArgumentParser
 from collections import defaultdict
@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 
 from sierpinski_check_factor_pairs import add, identity
-from sierpinski_check_global345 import verify as verify_global345
+from sierpinski_check_global345 import hits, interpolate_row, verify as verify_global345
 from sierpinski_check_joint_support import (
     BASE, MODULUS, POWERS, PROJECTED_PRIMES, PROJECTION_PERIOD, U,
     support_of, verify as verify_joint,
@@ -97,7 +97,7 @@ def supports(entries):
     return {key[0] for key in entries}
 
 
-def verify_odd_rows(step, residues):
+def verify_odd_rows(step, residues, global_classes):
     # Coefficients of (r, v, k, h, w) in ascending powers of s.
     r, k = (35, 72), (1829, 7525, 7740)
     v = add(k, tuple(-c for c in r))
@@ -123,6 +123,30 @@ def verify_odd_rows(step, residues):
         1_777_188_237, 2_655_427_137, 3_575_486_937,
         4_453_725_837, 6_252_024_537, 7_172_084_337,
     }
+
+    seven_rows = [
+        interpolate_row(7, 4, ("I", 49, 1, 69)),
+        interpolate_row(7, 5, ("variable r, I", 1, 2, 49)),
+        interpolate_row(14, 1, ("affine II", 7, 7, 104)),
+        interpolate_row(805, 317, ("variable r, I", 1, 5, 2254)),
+        interpolate_row(7, 3, ("affine II", 2, 1, 49)),
+    ]
+    odd_period = lcm(115, 2, *(row["period"] for row in seven_rows))
+    assert odd_period == 1610
+    odd = {t for t in range(odd_period) if t % 115 == 87 and t % 2 == 1}
+    assert {t for t in odd if not hits(t, seven_rows)} == {777, 1007}
+
+    final_period = lcm(modulus, odd_period)
+    assert final_period == 50_352_363_600 == 56 * step
+    expanded = {a + modulus*j for a in survivors for j in range(final_period // modulus)}
+    remaining = {t for t in expanded if not hits(t, seven_rows)}
+    assert len(remaining) == 12 and remaining == {t for t in expanded if t % 7 in (0, 6)}
+    assert {j for j in range(56) if 857_128_437 + step*j in remaining} == {2, 10, 30, 38, 44, 52}
+
+    global_period = lcm(345, *(row["period"] for row in seven_rows))
+    global_lifts = [t for t in range(global_period) if t % 345 in global_classes]
+    assert global_period == 4830 and len(global_lifts) == 168
+    assert sum(not hits(t, seven_rows) for t in global_lifts) == 82
 
 
 def verify():
@@ -186,7 +210,7 @@ def verify():
                 if k % 1247 in k_mod_1247 and k % 22 == 15 and (29412 + 32775*k) % 29 == 0}
     odd_witnesses = {t % step for t in result[87][0][-1].values() if t % 2}
     assert step == 899149350 and residues == odd_witnesses == {606203037, 857128437, 878038887}
-    verify_odd_rows(step, residues)
+    verify_odd_rows(step, residues, before)
     return before, result
 
 

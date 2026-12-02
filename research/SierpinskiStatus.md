@@ -2,6 +2,14 @@
 
 Målet er å bevise den opprinnelige formodningen i Lean eller å finne et Lean-verifisert moteksempel. H2 og hovedformodningen er fortsatt åpne. Prosjektmappen er `C:\math\sierpinski-h2` og Git-grenen er `math/sierpinski-h2` i `theojk/open-math-agents`.
 
+## Oddetallsgrenen 2. desember
+
+Vi undersøkte primtall $p=1+278460t$ med oddetall $t$ og $p\equiv6\pmod{23}$. Tidligere sto tre restklasser for $t$ åpne modulo 899149350. Nå gir en eksplisitt formel en oppsplitting av $5/p$ som summen av tre positive stambrøker for **hele klassen 606203037**. To andre formler reduserer de to øvrige klassene til seks rester modulo 7193194800. [Brøkidentitetene](SierpinskiOddThreePositive.lean).
+
+Fem ytterligere identiteter innebærer at et moteksempel i denne grenen også må ha $t\bmod7\in\{0,6\}$. På den felles modulen 50352363600 gir det **12 mulige underklasser av de opprinnelige 168**. Lean-setningen gjelder den offisielle definisjonen av oppsplitting. Den separate heltallskontrollen teller klassene på den felles modulen. [Lean-setningen](SierpinskiOddBranchReduction.lean), [identitetene modulo 7, 14 og 805](SierpinskiOddSeven.lean) og [heltallskontrollen](sierpinski_check_cofactor_support.py).
+
+Et konkret sted å fortsette er $t=2655427137+50352363600u$ for $u\geq0$. Her trenger vi en oppsplitting som gjelder for alle primtall $p=1+278460t$ i klassen, eller et argument som reduserer klassen videre. [Utledning og gjenværende klasser](SierpinskiPairSupport.md#five-further-identities-on-the-odd-branch).
+
 ## Gjenopptakelse 2. desember
 
 For et primtall $p=1+278460t$ som mangler en oppsplitting, må $t$ ha en av de følgende tolv restene modulo 345.
@@ -19,8 +27,6 @@ Når også betingelsene modulo 19 og 29 tas med, går listen over minimale primt
 De eldre Lean-resultatene for $25\mid p+4$ gjelder i tre av de tolv klassene. Når disse betingelsene tas med, faller antallet mulige primfaktormønstre fra 689 til 645. De 26 minimale mønstrene består av 25 tripler og gruppen $\{3,11,19,29\}$. I klassen $t\equiv342\pmod{345}$ faller antallet fra 86 til 34. Alle tolv restklassene inneholder fortsatt tall som passerer de undersøkte testene. [Utledning og tabell](SierpinskiPairSupport.md#cofactor-five-intersection) og [kontrollprogram](sierpinski_check_cofactor_support.py).
 
 Lean har i tillegg bevist at ethvert primtall $p=1+278460t$ med $\gcd(t,1009470)=30$ gir en oppsplitting av $5/p$. Dette gjelder uansett hvor mange andre primfaktorer $t$ har. De 55 sertifikatradene samsvarer med den opprinnelige tabellen. En ny kjøring av den offisielle setningen på cc2 fullførte med `--trust=0` og aksiomene `propext`, `Classical.choice` og `Quot.sound`. [Den offisielle setningen](SierpinskiRefinedSupport30.lean) og [de 55 radene](SierpinskiRefinedSupport30Light.lean).
-
-Et konkret utgangspunkt for neste økt er odde $t$ med $p\equiv6\pmod{23}$. Heltallskontrollen reduserer denne grenen til tre restklasser for $t$ modulo 899149350. Restene er 606203037, 857128437 og 878038887. Hver klasse har en representant som passerer testene. [Utledningen med kofaktoren](SierpinskiPairSupport.md#cofactor-five-intersection).
 
 ## Gjenopptakelse 1. desember
 
