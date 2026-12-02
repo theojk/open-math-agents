@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Intersect the joint support sieve with the existing cofactor-five theorems."""
+"""Intersect the joint support sieve with the cofactor-five theorems and three global rows."""
 
 from argparse import ArgumentParser
 from collections import defaultdict
@@ -7,6 +7,7 @@ from math import gcd, lcm, prod
 from pathlib import Path
 import re
 
+from sierpinski_check_factor_pairs import add, identity
 from sierpinski_check_global345 import verify as verify_global345
 from sierpinski_check_joint_support import (
     BASE, MODULUS, POWERS, PROJECTED_PRIMES, PROJECTION_PERIOD, U,
@@ -96,6 +97,34 @@ def supports(entries):
     return {key[0] for key in entries}
 
 
+def verify_odd_rows(step, residues):
+    # Coefficients of (r, v, k, h, w) in ascending powers of s.
+    r, k = (35, 72), (1829, 7525, 7740)
+    v = add(k, tuple(-c for c in r))
+    rows = (
+        ("I", (7381, 15480), (r, v, k, (1,), (43,)), (86, 45)),
+        ("I", (581, 1840), ((184,), (6, 19), (19,), (10, 1), (2,)), (92, 87)),
+        ("II", (1901, 6080), ((32,), (6, 19), (19,), (2, 1), (2,)), (304, 133)),
+    )
+    exclusions = []
+    for kind, p, params, (period, residue) in rows:
+        identity(kind, p, [poly + (0,) * (3 - len(poly)) for poly in params])
+        start, stride = p
+        assert 0 < start < stride and period == stride // gcd(BASE, stride)
+        assert [t for t in range(period) if (1 + BASE*t) % stride == start] == [residue]
+        exclusions.append((period, residue))
+
+    modulus = lcm(step, *(period for period, _ in exclusions))
+    assert modulus == 7_193_194_800 == 8 * step
+    lifts = {a + j*step for a in residues for j in range(modulus // step)}
+    assert len(lifts) == 24
+    survivors = {t for t in lifts if all(t % period != a for period, a in exclusions)}
+    assert survivors == {
+        1_777_188_237, 2_655_427_137, 3_575_486_937,
+        4_453_725_837, 6_252_024_537, 7_172_084_337,
+    }
+
+
 def verify():
     exceptions = lean_list("SierpinskiCofactorFiveProgressions", "exceptions")
     exceptions38 = lean_list("SierpinskiCrossModulus", "exceptions38")
@@ -157,6 +186,7 @@ def verify():
                 if k % 1247 in k_mod_1247 and k % 22 == 15 and (29412 + 32775*k) % 29 == 0}
     odd_witnesses = {t % step for t in result[87][0][-1].values() if t % 2}
     assert step == 899149350 and residues == odd_witnesses == {606203037, 857128437, 878038887}
+    verify_odd_rows(step, residues)
     return before, result
 
 

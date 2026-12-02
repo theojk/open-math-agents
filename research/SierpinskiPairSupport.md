@@ -340,6 +340,41 @@ $k\bmod1247\in\{602,1037,1211\}$. Together these conditions leave
 $t\bmod899149350\in\{606203037,857128437,878038887\}$. Each of the three
 classes has a representative in the joint sieve.
 
+### Three global rows for the odd branch
+
+The three rows below give decompositions for $p=1+278460t$ on the listed
+index classes. The verifier checks the normal-form identities coefficient
+by coefficient in the nonnegative integer parameter $s$.
+
+| Type | Progression for $p$ | Sufficient index class |
+| --- | --- | --- |
+| I | $7381+15480s$ | $t\equiv45\pmod{86}$ |
+| I | $581+1840s$ | $t\equiv87\pmod{92}$ |
+| II | $1901+6080s$ | $t\equiv133\pmod{304}$ |
+
+In the first row take $r=35+72s$, $k=1829+7525s+7740s^2$, $v=k-r$,
+$h=1$ and $w=43$. Then $r+v=kh$, $215r=p+144$ and $144k=215r^2+1$.
+Consequently $5wrv=215r(k-r)=pk+1$, the Type I identity. All five
+parameters are positive for $s\ge0$.
+
+The common period of the three exclusions and $899149350$ is
+$7193194800=8\cdot899149350$. The three old classes thus give $3\cdot8=24$
+lifts. The first row covers all eight lifts of $606203037$. For the bases
+$857128437$ and $878038887$, the surviving lift offsets are respectively
+$2,4,6$ and $1,3,7$, in units of $899149350$. A counterexample in this odd
+branch must therefore have one of these six residues modulo $7193194800$.
+
+```
+1777188237, 2655427137, 3575486937, 4453725837, 6252024537, 7172084337
+```
+
+These six are the classes left by the three rows applied to the cofactor-five
+projection above. The earlier gap-19 criteria already cover lifts with
+$t\equiv5,7\pmod{16}$. In particular the Type II row only hits lifts with
+$t\equiv5\pmod{16}$, and the Type I row of period 92 also covers the
+$t\equiv7\pmod{16}$ lifts. The six residues are necessary conditions and
+leave the other earlier tests to be applied. [Earlier gap-19 criteria](SierpinskiReciprocal19.md#joint-restrictions-and-witnesses)
+
 ### The 12 classes modulo 345
 
 The cofactor-five results apply when $t\equiv2\pmod5$, which occurs in
