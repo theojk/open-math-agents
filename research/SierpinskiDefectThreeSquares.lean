@@ -118,7 +118,51 @@ theorem no_defect_three_square {p s X Y Z : ℕ} (hp : p.Prime) (hp15 : p % 15 =
   have hallowed := dvd_norm_mod_fifteen hp hp15 hd
   omega
 
+/-- For `p ≡ 1 (mod 15)`, a positive decomposition of `5 / p` rules out
+`p * X * Y * Z` being three times a square. -/
+theorem no_product_three_square {p X Y Z : ℕ} (hp : p.Prime) (hp15 : p % 15 = 1)
+    (hX : 0 < X) (hY : 0 < Y) (hZ : 0 < Z)
+    (hdecomp : 5 * X * Y * Z = p * (X * Y + X * Z + Y * Z)) :
+    ¬ ∃ w : ℕ, p * X * Y * Z = 3 * w ^ 2 := by
+  rintro ⟨w, hw⟩
+  let t := 5 * X * Y - p * (X + Y)
+  have hsum : 5 * X * Y * Z = p * (X + Y) * Z + p * X * Y := by
+    rw [hdecomp]
+    ring
+  have htZ : t * Z = p * X * Y := by
+    dsimp [t]
+    rw [Nat.sub_mul, hsum, Nat.add_sub_cancel_left]
+  have ht : 0 < t := Nat.pos_of_mul_pos_right (htZ.symm ▸ Nat.mul_pos (Nat.mul_pos hp.pos hX) hY)
+  have hbalance : 5 * X * Y = p * (X + Y) + t :=
+    (Nat.add_sub_of_le (Nat.lt_of_sub_pos ht).le).symm
+  have htsq : t * Z ^ 2 = 3 * w ^ 2 := by
+    rw [pow_two Z, ← mul_assoc, htZ, hw]
+  have hsq : (3 * w) ^ 2 = 3 * t * Z ^ 2 := by
+    calc
+      (3 * w) ^ 2 = 3 * (3 * w ^ 2) := by ring
+      _ = 3 * t * Z ^ 2 := by rw [← htsq, mul_assoc]
+  obtain ⟨u, hu⟩ := (Nat.pow_dvd_pow_iff two_ne_zero).mp
+    ⟨3 * t, hsq.trans (mul_comm _ _)⟩
+  have husq : u ^ 2 = 3 * t := by
+    apply Nat.eq_of_mul_eq_mul_left (pow_pos hZ 2)
+    rw [hu, mul_pow] at hsq
+    exact hsq.trans (mul_comm _ _)
+  have h3 : Nat.Prime 3 := by decide
+  have hu3 : 3 ∣ u := h3.dvd_of_dvd_pow ⟨t, husq⟩
+  have hts : t = 3 * (u / 3) ^ 2 := by
+    apply Nat.eq_of_mul_eq_mul_left (by decide : 0 < 3)
+    calc
+      3 * t = u ^ 2 := husq.symm
+      _ = (3 * (u / 3)) ^ 2 := congrArg (· ^ 2) (Nat.mul_div_cancel' hu3).symm
+      _ = 3 * (3 * (u / 3) ^ 2) := by ring
+  rw [hts] at ht hbalance htZ
+  have hs : 0 < u / 3 := by
+    by_contra! hs
+    simp [Nat.eq_zero_of_le_zero hs] at ht
+  exact no_defect_three_square hp hp15 hs hbalance htZ
+
 #print axioms dvd_norm_mod_fifteen
 #print axioms no_defect_three_square
+#print axioms no_product_three_square
 
 end SierpinskiDefectThreeSquares
