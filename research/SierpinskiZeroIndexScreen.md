@@ -119,5 +119,35 @@ Q_7=83161034603\cdot3676657867067267,
 $$
 The checker verifies the complete prime factorization of every neutral
 quotient. Every requested predicate has a determined status for this
-example. The small odd $H$ search was contingent on an example passing
-all twelve tests.
+example. A separate direct search gives $H=5$ and $U=2174$ for this prime.
+With $r=14676224261115511925550807$ and
+$s=2476903847315496250798289164254139404026371808338$ one obtains
+$25rs=p(r+s)+5$, hence a decomposition with denominators $prs,5r,5s$.
+
+## Decompositions for every prime at the first billion indices
+
+For every $1\le j\le10^9$, if $p=1+278460Lj$ is prime, then $5/p$
+is a sum of three positive unit fractions. The
+[independent decomposition checker](sierpinski_check_zero_index_decompositions.py)
+verifies the residues from the small-divisor sieve against the original
+quotient numerators. The step of the progression is a multiple of
+every fixed quotient denominator, so each justified exclusion at a
+residue modulo $d$ applies to every index in that residue. A proper
+divisor of $p$ proves compositeness. A forbidden divisor of a quotient
+implies a decomposition for prime $p$ by
+[the twelve-quotient theorem](SierpinskiTwelveQuotients.lean) or
+[the offset-29 theorem](SierpinskiOffset29Residual.lean).
+Both theorems apply since $p\equiv1\bmod278460$.
+
+This accounts for 999,999,503 indices. For each of the remaining 497,
+the checker finds $H,U>0$ with $UV=p^2+5H^2$, forms $r=(p+U)/(5H)$
+and $s=(p+V)/(5H)$, and checks the three positive denominators using exact
+rational arithmetic. This last check works whether $p$ is prime or composite.
+The hash of these indices agrees with the independent cc1 run above.
+The enumeration and rational identities were tested on Acer in Python.
+The two theorems that justify the divisor tests are formalized in Lean.
+
+Run `python3 -B research/sierpinski_check_zero_index_decompositions.py --billion`
+from the project root to reproduce the full check. Omitting the option
+checks the first ten million indices using a smaller divisor bound and
+32 stored direct witnesses.

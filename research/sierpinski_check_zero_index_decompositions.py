@@ -1,9 +1,11 @@
 """Check a three-unit-fraction decomposition for every prime p = 1 + STEP*j
-with 1 <= j <= 10_000_000, using only integer arithmetic.
+through ten million indices, or one billion with --billion, using exact arithmetic.
 """
 
+from argparse import ArgumentParser
 from fractions import Fraction
-from math import lcm
+from hashlib import sha256
+from math import gcd, lcm
 
 from sierpinski_check_adaptive42 import require
 from sierpinski_zero_index_screen import STEP, check_zero_class, sieve_rows
@@ -56,25 +58,67 @@ def check_witness(j, h, u):
             f"Wrong fraction for {j}")
 
 
+def justified_rows(bound):
+    for d, residues in sieve_rows(bound):
+        require(1 < d <= bound < 1 + STEP, "Improper divisor bound")
+        for j in residues:
+            require(0 <= j < d and justified_exclusion(j, d), f"Unjustified row {j} mod {d}")
+        yield d, residues
+
+
+def uncovered(last, bound, segment_size):
+    rows = list(justified_rows(bound))
+    for low in range(1, last + 1, segment_size):
+        size = min(segment_size, last + 1 - low)
+        left = bytearray([1]) * size
+        for d, residues in rows:
+            for j in residues:
+                first = (j - low) % d
+                left[first::d] = bytes(len(range(first, size, d)))
+        i = left.find(b"\1")
+        while i >= 0:
+            yield low + i
+            i = left.find(b"\1", i + 1)
+
+
+def find_witness(j):
+    p = 1 + STEP * j
+    for h in range(1, 550):
+        if h % 4 == 0 or gcd(p, 5*h) != 1:
+            continue
+        target = p*p + 5*h*h
+        for u in range((-p) % (5*h), 450_000, 5*h):
+            if target % u == 0:
+                check_witness(j, h, u)
+                return h, u
+    raise ValueError(f"No direct decomposition found for j={j}")
+
+
 def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--billion", action="store_true", help="Check the first billion indices")
+    args = parser.parse_args()
     check_zero_class()
     require(STEP == 278460 * 1863037453200, "Incorrect progression")
     # Dividing the forms by their fixed denominators preserves periodicity modulo d.
     require(STEP % lcm(5, 10, 15, 6, 21, 30) == 0, "Wrong quotient period")
-    undecided = bytearray([1]) * (LAST + 1)
-    undecided[0] = 0
-    for d, residues in sieve_rows(BOUND):
-        require(1 < d <= BOUND < 1 + STEP, "Improper divisor bound")
-        for j in residues:
-            require(0 <= j < d and justified_exclusion(j, d), f"Unjustified row {j} mod {d}")
-            first = j or d
-            undecided[first::d] = bytes(len(range(first, LAST + 1, d)))
-    actual = [i for i, left in enumerate(undecided) if left]
-    require(actual == [j for j, _, _ in WITNESSES], "Witnesses differ from the uncovered indices")
-    for row in WITNESSES:
-        check_witness(*row)
-    print(f"Verified all {LAST:,} indices: {len(actual)} direct witnesses, "
-          f"{LAST-len(actual):,} indices covered by justified divisor rows.")
+    if args.billion:
+        last = 1_000_000_000
+        actual = list(uncovered(last, 3_000_000, 10_000_000))
+        digest = sha256("".join(f"{j}\n" for j in actual).encode("ascii")).hexdigest()
+        require(len(actual) == 497 and
+                digest == "b23d7914bd1960bad4855dbe10185376b20776253d10cb1fc66c0246d0d3350d",
+                "Indices differ from the independent cc1 screen")
+        for j in actual:
+            find_witness(j)
+    else:
+        last = LAST
+        actual = list(uncovered(last, BOUND, last))
+        require(actual == [j for j, _, _ in WITNESSES], "Wrong uncovered indices")
+        for row in WITNESSES:
+            check_witness(*row)
+    print(f"Verified all {last:,} indices: {len(actual)} direct witnesses, "
+          f"{last-len(actual):,} indices covered by justified divisor rows.")
 
 
 if __name__ == "__main__":
