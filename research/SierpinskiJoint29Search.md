@@ -1,0 +1,17 @@
+# An original H2 prime missed by both tests at 29
+
+At $p=203749251111112707001$ the index $t=731700248190450$ is 0 modulo 24150 and lies outside all 927 historic rows. The head $(p+4)/5=61\cdot668030331511844941$ is composite with both prime factors 1 modulo 4. Both exact tests at 29 miss, all three FurtherResidual requirements hold, and **eleven of the twelve quotient tests are neutral**. The sole exception is
+$$
+ (14p+1)/15=1199076961\cdot158593629841.
+$$
+Its prime factors have residues 5 and 3 modulo 7. The two gap-29 budgets factor as $(p+29)/30=5220001\cdot1301080536901$ and $(29p+1)/30=196957609407408950101$. The certificate checker enumerates every divisor of the squares of the budgets multiplied by 6. [Two-test H2 reduction](SierpinskiExact29Reduction.lean), [exact certificates](sierpinski_joint29_certificates.json), [checker](sierpinski_check_joint29_certificates.py).
+
+**The smallest denominator in any split for this prime is $(p+49)/5=40749850222222541410$.** The cleared identity holds with the other denominators $169443907462609266350354319533943552752$ and $928315925002616826454541770106426730830227245500650640$. The checker exhausts both divisor targets for $k=4,9,\ldots,49$ from the complete factorizations of the ten budgets $(p+k)/5$. For $k=49$, $d=7438$ divides $M=(p+49)/5$ and $49\mid M+d$. This gives $y=p(M+d)/49$ and $z=p(M+M^2/d)/49$. It also gives a split at gap 49 for every positive $p'$ congruent to $p$ modulo $5\cdot49\cdot7438$, by the same formula. The least-denominator claim concerns the displayed prime. [Fixed-denominator equivalence](SierpinskiFixedDenominator.lean).
+
+## How the example was found
+
+Claude on cc3 first searched the sufficient subfamily in which all prime factors of $(p+29)/30$ and $(29p+1)/30$ are 1 modulo 29. At $p=1+8075340j$, the two square-divisor targets then reduce to residue 23. The divisors of 36 have residues $1,2,3,4,6,7,9,12,18$, so both targets miss. Across $1\le j<545000$ this search produced 564 original H2 primes in the subfamily. Its best example, $3042739659961$, had nine neutral quotients. Its first working gap is 14, with $d=25$ at $M=608547931995$. [Small search](sierpinski_check_joint29_search.py). Its bounded primality screen uses [Sorenson and Webster](https://arxiv.org/abs/1509.00864).
+
+The larger search on cc3 used $p=1+2145214071000j$ and $1\le j\le5\cdot10^9$. The step is $278460\cdot29\cdot24150\cdot11$. Sieve at primes $q\le100000$ using the root of $p$ and roots of each of the twelve normalized quotient polynomials when $q$ differs from 1 in the relevant modulus. At gap 29 write $W=(p+29)/30$, $V=(29p+1)/30$ and $T=\{-6/e\bmod29:e\mid36\}$. When $q\mid W$ and either $q$ or $q^2$ belongs to $T$, a literal hit follows from $q,q^2\mid W^2$. When $q\mid V$ with $eq\equiv-6\bmod29$ for $e\mid36$, the divisor $eVq\mid(6V)^2$ reaches the reciprocal target. Every index eliminated in this way therefore gives a composite input or a decomposition for a prime input. The finite table of 260 includes the zero class throughout this progression, while the 927 rows may hit individual indices.
+
+The small-prime sieve left 8537 indices, including 3521 inputs passing the deterministic finite-range primality screen. The displayed prime is at $j=94978517$. Its 45 recursive Lucas certificates and its full factorizations are independent of the search. The interval checker uses FLINT to find candidate factors and verifies each terminal exclusion by integer arithmetic. [Reproducible interval check](sierpinski_check_joint29_interval.py).
