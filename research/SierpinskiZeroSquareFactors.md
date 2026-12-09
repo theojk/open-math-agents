@@ -102,3 +102,43 @@ every such list misses infinitely many actual parent H2 inputs
 covered by the variable-factor identity. The sample above already
 gives an unconditional escape from the two specified row collections.
 [Zero-residue obstruction](SierpinskiZeroResidueObstruction.md)
+
+## An unconditional family of parent H2 primes
+
+Let $M$ be a positive integer with $4\nmid M$ and $5\nmid M$. There are
+$\gg_M X/(\log X)^{3/2}$ primes $p\le X$ in the parent H2 branch for
+which $p=1+278460t$, $M\mid t$, and the square-factor identity above
+gives a decomposition. The estimate holds for all sufficiently large
+$X$. It imposes no primality condition on $b$ or on $(4p+1)/5$.
+
+Write $M=2^\epsilon M_o$ with $M_o$ odd and $\epsilon\in\{0,1\}$, and
+put $N=13923M_o$. By CRT and Dirichlet's theorem choose a prime $a$
+with $a\equiv1\pmod4$ and $a\equiv-1\pmod{5N}$. Set $s=9a+8$.
+Both $a$ and $s$ are coprime to $5N$, and $\gcd(a,s)=\gcd(a,8)=1$.
+Fix the residue $r\bmod Ns$ given by
+$$
+r\equiv1\pmod N,\qquad r\equiv-5a-4\pmod s .
+$$
+The identities $9(5a+4)-5s=-4$ and $\gcd(s,5a)=1$ show that both
+$r$ and $r+4$ are units modulo $s$. They are also units modulo $N$,
+where their residues are $1$ and $5$.
+
+Apply Theorem 1.1(2) of Fuchs, Hsu, Rickards, Schindler and Stange
+with the form $f(u,v)=u^2+16v^2$, shift $-4$, multiplier $5a^2$,
+and progression $r\bmod Ns$. The form is primitive, positive definite,
+and has discriminant $-64$ and leading coefficient $1$. The shift
+is coprime to the multiplier and even. The odd modulus $Ns$ is
+coprime to $2\cdot64\cdot5a^2$, and the two unit conditions were
+checked above. The theorem supplies the claimed lower bound for
+distinct primes $p=5a^2b-4$ with $b=u^2+16v^2$ and $\gcd(u,v)=1$.
+[Theorem 1.1(2)](https://arxiv.org/html/2504.20289v1#S1)
+
+Discard the finitely many $p\le18001$. Now $u$ is odd, so
+$b\equiv1\pmod8$. Every prime divisor of $b$ is $1\bmod4$.
+Indeed, an odd prime $q\equiv3\bmod4$ dividing $u^2+(4v)^2$ would
+divide both $u$ and $v$. Thus $A=a^2b$ is composite and every divisor
+of $A$ is $1\bmod4$. Also $p\equiv1\pmod8$, $p\equiv1\pmod5$, and
+$p\equiv1\pmod N$. Since $40N=2\cdot278460 M_o$, we have
+$278460M\mid p-1$, which also gives $p\equiv1\pmod{180}$.
+Finally $5a^2b-4\equiv-5a-4\pmod s$ gives $s\mid ab+1$.
+This supplies the three positive denominators in the first paragraph.
