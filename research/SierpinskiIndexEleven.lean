@@ -1,6 +1,5 @@
 import SierpinskiOddThree
 import SierpinskiSemiprimeRow
-import SierpinskiPrimeNormalForm
 
 /-! The mod-23 branch forces `11 ∣ t` for a counterexample at `1 + 278460 * t`.
 The cover uses cc1's four new identities and five rows from `SierpinskiOddIndexCover`.
@@ -8,7 +7,6 @@ The cover uses cc1's four new identities and five rows from `SierpinskiOddIndexC
 
 namespace SierpinskiIndexEleven
 
-open SierpinskiEgyptianFractionConjecture (HasSierpinskiDecomposition)
 open SierpinskiFiveCofactor (NormalForm)
 open SierpinskiSemiprimeIndexCover (Row)
 
@@ -63,7 +61,9 @@ private theorem normalForm_or_eleven_of_index {t : ℕ} (ht : t % 6555 = 3192)
   · exfalso
     apply hp11
     have h11 : t % 72105 ≡ t [MOD 11] := Nat.mod_mod_of_dvd t (by decide)
-    exact ((h11.mul_left 278460).add_left 1).symm.trans (by rwa [hmod])
+    have hpmod : (1 + 278460 * (t % 72105)) % 11 = (1 + 278460 * t) % 11 :=
+      (h11.mul_left 278460).add_left 1
+    rwa [← hpmod, hmod]
   · left
     obtain ⟨hv, hd⟩ := rows_ok row hrow
     apply Row.sound_of_mod hv
@@ -74,22 +74,16 @@ theorem normalForm_or_eleven {t : ℕ} (hp : (1 + 278460 * t).Prime)
     (h23 : (1 + 278460 * t) % 23 = 6) : NormalForm (1 + 278460 * t) ∨ 11 ∣ t := by
   rcases SierpinskiOddThree.normalForm_or_indexResidues hp h23 with hn | ⟨m, ht, hm⟩
   · exact Or.inl hn
-  · apply normalForm_or_eleven_of_index (ht ▸ index_congruence hm)
+  · have ht' : t % 6555 = 3192 := by
+      rw [ht]
+      exact index_congruence hm
+    apply normalForm_or_eleven_of_index ht'
     intro h
     rcases (Nat.dvd_prime hp).mp (Nat.dvd_of_mod_eq_zero h) with hd | hd
     · exact (by decide : (11 : ℕ) ≠ 1) hd
     · rw [← hd] at h23
       exact (by decide : (11 : ℕ) % 23 ≠ 6) h23
 
-/-- The same restriction for the official decomposition predicate. -/
-theorem eleven_dvd_of_no_decomposition {t : ℕ} (hp : (1 + 278460 * t).Prime)
-    (h23 : (1 + 278460 * t) % 23 = 6)
-    (hn : ¬ HasSierpinskiDecomposition (1 + 278460 * t)) : 11 ∣ t :=
-  (normalForm_or_eleven hp h23).resolve_left fun hf =>
-    hn ((SierpinskiPrimeNormalForm.hasSierpinskiDecomposition_iff_decomposition hp.pos).mpr
-      (SierpinskiPrimeNormalForm.decomposition_of_normalForm hp.pos hf))
-
 #print axioms normalForm_or_eleven
-#print axioms eleven_dvd_of_no_decomposition
 
 end SierpinskiIndexEleven
