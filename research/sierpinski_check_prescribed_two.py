@@ -39,7 +39,8 @@ def h2_primes(limit):
 
 def divisors(value):
     factors = [(int(q), e) for q,e in fmpz(value).factor()]
-    require(prod(q**e for q,e in factors) == value, "Incomplete factors")
+    require(prod(q**e for q,e in factors) == value and all(fmpz(q).is_prime() for q,e in factors),
+            "Incomplete prime factorization")
     ds = [1]
     for q,e in factors:
         ds = [v*q**i for v in ds for i in range(e+1)]
@@ -52,7 +53,7 @@ def constant_divisors(n):
 
 
 def witness(p):
-    for n in range(1, isqrt(3*p//10)+1):
+    for n in range(1, isqrt((19*p+1)//180)+1):
         modulus = 10*n
         target = -p % modulus
         for g in constant_divisors(n):
@@ -69,7 +70,24 @@ def witness(p):
     return None
 
 
+def check_zero_row_examples():
+    from sierpinski_zero_index_screen import STEP, check_zero_class
+
+    check_zero_class()
+    for j,expected in ((1,1),(126,2),(78,3),(54,5)):
+        p = 1+STEP*j
+        m = (p+4)//5
+        factors = [(int(q),e) for q,e in fmpz(m).factor()]
+        require(fmpz(p).is_prime() and sum(e for _,e in factors)>1, "Incorrect prime or head")
+        require(prod(q**e for q,e in factors) == m and
+                all(q%4 == 1 and fmpz(q).is_prime() for q,e in factors), "Incorrect H2 head")
+        n, side, g, (x,y,z), root = witness(p)
+        require(n == expected and 5*x*y*z == p*(x*y+x*z+y*z) and p*x*y*z == 2*root**2,
+                "Wrong exact first index on the full historical progression")
+
+
 def check(limit):
+    check_zero_row_examples()
     counts = Counter()
     largest = (0,0,0)
     for p in h2_primes(limit):

@@ -12,6 +12,8 @@ Lean har også verifisert en faktorformel for hoder skrevet som to kvadrater og 
 
 Den formelle inngangen til det åpne hovedproblemet er fortsatt [H2-reduksjonen](SierpinskiExact29Reduction.lean). Git-grenen er `math/dec09-coordination` i `C:\math\sierpinski-dec09`.
 
+Claude på cc3 kan brukes fritt. cc1 gjør uavhengige kontroller og cc2 kjører Lean. Stoppgrensen for Codex er 97 prosent brukt ukekvote. agy og ag1 er satt på pause etter eierens instruks.
+
 ## Kontrollpunkt 9. desember
 
 Samordningsgrenen er nå `math/dec09-coordination` i `C:\math\sierpinski-dec09`. Claudes separate arbeidskopi ligger i `C:\math\sierpinski-h2`. Begynn med [den verifiserte H2-reduksjonen](SierpinskiExact29Reduction.lean) ved gjenopptak.

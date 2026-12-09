@@ -22,6 +22,10 @@ It follows that $g\mid5ka^2+1$ and $g\equiv-p\bmod5ka$. Also $g$ divides $p^2+5k
 
 For the sharper bound, $gu=pa+b$ implies $b(5kau-1)=p(a+u)$. Since $b<p$, $p\mid5kau-1$, giving $Z=kpau\ge p(p+1)/5$. Therefore $2/X\ge1/X+1/Y=5/p-1/Z\ge5/(p+1)$ and $X\le2(p+1)/5$.
 
+For H2 at $k=2$, cc1 obtained the smaller cutoff $n^2\le(19p+1)/180$. Write $d=(5ka^2+1)/g$. Direct substitution gives $db=a+u$ and $5kau=pd+1$. Here $a\le u$ because $X\le Y$. With $n=\min(a,b)$, the inequality $(a-n)(u-n)\ge0$ gives $au\ge(d-1)n^2$. In H2, $p\equiv1\bmod10$, so $d\equiv9\bmod10$. Also $3\nmid d$, since otherwise $u\equiv-a\bmod3$ and $au\equiv1\bmod3$, which would give $a^2\equiv-1\bmod3$. Thus $d\ge19$. Now $n^2\le(pd+1)/(10(d-1))\le(19p+1)/180$.
+
+The first polynomial has the form in Pomerance and Weingartner's Type I criterion, with their $m=5$ and $d=k$. Here we fix its squarefree multiplier, pair it with the second polynomial, and bound the index required for their union. [Pomerance and Weingartner, Proposition 2.1 and Corollary 2.2](https://arxiv.org/html/2511.16817v1#S2)
+
 ## From a divisor to a decomposition
 
 For the first integer put $b=(p+g)/(5kn)$ and $u=(pn+b)/g$. The latter is integral since $5kn(pn+b)=p(5kn^2+1)+g$ and $\gcd(g,5kn)=1$. Direct expansion gives the denominators $(knb,kbu,kpnu)$ and $pXYZ=k(kpnbu)^2$.
@@ -51,6 +55,28 @@ At $p=19801$ five different triples realize the following five squarefree parts.
 | 15 | 1 | 74 |
 
 The last two rows illustrate a composite divisor and an even divisor in the congruence test. [Exact five-witness check](sierpinski_check_gaussian_budget.py)
+
+## Possible first indices on the full historical progression
+
+Take $k=2$ and $p\equiv1\bmod518781409218072000$. A multiple of four can never be a successful index in either test. In fact, $g\equiv-p\bmod10n$ would give $\chi_{-40}(g)=-1$ when $4\mid n$. Both tested numbers are odd; every odd prime factor has character $+1$ because $-10$ is a nonzero square at that prime. In the second polynomial a prime factor dividing $n$ must be $p$, which has character $+1$ too.
+
+**Assuming Schinzel's hypothesis H**, every $N\ge1$ with $4\nmid N$ is the first successful paired index for infinitely many original H2 primes in this progression. The simultaneous prime-values step below is conditional. [Statement of the hypothesis and related fixed-scale spectrum](SierpinskiLeastScaleSpectrum.md)
+
+For $1\le j<N$ write $c_j=10j^2+1$, and put $T=518781409218072000$. Let $B$ be the product of $T$, $10N$, all $10j c_j$ for $j<N$ and all primes at most $2N+5$, and take $M=B^2$. Hence $M/c_j$ is divisible by every prime of $M$ and by $10j$.
+
+Choose a large prime $q\equiv-1\bmod10N$ with $\chi_{-40}(q)=1$. Such a reduced class exists because the conductor $40$ does not divide $10N$. Dirichlet's theorem lets us avoid divisors of $M(16+10N^2)\prod_{j<N}10(N^2-j^2)$. Pick a root $\beta^2\equiv-10N^2\bmod q$; it is neither $0$ nor $-4$. Choose a distinct large prime $r\equiv1\bmod4$ not dividing $qM\prod_{j<N}(16+10j^2)$.
+
+By CRT take $P_0>0$ with $P_0\equiv1\bmod M$, $P_0\equiv\beta\bmod q$ and $P_0\equiv-4+5r\bmod r^2$. In the input variable $v$ set $P=P_0+Mqr^2v$ and consider the integer polynomials
+\[
+P,\qquad F=(P+4)/(5r),\qquad Q_j=(P^2+10j^2)/c_j\quad(1\le j<N).
+\]
+They have positive leading coefficients. The linear forms are distinct and the quadratics are irreducible over $\mathbf Q$ since they have no real roots. Distinct $j$ give nonproportional quadratics. They have no fixed prime divisor of their product. At a prime of $M$, $P$ and all $Q_j$ are $1$, and $rF=(P+4)/5$ is $1$, since $5\operatorname{rad}(M)\mid M$. At $q$ the choice of $\beta$ and the excluded differences keep all forms nonzero. At $r$ the specified lift makes $F=1$ and the other exclusions keep the remaining forms nonzero. At every other prime the polynomials have full degree and the sum of their degrees is $2N$, smaller than that prime. This also gives primitivity.
+
+Hypothesis H supplies infinitely many $v$ for which all the forms are prime. Then $F\equiv1\bmod4$, so the composite head $rF$ has only factors $1\bmod4$. Take $P$ large enough that $Q_j>c_j$ and $P>18001$. At $j<N$ the first branch fails by the complementary-divisor bound. In the second, every divisor of $c_jQ_j$ is a divisor of $c_j$, optionally multiplied by $Q_j\equiv1\bmod10j$. Thus it also misses the target $-1\bmod10j$. At $N$, the divisor $q\mid P^2+10N^2$ satisfies $q\equiv-P\bmod10N$. Hence $N$ is the exact first index. Setting $N=1$ uses the same construction with an empty list of quadratics.
+
+Concrete H2 primes $p=1+Tj$ attain first indices $1,2,3,5$ at $j=1,126,78,54$ respectively. At $j=54$, $p=28014196097775888001$ and $g=391914449$ first works at $n=5$. The checker verifies the prime and its head, factors the earlier test integers fully, and checks both identities for each returned triple. [Examples and factorization checks](sierpinski_check_prescribed_two.py)
+
+The first index $N=1$ occurs infinitely often **unconditionally**. The [62-digit H2 seed](SierpinskiGaussianBudget.md#a-class-outside-all-927-rows) satisfies $379\mid p_0^2+10$ and $379\equiv-p_0\bmod10$. Every prime $p\equiv p_0\bmod\operatorname{lcm}(T,379)$ retains this divisor and the zero index for the historical rows. This reduced progression contains $\gg x/(\log x)^{3/2}$ original H2 primes by the [fixed-progression lower bound](SierpinskiFixedScaleDensity.md). [Exact check](sierpinski_check_gaussian_budget.py)
 
 ## Exclusions on the existing residual progression
 

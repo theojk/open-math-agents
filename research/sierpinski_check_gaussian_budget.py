@@ -45,6 +45,9 @@ def check_long_seed():
     C = (5*d*d - 3) // 2
     p = 10*a*(a+1) + C
     require(p == P and (p-1) % STEP == 0, "Incorrect full row period")
+    prove_prime(379)
+    require((p*p+10) % 379 == (p+379) % 10 == 0 and gcd(p, lcm(STEP,379)) == 1,
+            "Incorrect index-one seed")
     z = 2*a + 1
     check_head(p, (z-d)//2, (z+d)//2, 41)
     A, B = C+10*(a+1)**2, C+10*a*a
