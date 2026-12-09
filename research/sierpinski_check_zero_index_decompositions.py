@@ -1,0 +1,81 @@
+"""Check a three-unit-fraction decomposition for every prime p = 1 + STEP*j
+with 1 <= j <= 10_000_000, using only integer arithmetic.
+"""
+
+from fractions import Fraction
+from math import lcm
+
+from sierpinski_check_adaptive42 import require
+from sierpinski_zero_index_screen import STEP, check_zero_class, sieve_rows
+
+
+LAST = 10_000_000
+BOUND = 300_000
+
+# j, H, U. These are witnesses, so no search or factorization is needed.
+WITNESSES = (
+    (212853, 3, 3749), (276776, 5, 2549), (777707, 3, 89),
+    (976969, 3, 117269), (1015527, 5, 574), (1620818, 51, 132854),
+    (1647272, 3, 177494), (1710248, 5, 4449), (2682615, 3, 3749),
+    (2701823, 3, 16334), (2815849, 6, 81329), (3911963, 5, 974),
+    (4000566, 3, 134), (4228042, 31, 149), (4387250, 3, 269),
+    (4727629, 5, 39174), (4891452, 14, 28349), (5407143, 14, 11409),
+    (5712118, 5, 574), (6431291, 13, 1429), (6567988, 7, 97509),
+    (7329658, 3, 389), (7404412, 7, 2694), (7538330, 5, 38349),
+    (7675172, 5, 5649), (8334385, 19, 15294), (8335397, 19, 94),
+    (8410349, 3, 130694), (8485795, 7, 8014), (8493163, 9, 15254),
+    (8514173, 5, 20649), (9084033, 5, 549),
+)
+
+
+def justified_exclusion(j, d):
+    """Test the original quotients, independently of the computed sieve roots."""
+    p = 1 + STEP * j
+    if p % d == 0:
+        return True
+    for k, den, mod in ((4, 5, 4), (9, 10, 9), (14, 15, 7)):
+        if d % mod != 1 and ((p + k) % (den*d) == 0 or (k*p + 1) % (den*d) == 0):
+            return True
+    if d % 5 != 1:
+        for k, den in ((5, 6), (20, 21)):
+            if any(n % (den*d) == 0 for n in (p+k, k*p+1, p*p+k)):
+                return True
+    allowed = {1, 2, 4, 5, 6, 7, 8, 11, 15, 18, 21, 22, 25}
+    return d % 29 not in allowed and (29*p + 1) % (30*d) == 0
+
+
+def check_witness(j, h, u):
+    p = 1 + STEP * j
+    v, rem = divmod(p*p + 5*h*h, u)
+    r, rem_r = divmod(p+u, 5*h)
+    s, rem_s = divmod(p+v, 5*h)
+    require(rem == rem_r == rem_s == 0, f"Nonintegral witness for {j}")
+    x, y, z = p*r*s, h*r, h*s
+    require(min(x, y, z) > 0, f"Nonpositive denominator for {j}")
+    require(Fraction(5, p) == Fraction(1, x) + Fraction(1, y) + Fraction(1, z),
+            f"Wrong fraction for {j}")
+
+
+def main():
+    check_zero_class()
+    require(STEP == 278460 * 1863037453200, "Incorrect progression")
+    # Dividing the forms by their fixed denominators preserves periodicity modulo d.
+    require(STEP % lcm(5, 10, 15, 6, 21, 30) == 0, "Wrong quotient period")
+    undecided = bytearray([1]) * (LAST + 1)
+    undecided[0] = 0
+    for d, residues in sieve_rows(BOUND):
+        require(1 < d <= BOUND < 1 + STEP, "Improper divisor bound")
+        for j in residues:
+            require(0 <= j < d and justified_exclusion(j, d), f"Unjustified row {j} mod {d}")
+            first = j or d
+            undecided[first::d] = bytes(len(range(first, LAST + 1, d)))
+    actual = [i for i, left in enumerate(undecided) if left]
+    require(actual == [j for j, _, _ in WITNESSES], "Witnesses differ from the uncovered indices")
+    for row in WITNESSES:
+        check_witness(*row)
+    print(f"Verified all {LAST:,} indices: {len(actual)} direct witnesses, "
+          f"{LAST-len(actual):,} indices covered by justified divisor rows.")
+
+
+if __name__ == "__main__":
+    main()
