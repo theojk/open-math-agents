@@ -1,13 +1,13 @@
-"""Verify the H=754 CRT family and four exact square-head witnesses."""
+"""Check Pell witnesses and the local conditions for fixed-norm progressions."""
 
 from itertools import product
-from math import gcd, prod
+from math import gcd, lcm, prod
 
 from sierpinski_check_adaptive42 import divisors, prime_verifier, quotient_specs
 from sierpinski_check_global345 import mod23_and_lifts
 from sierpinski_check_global4830 import GAP19, certificates_from_lean, new_rows
 from sierpinski_check_pair_support import BASE, load_covers
-from sierpinski_check_square_pell import HEAD_PERIOD, pell_factors, split
+from sierpinski_check_square_pell import HEAD_PERIOD, pell_factors, split, split_from_norm
 
 
 # Complete predecessor factorizations with Lucas bases.
@@ -58,10 +58,27 @@ CERTIFICATES = {
     11191067483301984097: (5, (2, 2, 2, 2, 2, 3, 3, 3, 7, 13, 17, 23, 41, 82267, 107927)),
     12589950918714732109: (2, (2, 2, 3, 3, 3, 3, 3, 7, 13, 17, 23, 41, 82267, 107927)),
     13988834354127480121: (22, (2, 2, 2, 3, 3, 3, 5, 7, 13, 17, 23, 41, 82267, 107927)),
+    23431547: (2, (2, 3389, 3457)),
+    424767084017: (3, (2, 2, 2, 2, 11, 103, 23431547)),
+    5946739176239: (11, (2, 7, 424767084017)),
+    11893478352479: (11, (2, 5946739176239)),
+    37018243: (3, (2, 3, 3, 3, 131, 5233)),
+    2203073329: (11, (2, 2, 2, 2, 3, 2027, 22643)),
+    2446617115192228411: (2, (2, 3, 5, 37018243, 2203073329)),
+    1118193082225481635601538820348871880121: (
+        44, (2, 2, 2, 3, 3, 3, 5, 7, 13, 17, 23, 11893478352479, 2446617115192228411),
+    ),
+    161646941: (2, (2, 2, 5, 7, 13, 88817)),
+    2461649: (3, (2, 2, 2, 2, 7, 31, 709)),
+    132929047: (3, (2, 3, 3, 3, 2461649)),
+    113941461926521: (7, (2, 2, 2, 3, 3, 5, 2381, 132929047)),
+    138077687275606115903009: (6, (2, 2, 2, 2, 2, 11, 13, 13, 13, 1567, 113941461926521)),
 }
 prove_prime = prime_verifier(CERTIFICATES)
 
 P0 = 13988834354127480121
+H0 = 110
+U0 = 285486413683568329
 
 # q, p, d, v, U, q factors, neutral quotient factorizations, failure divisors.
 # Quotient indices are one-based in quotient_specs order.
@@ -82,7 +99,7 @@ EXAMPLES = (
         11: (5326852094307758186442074158843215678937441,),
         12: (41, 6566104539949612121, 5653416008224103374081),
     }, {2: 4019, 8: 139, 9: 43, 10: 787}),
-    (1672652645, P0, 5, 11, 285486413683568329, (5, 2837, 117917), {
+    (1672652645, P0, 5, 11, U0, (5, 2837, 117917), {
         1: (5, 5, 2837, 2837, 117917, 117917), 2: (11191067483301984097,),
         4: (12589950918714732109,), 9: (2331472392354580021,),
         12: (17040041, 820939008941, 666134968447664461),
@@ -162,8 +179,7 @@ def check_further_residual(p):
     print("  FurtherResidual: offset-29 tests pass, implication at 25 fails")
 
 
-def check_examples():
-    pairs, extra, survivors = residue_tables()
+def check_examples(pairs, extra, survivors):
     for q, p, d, v, u, q_factors, neutral, failures in EXAMPLES:
         prove_prime(p)
         assert p == 5*q*q - 4 and p > 18001 and p % BASE == p % 180 == 1
@@ -222,8 +238,57 @@ def check_examples():
             check_further_residual(p)
 
 
+def check_fixed_progressions(pairs, extra, survivors):
+    pair_rows = [(d * m, d * b) for d, rows in pairs.items() for m, b in rows]
+    pair_period = lcm(*(period for period, _ in pair_rows))
+    extra_period = lcm(*(period for period, _ in extra))
+    assert (pair_period, extra_period) == (186303745320, 50352363600)
+    index_period = lcm(pair_period, extra_period, 24150)
+    assert index_period == 1863037453200
+
+    scale = 125
+    e = lcm(BASE * index_period, U0, 5 * H0, 5 * scale)
+    assert e == 740525220016875255355993368208440000
+    assert e % (20 * scale) == e % 20884500 == 0
+    assert P0 % (5 * H0) == (-U0) % (5 * H0) == 21
+    assert (P0**2 + 5 * H0**2) % U0 == 0
+
+    # Changing just the index coordinate at 43 also avoids the extra row.
+    adjusted = P0 + e // 43
+    assert adjusted == 17221516744578508299438851062560121
+    assert (adjusted - P0) % lcm(U0, 5 * H0, 5 * scale, 20884500) == 0
+    for seed, mod43, expected_extra in ((P0, 2, {(86, 2)}), (adjusted, 10, set())):
+        t, rem = divmod(seed - 1, BASE)
+        assert rem == 0 and t % 24150 == 19872 and 19872 in survivors
+        assert t % 43 == mod43
+        assert all(t % period != residue for period, residue in pair_rows)
+        assert {(m, b) for m, b in extra if t % m == b} == expected_extra
+
+        b0, rem = divmod(seed + 4, scale)
+        assert rem == 0 and gcd(seed, e) == gcd(b0, e) == 1 and b0 % 4 == 1
+        # Every prime of e divides e/scale since e contains 5**4.
+        assert (seed + 4) % (5 * scale) == scale
+        split_from_norm(seed, U0, H0)
+        print(f"  Fixed-norm progression p = {seed} mod {e}, b0 = {b0}")
+
+    p = P0 + 1510 * e
+    assert p == 1118193082225481635601538820348871880121
+    prove_prime(p)
+    factors = (457, 877, 161646941, 138077687275606115903009)
+    assert scale * prod(factors) == p + 4 and len(set(factors)) == len(factors)
+    for factor in factors:
+        prove_prime(factor)
+        assert factor % 4 == 1
+    split_from_norm(p, U0, H0)
+    assert p % 89 == 43
+    split_from_norm(p, 89, 2)
+    print(f"  Certified nonsquare-head H2 prime {p} splits at H=110 and H=2")
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Run with assertions enabled")
     check_crt()
-    check_examples()
+    tables = residue_tables()
+    check_examples(*tables)
+    check_fixed_progressions(*tables)

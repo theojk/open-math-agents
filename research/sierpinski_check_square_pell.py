@@ -18,9 +18,13 @@ def pell_factors(q, d=1, v=1):
 
 
 def split(q, u, d=1, v=1):
-    p, h, plus, minus = pell_factors(q, d, v)
-    assert u > 0
-    complement, rem = divmod(plus * minus, u)
+    p, h, _, _ = pell_factors(q, d, v)
+    return split_from_norm(p, u, h)
+
+
+def split_from_norm(p, u, h):
+    assert min(p, u, h) > 0
+    complement, rem = divmod(p * p + 5 * h * h, u)
     assert rem == 0
     r, rem_r = divmod(p + u, 5 * h)
     s, rem_s = divmod(p + complement, 5 * h)
