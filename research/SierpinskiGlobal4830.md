@@ -24,6 +24,17 @@ The initial congruences give $t\equiv3192\pmod{6555}$. Reduce modulo $72105=11\c
 
 The earlier rows come from `SierpinskiOddIndexCover`. Their polynomial identities apply on the full progressions. The checker verifies the listed rows coefficient by coefficient at $t=a+dj$ for $j\ge0$. The five witness polynomials $r,s,k,h,w$ have nonnegative coefficients and positive constant terms. They satisfy $r+s=kh$ and either $5wrs=pk+1$ (Type I) or $5wrs=p+k$ (Type II). The corresponding denominators are $(pwrs,whr,whs)$ and $(wrs,pwhr,pwhs)$. The case $t\equiv9\pmod{11}$ is composite since $278460\equiv6\pmod{11}$ and $t>0$. Thus the only remaining class is $t\equiv16302\pmod{72105}$. [Earlier rows](SierpinskiOddIndexCover.lean), [Lean row interface](SierpinskiSemiprimeRow.lean)
 
+## Refinement modulo 43 and for even indices
+
+Under the same hypotheses, the six cofactor classes give $t\bmod43$ equal to $2,20,0,0,2,20$ in the order listed above. The step $40870425$ is a multiple of 43. If $t\equiv2\pmod{43}$, its residue modulo 86 is 2 for even $t$ and 45 for odd $t$. The new row $(86,2)$ and the earlier row $(86,45)$ give decompositions in those two cases. Thus $t\bmod43\in\{0,20\}$ for either parity. [Earlier period-86 row](SierpinskiOddThreePositive.lean)
+
+Since $t\equiv16302\pmod{72105}$, every surviving $t$ is a multiple of $627=57\cdot11$. If $t$ is even, write $t=16302+144210j=1254(13+115j)$ with $j\in\mathbb N$. In this parametrization $t\equiv5+31j\pmod{43}$, so the two possibilities are $j\equiv4,31\pmod{43}$. Combining the congruences gives the following representatives.
+
+| $t\bmod43$ | Either parity, $t\bmod3100515$ | Even $t$, $t\bmod6201030$ |
+| ---: | ---: | ---: |
+| 0 | 593142 | 593142 |
+| 20 | 1386297 | 4486812 |
+
 ## Modular counts
 
 The baseline lifts the twelve surviving classes modulo 345 to 168 classes modulo 4830. The five existing rows $(7,3)$, $(7,4)$, $(7,5)$, $(14,1)$ and $(805,317)$ leave 82. The nine new rows are $(35,30)$, $(35,23)$, $(25,8)$, $(25,18)$, $(25,23)$, $(86,2)$, $(55,37)$, $(4807,4066)$ and $(253,225)$. [Modulo 345 reduction](SierpinskiIndex345Reduction.lean), [five existing rows](SierpinskiOddSeven.lean)
