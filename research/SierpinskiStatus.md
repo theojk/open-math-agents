@@ -1,6 +1,14 @@
-# Sierpińskis 5/n-formodning – status 2. desember 2026
+# Sierpińskis 5/n-formodning – status 9. desember 2026
 
 Målet er å bevise den opprinnelige formodningen i Lean eller å finne et Lean-verifisert moteksempel. H2 og hovedformodningen er fortsatt åpne. Prosjektmappen er `C:\math\sierpinski-h2` og Git-grenen er `math/sierpinski-h2` i `theojk/open-math-agents`.
+
+## Resultater 9. desember
+
+H2 og hovedformodningen er fortsatt åpne. LeftToSolve publiserte en ny todeling av H2 den 8. desember. I begge delene er $p\equiv1\pmod7$. Den første behandler $p\equiv1\pmod{13}$ og den andre $p\not\equiv1\pmod{13}$. Vår tidligere tabell med elleve brøkidentiteter dekker den andre delen. cc1 kontrollerte likheten av polynomkoeffisientene og at alle nevnerne er positive. Vi har pakket argumentet i den offisielle Lean-malen. En annen bidragsyter har allerede sendt inn et bevis for samme deloppgave. [Vår bevisfil](../proofs/SierpinskiEgyptianFractionConjecture.sierpinski_egyptian_fraction_conjecture.R1.H2.R2.H2.lean) og [den åpne innsendelsen](https://github.com/lefttosolve2/open-math-agents/pull/226846).
+
+For hele progresjonen $p=1+278460t$ har vi kontrollert ni nye brøkidentiteter med eksakt heltallsaritmetikk på cc1 og Acer. To av dem gjelder $t\equiv23,30\pmod{35}$. De reduserer de 82 mulige klassene modulo 4830 til **64**. Ved også å bruke fire klasser modulo 25 står **260 av 24150** klasser igjen. Begge tellingene omfatter samtlige rester på den angitte modulen. [Utledning](SierpinskiGlobal4830.md) og [kontrollprogram](sierpinski_check_global4830.py).
+
+Når $p\equiv6\pmod{23}$, har Lean kontrollert at enten finnes en normalform for oppsplittingen eller så deler 11 indeksen $t$, uavhengig av paritet. Den eksakte heltallskontrollen gir også $t\bmod43\in\{0,20\}$ for et mulig moteksempel. Hvis $t$ er partall, gir dette bare to muligheter modulo 6201030, nemlig 593142 og 4486812. Et naturlig neste problem er å finne en oppsplitting som gjelder for en hel av disse to klassene. [Lean-beviset](SierpinskiIndexEleven.lean) og [utledningen modulo 43](SierpinskiGlobal4830.md#refinement-modulo-43-and-for-even-indices).
 
 ## Oddetallsgrenen 2. desember
 
