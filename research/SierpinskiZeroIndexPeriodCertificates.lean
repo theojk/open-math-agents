@@ -155,7 +155,8 @@ theorem for_each_class {D : ℕ → Prop}
     calc
       _ = base c + (stride*c.period)*n := by unfold base; ring
       _ = _ := by rw [hk]; ring
-  exact heq ▸ h
+  rw [heq]
+  exact h
 
 #print axioms for_each_class
 

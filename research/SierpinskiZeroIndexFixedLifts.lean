@@ -1,5 +1,6 @@
 import SierpinskiPrimeNormalForm
 import SierpinskiSquarePellArithmetic
+import SierpinskiZeroIndexPeriodCertificates
 
 /-! Two residue classes in the zero-index family have a fixed factor at head `5`. -/
 
@@ -67,6 +68,15 @@ theorem decomposition_seed_707245094 :
     HasSierpinskiDecomposition (1 + stride * 707245094) := by
   rw [show (707245094 : ℕ) = 501 + 1087 * 650639 by decide]
   exact decomposition_class_501_mod_1087 650639
+
+/-- All 324 certified classes give official three-unit-fraction decompositions. -/
+theorem decomposition_of_listed_class (c : SierpinskiZeroIndexPeriodCertificates.Row)
+    (hc : c ∈ SierpinskiZeroIndexPeriodCertificates.rows) (n : ℕ) :
+    HasSierpinskiDecomposition (1 + stride * (c.residue + c.period * n)) :=
+  SierpinskiZeroIndexPeriodCertificates.for_each_class
+    (D := HasSierpinskiDecomposition) (fun hp hH hprod hU hV n => decomposition_of_fixed_factor_pair hp hH hprod hU hV n) c hc n
+
+#print axioms decomposition_of_listed_class
 
 #print axioms fixed_factor_pair
 #print axioms decomposition_of_fixed_factor_pair
