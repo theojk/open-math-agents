@@ -1,4 +1,5 @@
 import SierpinskiPrimeNormalForm
+import SierpinskiSquarePellArithmetic
 
 /-!
 For `p + 4 = 5 * x ^ 2`, the product of `5 * (x - 1) ^ 2 + 1` and
@@ -8,6 +9,7 @@ If `x % 21 = 13`, the divisibilities reverse. Multiplying the factor divisible
 by 7 by `3 / 7` and the other by `7 / 3` gives `10 * r - p` and
 `10 * s - p` respectively. The proofs below check the resulting polynomial
 identities directly and use the rational conversion in `SierpinskiPrimeNormalForm`.
+The Pell extension uses the same denominator formula at `H = 2 * d * v`.
 -/
 
 namespace SierpinskiSquareCofactor
@@ -18,12 +20,7 @@ private theorem decomposition_of_square_cofactor_identity {p r s : ℕ}
     (hp : 0 < p) (hr : 0 < r) (hs : 0 < s) (h : 10 * r * s = p * (r + s) + 2) :
     HasSierpinskiDecomposition p := by
   apply (SierpinskiPrimeNormalForm.hasSierpinskiDecomposition_iff_decomposition hp).mpr
-  refine ⟨p * r * s, 2 * r, 2 * s, by positivity, by positivity, by positivity, ?_⟩
-  unfold SierpinskiPrimeNormalForm.Decomposition
-  calc
-    _ = (2 * p * r * s) * (10 * r * s) := by ring
-    _ = (2 * p * r * s) * (p * (r + s) + 2) := by rw [h]
-    _ = _ := by ring
+  exact ⟨p * r * s, 2 * r, 2 * s, denominators_of_cofactor_identity hp (by decide) hr hs h⟩
 
 /-- The denominators at `x = 21 * t + 8` are `p * r * s`, `2 * r`, and
 `2 * s`, with the cofactors given below. -/
@@ -85,9 +82,46 @@ theorem square_root_residue_of_no_decomposition {p x : ℕ} (hp : p % 278460 = 1
   · exact (hn (decomposition_of_square_cofactor h (Or.inr h13))).elim
   · exact Or.inr h20
 
+/-- An admissible Pell-factor transfer gives a decomposition with denominators
+`p * r * s`, `H * r`, `H * s` for the two exact quotients `r` and `s`. -/
+theorem decomposition_of_square_pell_transfer {p q d v a b U V : ℕ}
+    (hq : p + 4 = 5 * q ^ 2) (hd : v ^ 2 + 4 = 5 * d ^ 2) (hv : 0 < v)
+    (ha : 0 < a) (hb : 0 < b)
+    (hU : b * U = a * factorPlus q d v) (hV : a * V = b * factorMinus q d v)
+    (hdivU : 5 * pellHead d v ∣ p + U) (hdivV : 5 * pellHead d v ∣ p + V) :
+    HasSierpinskiDecomposition p := by
+  let H := pellHead d v
+  let r := (p + U) / (5 * H)
+  let s := (p + V) / (5 * H)
+  apply (SierpinskiPrimeNormalForm.hasSierpinskiDecomposition_iff_decomposition
+    (by omega : 0 < p)).mpr
+  exact ⟨p * r * s, H * r, H * s, denominators_of_square_pell_transfer
+    hq hd hv ha hb hU hV hdivU hdivV⟩
+
+/-- The two positive cofactor polynomials give unit fractions on the Pell progression. -/
+theorem decomposition_of_pell_progression {p t : ℕ}
+    (h : p + 4 = 5 * (107207100 * t + 6404581) ^ 2) : HasSierpinskiDecomposition p := by
+  apply (SierpinskiPrimeNormalForm.hasSierpinskiDecomposition_iff_decomposition
+    (by omega : 0 < p)).mpr
+  exact ⟨_, _, _, denominators_of_pell_progression h⟩
+
+/-- A residual square root obeys the earlier mod-21 condition and avoids
+the new Pell progression. -/
+theorem square_root_residues_of_no_decomposition {p q : ℕ} (hp : p % 278460 = 1)
+    (hq : p + 4 = 5 * q ^ 2) (hn : ¬ HasSierpinskiDecomposition p) :
+    (q % 21 = 1 ∨ q % 21 = 20) ∧ q % 107207100 ≠ 6404581 := by
+  refine ⟨square_root_residue_of_no_decomposition hp hq hn, ?_⟩
+  intro hres
+  have hq' : q = 107207100 * (q / 107207100) + 6404581 := by omega
+  rw [hq'] at hq
+  exact hn (decomposition_of_pell_progression hq)
+
 #print axioms decomposition_of_square_eight
 #print axioms decomposition_of_square_thirteen
 #print axioms decomposition_of_square_cofactor
 #print axioms square_root_residue_of_no_decomposition
+#print axioms decomposition_of_square_pell_transfer
+#print axioms decomposition_of_pell_progression
+#print axioms square_root_residues_of_no_decomposition
 
 end SierpinskiSquareCofactor
