@@ -75,9 +75,13 @@ theorem IsMinimumWeight.squarefree {n k w : ℕ} (h : IsMinimumWeight n k w) :
   have hw_pos := h.1.pos
   rw [hc] at hw_pos
   have ha_pos := Nat.pos_of_mul_pos_right (Nat.pos_of_mul_pos_right hw_pos)
-  have ha_gt : 1 < a := lt_of_le_of_ne ha_pos hne.symm
+  have ha_gt : 1 < a := lt_of_le_of_ne ha_pos (fun heq => hne heq.symm)
   have haa_gt : 1 < a * a := Nat.one_lt_mul_iff.mpr ⟨ha_pos, ha_pos, Or.inl ha_gt⟩
   obtain ⟨hc_admissible, hcw⟩ := h.1.absorb_lt hc (Nat.ModEq.refl a) haa_gt
   exact (not_lt_of_ge (h.2 c hc_admissible)) hcw
+
+#print axioms Witness.absorb
+#print axioms exists_minimumWeight
+#print axioms IsMinimumWeight.squarefree
 
 end SierpinskiMinimalWeight
