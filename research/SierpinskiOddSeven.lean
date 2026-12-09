@@ -39,12 +39,22 @@ theorem normalForm_of_mod7 {t : ℕ} (h : t % 7 ∈ ([3, 4, 5] : List ℕ)) :
   · exact Row.sound_of_mod (rows_valid row7a (by simp [rows])) h
   · exact Row.sound_of_mod (rows_valid row7b (by simp [rows])) h
 
+/-- Each of the five rows gives a normal form for any index in its congruence class. -/
+theorem normalForm_of_row {t : ℕ}
+    (h : t % 7 ∈ ([3, 4, 5] : List ℕ) ∨ t % 14 = 1 ∨ t % 805 = 317) :
+    NormalForm (1 + 278460 * t) := by
+  rcases h with h7 | h14 | h805
+  · exact normalForm_of_mod7 h7
+  · exact Row.sound_of_mod (rows_valid row14 (by simp [rows])) h14
+  · exact Row.sound_of_mod (rows_valid row805 (by simp [rows])) h805
+
 /- Finite table modulo `1610 = 2 * 5 * 7 * 23`; every row period divides `1610`. -/
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 1500000 in
 private theorem table : ∀ a : ℕ, a < 1610 → a % 115 = 87 → a % 2 = 1 →
-    a % 7 = 0 ∨ a % 7 = 6 ∨ a % 7 = 3 ∨ a % 7 = 4 ∨ a % 7 = 5 ∨
+    a % 7 ∈ ([0, 6] : List ℕ) ∨ a % 7 ∈ ([3, 4, 5] : List ℕ) ∨
       a % 14 = 1 ∨ a % 805 = 317 := by
+  simp only [List.mem_cons, List.mem_nil_iff, or_false, or_assoc]
   decide +kernel
 
 theorem normalForm_or_index7 {t : ℕ} (h115 : t % 115 = 87) (ho : t % 2 = 1) :
@@ -55,37 +65,13 @@ theorem normalForm_or_index7 {t : ℕ} (h115 : t % 115 = 87) (ho : t % 2 = 1) :
   have hA2 : t % 1610 % 2 = 1 :=
     (Nat.mod_mod_of_dvd t (by decide : (2 : ℕ) ∣ 1610)).trans ho
   have hlt : t % 1610 < 1610 := Nat.mod_lt t (by decide)
-  rcases table (t % 1610) hlt hA115 hA2 with h1 | h1 | h1 | h1 | h1 | h1 | h1
-  · right
-    rw [← h7, h1]
-    decide
-  · right
-    rw [← h7, h1]
-    decide
-  · left
-    apply normalForm_of_mod7
-    rw [← h7, h1]
-    decide
-  · left
-    apply normalForm_of_mod7
-    rw [← h7, h1]
-    decide
-  · left
-    apply normalForm_of_mod7
-    rw [← h7, h1]
-    decide
-  · left
-    apply Row.sound_of_mod (rows_valid row14 (by simp [rows]))
-    change t % 14 = 1
-    rw [← Nat.mod_mod_of_dvd t (by decide : (14 : ℕ) ∣ 1610)]
-    exact h1
-  · left
-    apply Row.sound_of_mod (rows_valid row805 (by simp [rows]))
-    change t % 805 = 317
-    rw [← Nat.mod_mod_of_dvd t (by decide : (805 : ℕ) ∣ 1610)]
-    exact h1
+  have h := table (t % 1610) hlt hA115 hA2
+  rw [h7, Nat.mod_mod_of_dvd t (by decide : 14 ∣ 1610),
+    Nat.mod_mod_of_dvd t (by decide : 805 ∣ 1610)] at h
+  exact h.elim Or.inr (fun hr => Or.inl (normalForm_of_row hr))
 
 end SierpinskiOddSeven
 
 #print axioms SierpinskiOddSeven.normalForm_of_mod7
+#print axioms SierpinskiOddSeven.normalForm_of_row
 #print axioms SierpinskiOddSeven.normalForm_or_index7
