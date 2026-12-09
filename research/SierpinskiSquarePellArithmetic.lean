@@ -118,40 +118,17 @@ theorem denominators_of_pell_progression {p t : ℕ}
     let y := 110 * r
     let z := 110 * s
     0 < x ∧ 0 < y ∧ 0 < z ∧ 5 * x * y * z = p * (y * z + x * z + x * y) := by
-  let q := 107207100 * t + 6404581
   let r := 106617460950000 * t ^ 2 + 12738711807900 * t + 380507041433
   let s := 5224255586550000 * t ^ 2 + 624196391282100 * t + 18644815918507
-  let U := 1172792070450000 * t ^ 2 + 140125937094000 * t + 4185583860349
-  let V := 49 * factorMinus q 5 11
   have hp : p = 57466811452050000 * t ^ 2 + 6866165557251000 * t + 205093288927801 := by
     apply Nat.add_right_cancel (m := 4)
     rw [h]
     ring
-  have hminus : factorMinus q 5 11 = 5 * (107207100 * t + 6404576) ^ 2 + 121 := by
-    have hdiff : (q : ℤ) - 5 = ((107207100 * t + 6404576 : ℕ) : ℤ) := by
-      push_cast [q]
-      ring
-    simp [factorMinus, hdiff]
-  have hU : 49 * U = 1 * factorPlus q 5 11 := by
-    dsimp [U, factorPlus, q]
-    ring
-  have hr : p + U = 550 * r := by
-    rw [hp]
-    dsimp [U, r]
-    ring
-  have hs : p + V = 550 * s := by
-    dsimp [V]
-    rw [hp, hminus]
-    dsimp [s]
-    ring
-  have hresult := denominators_of_square_pell_transfer
-    (q := q) (d := 5) (v := 11) (a := 1) (b := 49) (U := U) (V := V)
-    h (by decide) (by decide) (by decide) (by decide) hU (by simp [V])
-    (show 550 ∣ p + U from ⟨r, hr⟩) (show 550 ∣ p + V from ⟨s, hs⟩)
-  change
-    0 < p * ((p + U) / 550) * ((p + V) / 550) ∧
-    0 < 110 * ((p + U) / 550) ∧ 0 < 110 * ((p + V) / 550) ∧ _ at hresult
-  simpa only [hr, hs, Nat.mul_div_cancel_left _ (by decide : 0 < (550 : ℕ))] using hresult
+  refine denominators_of_cofactor_identity (H := 110) (r := r) (s := s)
+    (by omega) (by decide) (by dsimp [r]; positivity) (by dsimp [s]; positivity) ?_
+  rw [hp]
+  dsimp [r, s]
+  ring
 
 #print axioms factorPlus_mul_factorMinus
 #print axioms product_of_transfer
