@@ -42,11 +42,9 @@ def check_quotients():
         10: (81034093525606821601,),
         12: NORM_FACTORS[2:],
     }
-    failures = {4: 221957, 5: 109302779, 6: 157, 7: 59, 8: 27597793757, 9: 258827}
-    unchecked = {11}
+    failures = {4: 221957, 5: 109302779, 6: 157, 7: 59, 8: 27597793757, 9: 258827, 11: 47}
     assert neutral.keys().isdisjoint(failures)
-    assert unchecked.isdisjoint(neutral.keys() | failures.keys())
-    assert neutral.keys() | failures.keys() | unchecked == set(range(1, 13))
+    assert neutral.keys() | failures.keys() == set(range(1, 13))
     for i, (numerator, denominator, modulus) in enumerate(quotient_specs(P), 1):
         value, rem = divmod(numerator, denominator)
         assert rem == 0
@@ -55,17 +53,17 @@ def check_quotients():
             for prime in neutral[i]:
                 prove_prime(prime)
                 assert prime % modulus == 1
-        elif i in failures:
+        else:
             prime = failures[i]
             prove_prime(prime)
             assert value % prime == 0 and prime % modulus != 1
-    print(f"Neutral quotients {sorted(neutral)}, failures {failures}, unchecked {sorted(unchecked)}")
+    print(f"Neutral quotients {sorted(neutral)}, failures {failures}")
 
 
 def check_seed():
     prove_prime(P)
     prove_prime(Q)
-    assert P == 5 * Q**2 - 4 and P > 18001 and P % BASE == 1 and Q % 4 == 1
+    assert P == 5 * Q**2 - 4 and P > 18001 and P % BASE == P % 180 == 1 and Q % 4 == 1
 
     assert 30 * OFFSET_QUOTIENT == 29 * P + 1
     prove_prime(OFFSET_QUOTIENT)
@@ -93,7 +91,8 @@ def check_seed():
 def check_progression():
     pairs, extra, survivors = residue_tables()
     t, rem = divmod(P - 1, BASE)
-    assert rem == 0 and t == 6111168440845160 and t % 24150 == 1610 in survivors
+    assert rem == 0 and t == 6111168440845160
+    assert t % 24150 == 1610 and 1610 in survivors
     assert all((t // d) % m != b for d, rows in pairs.items() if t % d == 0 for m, b in rows)
     assert all(t % m != b for m, b in extra)
 
