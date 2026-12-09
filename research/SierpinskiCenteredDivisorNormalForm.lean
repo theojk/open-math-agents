@@ -13,7 +13,10 @@ theorem normalForm_of_divisor {p k n d : ℕ} (hn : 0 < n) (hkn : Nat.Coprime k 
     (hd : d ∣ n ^ 2) (hsum : k ∣ d + n) : NormalForm p := by
   obtain ⟨r, s, hr, hs, hk, hrs, hnum⟩ :=
     (normalFormWitness_iff hn hkn rfl).mpr ⟨d, hd, hsum⟩
-  exact ⟨r, s, k, hr, hs, hk, hrs, ha.imp (fun h => h ▸ hnum) (fun h => h ▸ hnum)⟩
+  refine ⟨r, s, k, hr, hs, hk, hrs, ?_⟩
+  rcases ha with h | h
+  · exact Or.inl (by rw [← h]; exact hnum)
+  · exact Or.inr (by rw [← h]; exact hnum)
 
 #print axioms normalForm_of_divisor
 
