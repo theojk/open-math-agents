@@ -1,8 +1,18 @@
-# Sierpińskis 5/n-formodning – status 9. desember 2026
+# Sierpińskis 5/n-formodning – status 10. desember 2026
 
 Målet er å bevise den opprinnelige formodningen i Lean eller å finne et Lean-verifisert moteksempel. H2 og hovedformodningen er fortsatt åpne. Arbeidskopiene ligger under `C:\math` og deler GitHub-forken `theojk/open-math-agents`.
 
-## Siste kontrollpunkt 9. desember
+## Siste kontrollpunkt 10. desember
+
+For alle 288 498 opprinnelige H2-primtall opp til én milliard har vi funnet tre nevnere der produktet av primtallet og nevnerne er to ganger et kvadrat. To uavhengige opptellinger ga identiske primtallslister, og for hvert primtall kontrollerte Acer både brøksummen og kvadratidentiteten med heltallsaritmetikk. Den eksakte testen prøver to typer divisorer og trenger bare indekser opp til en kvadratrot av primtallet. Ingen endelig liste av tester av den første typen kan dekke hele H2. Om kvadratfri del 2 alltid virker, er åpent. [Divisortesten og milliardkontrollen](SierpinskiSquarefreePartDivisors.md)
+
+For hvert primtall som er 1 modulo 15, har Lean 4.33.1 bevist at en oppsplitting aldri kan gi et nevnerprodukt som, etter multiplikasjon med primtallet, er tre ganger et kvadrat. Kjernekontrollen brukte `--trust=0`. For andre kvadratfrie deler har vi et skriftlig bevis som skiller mellom umulige restklasser og klasser der antall unntak er mindre enn en konstant ganger $x/(\log x)^B$ for hver fast $B>0$. Claude på cc3 gjennomgikk det generelle beviset. [Produktsetningen i Lean](SierpinskiDefectThreeSquares.lean) og [den generelle setningen](SierpinskiPrescribedSquarefreePart.md)
+
+Lean har også verifisert en faktorformel for hoder skrevet som to kvadrater og Claudes kvartiske familie. For faktorformelen gir differanse 1429 et sertifisert 62-sifret H2-primtall utenfor alle 927 tidligere rader. Ved 20161 svikter formelen for alle hodets representasjoner og alle aktuelle divisorer, men det finnes en annen oppsplitting. [Faktorformelen i Lean](SierpinskiGaussianBudget.lean), [kvartisk familie i Lean](SierpinskiGaussianQuartic.lean) og [eksemplene](SierpinskiGaussianBudget.md)
+
+Den formelle inngangen til det åpne hovedproblemet er fortsatt [H2-reduksjonen](SierpinskiExact29Reduction.lean). Git-grenen er `math/dec09-coordination` i `C:\math\sierpinski-dec09`.
+
+## Kontrollpunkt 9. desember
 
 Samordningsgrenen er nå `math/dec09-coordination` i `C:\math\sierpinski-dec09`. Claudes separate arbeidskopi ligger i `C:\math\sierpinski-h2`. Begynn med [den verifiserte H2-reduksjonen](SierpinskiExact29Reduction.lean) ved gjenopptak.
 

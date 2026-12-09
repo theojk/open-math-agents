@@ -107,7 +107,22 @@ def check_miss():
     check_split(p, (4035,5810690,18907900423926))
 
 
+def check_prescribed_parts():
+    p = 19801
+    prove_prime(p)
+    require((p+4)//5 == 17*233 and p % 180 == 1, "Incorrect H2 seed")
+    for k,s,g in ((1,2,89), (2,1,19), (5,38,149), (7,1,9), (15,1,74)):
+        t = k*s*s
+        h, rem = divmod(p*p+5*t, g)
+        require(rem == 0 and (g+p) % (5*k*s) == 0, "Ineligible divisor")
+        x, y = (p+g)//5, (p+h)//5
+        z, rem = divmod(p*x*y, t)
+        require(rem == 0 and p*x*y*z == k*(s*z)**2, "Wrong prescribed part")
+        check_split(p, (x,y,z))
+
+
 if __name__ == "__main__":
+    check_prescribed_parts()
     check_long_seed()
     check_quartic()
     check_miss()
