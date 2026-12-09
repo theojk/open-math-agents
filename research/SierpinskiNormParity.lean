@@ -27,7 +27,8 @@ theorem not_dvd_norm_of_mod_twenty_eq_nineteen {p n U : ℕ}
   rw [jacobiSym.sq_one' hgcd, jacobiSym.mul_left, hneg, jacobiSym.pow_left] at heq
   nlinarith [sq_nonneg (jacobiSym (n : ℤ) U)]
 
-/-- If `5 * Y = p + U` for a coprime norm divisor `U`, then `Y` cannot be a multiple of four. -/
+/-- For `p` congruent to `1` modulo `20`, a coprime norm divisor `U` with
+`5 * Y = p + U` forces `Y` to avoid multiples of four. -/
 theorem four_not_dvd_of_five_mul_eq_add {p n U Y : ℕ}
     (hp : p % 20 = 1) (hcop : p.Coprime U) (hdiv : U ∣ p ^ 2 + 5 * n ^ 2)
     (hY : 5 * Y = p + U) : ¬ 4 ∣ Y := by
