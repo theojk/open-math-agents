@@ -11,7 +11,7 @@ open SierpinskiIndex24150 (Hits IndexResidue indexResidue_iff normalForm_of_hit)
 
 -- Transport the proven residue predicates without unfolding their finite tables.
 attribute [local irreducible] SierpinskiIndex24150.IndexResidue
-  SierpinskiIndex4830Reduction.IndexResidue SierpinskiIndex24150.Hits
+  SierpinskiIndex4830Reduction.IndexResidue
 
 theorem decomposition_of_hit {t : ℕ} (h : Hits t) :
     HasSierpinskiDecomposition (1 + 278460 * t) := by
