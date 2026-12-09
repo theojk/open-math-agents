@@ -151,3 +151,36 @@ Run `python3 -B research/sierpinski_check_zero_index_decompositions.py --billion
 from the project root to reproduce the full check. Omitting the option
 checks the first ten million indices using a smaller divisor bound and
 32 stored direct witnesses.
+
+
+## Periodic consequences beyond the search interval
+
+Let $S=278460L$. Suppose $U,V>0$ give a factor pair at $p_0$ with
+$UV=p_0^2+5H^2$ and $5H$ dividing both $p_0+U$ and $p_0+V$. For any
+nonnegative $m$, put
+$$
+p=p_0+5HUm,\qquad V'=V+10Hp_0m+25H^2Um^2 .
+$$
+Expansion gives $UV'=p^2+5H^2$. Both divisibilities persist since
+$p-p_0$ and $V'-V$ are multiples of $5H$. Thus the same $H,U$ give
+three positive denominators for every such $p$.
+
+A witness at index $j$ therefore gives a candidate period
+$T=5HU/\gcd(5HU,S)$ in the progression $p=1+Sj$. The checker verifies
+the witness again at the least nonnegative residue $j_0=j\bmod T$, so
+the conclusion includes every nonnegative index in the class. Among
+the 497 final witnesses it finds 324 distinct classes with prime period,
+over 222 distinct primes. If $R_q$ is the set of verified residues at
+a prime period $q$, the Chinese remainder theorem gives their union
+the exact density
+$$
+1-\prod_q(1-|R_q|/q).
+$$
+The checker bounds this rational number strictly between $0.628$ and
+$0.629$. Thus a finite set of explicit formulas covers more than 62.8%
+of **all indices** in the infinite progression, including composite values
+of $p$. This count uses one full common period as its denominator.
+
+For example the class $j\equiv39\bmod41$ uses $H=5,U=574$, and
+$j\equiv501\bmod1087$ uses $H=5,U=2174$. The latter contains the
+certified eleven-quotient example at $j=707245094$.

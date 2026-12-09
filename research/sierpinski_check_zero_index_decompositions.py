@@ -3,9 +3,10 @@ through ten million indices, or one billion with --billion, using exact arithmet
 """
 
 from argparse import ArgumentParser
+from collections import defaultdict
 from fractions import Fraction
 from hashlib import sha256
-from math import gcd, lcm
+from math import gcd, isqrt, lcm, prod
 
 from sierpinski_check_adaptive42 import require
 from sierpinski_zero_index_screen import STEP, check_zero_class, sieve_rows
@@ -94,6 +95,26 @@ def find_witness(j):
     raise ValueError(f"No direct decomposition found for j={j}")
 
 
+def check_prime_periods(indices):
+    classes = defaultdict(set)
+    for j in indices:
+        h, u = find_witness(j)
+        # Moving j by this period moves p by a multiple of 5*h*u.
+        period = 5*h*u // gcd(5*h*u, STEP)
+        if period <= 1 or any(period % d == 0 for d in range(2, isqrt(period) + 1)):
+            continue
+        base = j % period
+        check_witness(base, h, u)
+        classes[period].add(base)
+    # CRT counts the complement exactly over the product of the distinct primes.
+    coverage = 1 - prod(Fraction(q - len(rs), q) for q, rs in classes.items())
+    count = sum(len(rs) for rs in classes.values())
+    require(len(classes) == 222 and count == 324, "Incorrect prime-period count")
+    require(Fraction(628, 1000) < coverage < Fraction(629, 1000), "Wrong CRT coverage")
+    print(f"{count} verified residue classes modulo {len(classes)} distinct primes "
+          "cover more than 62.8% of all indices.")
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--billion", action="store_true", help="Check the first billion indices")
@@ -109,8 +130,7 @@ def main():
         require(len(actual) == 497 and
                 digest == "b23d7914bd1960bad4855dbe10185376b20776253d10cb1fc66c0246d0d3350d",
                 "Indices differ from the independent cc1 screen")
-        for j in actual:
-            find_witness(j)
+        check_prime_periods(actual)
     else:
         last = LAST
         actual = list(uncovered(last, BOUND, last))
