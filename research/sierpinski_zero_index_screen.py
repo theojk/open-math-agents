@@ -16,12 +16,15 @@ STEP = BASE * L
 
 def check_zero_class():
     pairs, extra, classes = residue_tables()
+    require((sum(map(len, pairs.values())), len(extra), len(classes)) == (872, 55, 260),
+            "Wrong row or class count")
     require(0 in classes, "Zero class is outside the 260 classes")
     periods = [d * m for d, rows in pairs.items() for m, _ in rows]
     require(lcm(24150, *periods, *(m for m, _ in extra)) == L, "Wrong index period")
     require(all(0 < r < m for rows in pairs.values() for m, r in rows), "Pair hits at zero")
     require(all(0 < r < m for m, r in extra), "Global hits at zero")
-    require(STEP % 180 == STEP % 430 == STEP % 25 == 0, "Wrong fixed congruences")
+    require(STEP % 180 == STEP % 430 == STEP % 25 == 0 and STEP + 1 > 18001,
+            "Wrong fixed congruences or H2 lower bound")
 
 
 def values(p):
@@ -107,7 +110,7 @@ def survivors(first, last, prime_bound, segment_size):
             for r in excluded:
                 start = (r - low) % q
                 count = (size - 1 - start) // q + 1
-                segment[start::q] = bytes(max(0, count))
+                segment[start::q] = bytes(count)
         j = segment.find(b"\1")
         while j != -1:
             yield low + j
