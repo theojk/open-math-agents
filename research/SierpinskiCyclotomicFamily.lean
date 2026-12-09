@@ -1,5 +1,8 @@
 import SierpinskiPrimeNormalForm
 
+/-! For `u + 1 = 14634375 * w`, the gap `5 * u + 4` gives three explicit
+positive denominators for `5 / (10 * u ^ 6 + 10 * u ^ 3 + 1)`. -/
+
 namespace SierpinskiCyclotomicFamily
 
 open SierpinskiEgyptianFractionConjecture (HasSierpinskiDecomposition)
