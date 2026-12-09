@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
 """Certify residue cuts for the even Sierpiński branch p = 6 mod 23."""
 
+from argparse import ArgumentParser
 from collections import Counter
-from math import gcd, lcm
+from functools import cache
+import json
+from math import gcd, lcm, prod
 
 from sierpinski_check_cofactor_support import COFACTOR_PERIOD, FULL_PERIOD, REMAINING, lean_list
-from sierpinski_check_global345 import hits, interpolate_row, verify as verify345
+from sierpinski_check_factor_pairs import proper_divisor
+from sierpinski_check_global345 import BASE, hits, interpolate_row, verify as verify345
 from sierpinski_check_global4830 import (
     GAP19, certificates_from_lean, even_core_classes, new_rows, residue_pairs,
 )
+from sierpinski_residue_search import residue_cover
 
 
 PROJECTION = 899_149_350
@@ -18,6 +23,8 @@ COORDINATOR = (
     (65, 62, ("I", 845, 1, 1169)),
 )
 REMAINING_ROWS = tuple((75 * d, 12 + 75 * r) for d, r in REMAINING)
+LOCAL_FACTORS = (37, 7 * 37, 29 * 37)
+EXTERNAL_PRIMES = (13, 31, 47, 59)
 
 
 def old_core_classes():
@@ -73,15 +80,82 @@ def verify_coordinator(core):
     return old, after
 
 
+@cache
+def cover(factor):
+    """Return coefficient-verified rows keyed by the cofactor index residue."""
+    _, found = residue_cover(75 * BASE, factor, 1 + 12 * BASE)
+    return {j: interpolate_row(75 * factor, 12 + 75 * j, cert)
+            for j, cert in sorted(found.items())}
+
+
+def verify_local(core):
+    first = COORDINATOR[0][:2]
+    cells = [(t % PROJECTION, (t - 12) // 75, old_weight(t) - old_weight(t, first))
+             for _, t in core]
+    rows = []
+    expected = ((12, 2_708_640), (4, 332_640), (2, 237_600))
+    for factor, (row_count, removed) in zip(LOCAL_FACTORS, expected):
+        assert COFACTOR_PERIOD % (75 * factor) == 0
+        table = cover(factor)
+        used = {m % factor for _, m, weight in cells if weight and m % factor in table}
+        assert len(used) == row_count
+        assert sum(weight for _, m, weight in cells if m % factor in used) == removed
+        rows.extend(table[j] for j in sorted(used))
+        cells = [(a, m, weight) for a, m, weight in cells if weight and m % factor not in used]
+
+    counts = Counter()
+    for a, _, weight in cells:
+        counts[a] += weight
+    assert tuple(counts[a] for a in CLASSES) == (277_200, 277_200, 435_600, 435_600)
+    return cells, counts, rows
+
+
+def unit_indices(q):
+    assert q < 1 + BASE and proper_divisor(q) is None
+    return {j for j in range(q) if (1 + BASE * (12 + 75 * j)) % q}
+
+
+def verify_external():
+    # No factor of FULL_PERIOD depends on any of these new coordinates.
+    assert all(gcd(FULL_PERIOD, q) == 1 for q in (*EXTERNAL_PRIMES, 17))
+    remaining, rows = {}, []
+    for q, size in zip(EXTERNAL_PRIMES, (12, 14, 13, 19)):
+        table = cover(q)
+        indices = unit_indices(q)
+        assert table.keys() <= indices
+        remaining[q] = indices - table.keys()
+        assert len(remaining[q]) == size
+        rows.extend(table.values())
+    assert remaining[13] == set(range(13)) - {5}
+    assert not cover(17) and unit_indices(17) == set(range(17))
+    return remaining, rows
+
+
 def main():
     if not __debug__:
         raise RuntimeError("Run with assertions enabled")
-    old, after = verify_coordinator(old_core_classes())
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--json", action="store_true", help="emit checked polynomial rows")
+    args = parser.parse_args()
+    core = old_core_classes()
+    old, after = verify_coordinator(core)
+    _, local, local_rows = verify_local(core)
+    external, external_rows = verify_external()
+    if args.json:
+        rows = [interpolate_row(*row) for row in COORDINATOR]
+        print(json.dumps(rows + local_rows + external_rows, separators=(",", ":")))
+        return
+
     print("Period", FULL_PERIOD)
+    print("Projection, old count, after period 3509, after the three local cuts")
     for a in CLASSES:
-        print(a, old[a], after[a], old[a] - after[a])
-    print("Total", sum(old.values()), sum(after.values()))
-    print("The second row excludes t = 10 mod 13 on t = 12 mod 75.")
+        print(a, old[a], after[a], local[a])
+    print("Totals", sum(old.values()), sum(after.values()), sum(local.values()))
+    for q, residues in external.items():
+        print("Surviving m modulo", q, sorted(residues))
+    print("Extended period", FULL_PERIOD * prod(EXTERNAL_PRIMES))
+    print("Counts with independent prime cuts", [local[a] * prod(map(len, external.values()))
+                                                  for a in CLASSES])
 
 
 if __name__ == "__main__":

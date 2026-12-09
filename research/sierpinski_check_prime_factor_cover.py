@@ -106,7 +106,7 @@ def check_certificate(p, period, certificate):
     """Verify the certificate at p and return its parameters (r, s, k, h, w)."""
     kind, u, v, z = certificate
     claim = (p, period, certificate)
-    type_i = kind in ("I", "variable r, I")
+    type_i = kind in ("I", "affine I", "fixed I", "variable r, I", "variable w, I")
     if kind == "II":
         d, h, a = u, v, z
         w, remainder = divmod(d + 1, 5 * h * a)
@@ -114,18 +114,19 @@ def check_certificate(p, period, certificate):
         k = (a + b) // h
         condition = (d % 5 == 4 and period % d == 0 and remainder == 0
                      and (h * p + a) % d == 0)
-    elif kind == "I":
+    elif kind in ("I", "affine I"):
         a, w, k = u, v, z
         m = 5 * a * w
         f, remainder = divmod(m * a + 1, k)
         h = (p + f) // m
         b = k * h - a
         condition = period % m == 0 and remainder == 0 and (p + f) % m == 0
-    elif kind == "fixed II":
+    elif kind in ("fixed I", "fixed II"):
         a, b, k = u, v, z
         m = 5 * a * b
-        h, w = (a + b) // k, (p + k) // m
-        condition = period % m == 0 and (p + k) % m == 0 and (a + b) % k == 0
+        numerator = p * k + 1 if type_i else p + k
+        h, w = (a + b) // k, numerator // m
+        condition = period % m == 0 and numerator % m == 0 and (a + b) % k == 0
     elif kind == "affine II":
         a, w, k = u, v, z
         m = 5 * a * w
@@ -138,8 +139,24 @@ def check_certificate(p, period, certificate):
         a = (p + f) // m
         k = (5 * w * a**2 + 1) // f
         b = k * h - a
-        condition = (period % (m * f) == 0 and (p + f) % m == 0
-                     and (5 * w * a**2 + 1) % f == 0)
+        delta = period // m
+        condition = (period % m == 0 and (p + f) % m == 0
+                     and (5 * w * a**2 + 1) % f == 0
+                     and 10 * w * a * delta % f == 0 and 5 * w * delta**2 % f == 0)
+    elif kind == "variable w, I":
+        a, h, f = u, v, z
+        m = 5 * a * h
+        w = (p + f) // m
+        k = (5 * a**2 * w + 1) // f
+        b = k * h - a
+        condition = (period % m == 0 and (p + f) % m == 0
+                     and (5 * a**2 * w + 1) % f == 0 and (5 * a**2 * (period // m)) % f == 0)
+    elif kind == "variable k, II":
+        a, w, h = u, v, z
+        m = 5 * a * w * h - 1
+        k = (p + 5 * a**2 * w) // m
+        b = k * h - a
+        condition = period % m == 0 and (p + 5 * a**2 * w) % m == 0
     else:
         raise ValueError(f"Unknown certificate {kind}")
     require(condition and min(p, a, b, k, h, w) > 0 and a + b == k * h, claim)
