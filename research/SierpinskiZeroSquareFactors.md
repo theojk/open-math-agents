@@ -94,51 +94,193 @@ by four. Infinitely many such simultaneous prime values for every
 $L$ would follow from Dickson's conjecture for the three forms.
 Local admissibility and the fraction identity are unconditional.
 
-Given a finite list of fixed rational-function rows in $t$, apply
-the zero-residue obstruction to choose a multiple of $L$ on which
-every positive index misses the list. Use that multiple in the CRT
-construction. Thus, conditional on the simultaneous prime assertion,
-every such list misses infinitely many actual parent H2 inputs
-covered by the variable-factor identity. The sample above already
-gives an unconditional escape from the two specified row collections.
+## An unconditional prime subfamily
+
+Fix a positive integer $M=2^eM_o$ with $M_o$ odd, $e\le1$ and
+$5\nmid M$. The square-factor identity applies to
+$\gg_M X/(\log X)^{3/2}$ distinct parent H2 primes $p\le X$ with
+$M\mid t=(p-1)/278460$. This is the construction in coordination
+commit `9fe3a70`. [Coordination proof](https://github.com/theojk/open-math-agents/commit/9fe3a70eb75e9493050bc5479c4aeb41af3bd9cb)
+
+Set $N=13923M_o$. By CRT and Dirichlet's theorem choose a prime
+$a\equiv1\pmod4$, $a\equiv-1\pmod{5N}$ and set $s=9a+8$.
+Then $s\equiv-1\pmod{5N}$ and $\gcd(a,s)=\gcd(a,8)=1$.
+Use CRT to set $r\equiv1\pmod N$, $r\equiv-5a-4\pmod s$.
+Modulo $N$, the residues $r,r+4$ are $1,5$, both units.
+Modulo $s$, they are units by $9(5a+4)-5s=-4$, the oddness of $s$,
+and $\gcd(5a,s)=1$.
+
+Apply Theorem 1.1(2) with $f(u,v)=u^2+16v^2$, shift $-4$,
+multiplier $5a^2$, and the class $r\pmod{Ns}$. The form is primitive
+and positive definite with nonsquare discriminant $-64$ and leading
+coefficient $1$, coprime to $2\cdot64$. The shift and multiplier are
+coprime and their product is even. The modulus $Ns$ is coprime to
+$2\cdot64\cdot5a^2$, and $r,r+4$ are units as checked above.
+This gives the stated lower bound for primes $p=5a^2b-4$ with
+$b=u^2+16v^2$ and $\gcd(u,v)=1$. [Fuchs, Hsu, Rickards, Schindler and Stange, Theorem 1.1(2)](https://arxiv.org/html/2504.20289v1#S1), [earlier shifted-form application](SierpinskiAdaptive42.md#an-infinite-h2-subfamily)
+
+For $p>18001$, oddness gives $u$ odd and hence $b\equiv1\pmod8$.
+An odd prime $q\equiv3\pmod4$ dividing $b=u^2+(4v)^2$ would divide
+both $u$ and $v$. Thus every prime factor of $A=a^2b$ is $1\pmod4$,
+and $A$ is composite. Also $p\equiv1\pmod8$, $p\equiv1\pmod5$,
+and $p\equiv1\pmod N$. The product $40N=2\cdot278460M_o$ of these
+coprime moduli is a multiple of $278460M$, so $p\equiv1\pmod{180}$
+as required by the parent H2 definition. Finally the congruence
+modulo $s$ gives $5a(ab+1)\equiv0\pmod s$, so $s\mid ab+1$.
+[Parent H2 definition](../reductions/SierpinskiEgyptianFractionConjecture.sierpinski_egyptian_fraction_conjecture.R1.lean#L192)
+
+The construction controls the offset-four head $A$. Twelve-neutrality
+also requires the eleven other quotient tests, including the reciprocal
+offset-four quotient $(4p+1)/5$. The earlier numerical sample fails
+Type II offset-nine neutrality because the divisor $400363837$ of
+$A+1$ is odd and hence divides $(p+9)/10=(A+1)/2$. It is $7\pmod9$.
+The theorem application here uses an odd modulus coprime to $5$ and
+forces $p\equiv1\pmod{40}$ through the represented form and multiplier.
+The next section treats higher powers of $2$ and $5$.
+[Twelve quotient tests](SierpinskiTwelveQuotients.lean)
+
+## Prime subfamily for arbitrary index moduli
+
+For every positive integer $L$, there are $\gg_L X/(\log X)^{3/2}$
+distinct parent H2 primes $p\le X$ with $p=1+278460t$, $L\mid t$,
+and a square-factor decomposition as above. The proof keeps the
+full modulus in the prime progression and uses a half-dimensional
+sieve to exclude every prime factor $3\pmod4$ from the cofactor $b$.
+
+Take $C=55692\operatorname{lcm}(L,5)$ and $a,s$ as in the CRT
+construction above. Write $H=aCs$, $B_0=5a^2$, $E=B_0H$, and choose
+$b_0$ modulo $H$ as in that construction. Consider the single
+progression
+$$
+p\equiv R=B_0b_0-4\pmod E,\qquad b=(p+4)/B_0.
+$$
+The class is reduced. The head congruence gives $R\equiv1\pmod{5C}$.
+At $a$, $R\equiv-4\pmod a$, and at $s$, $R\equiv-5a-4\pmod s$
+is a unit by $9(5a+4)-5s=-4$. These cases exhaust the primes of $E$,
+since $5\mid C$. Likewise $\gcd(b,E)=1$ since $\gcd(b_0,H)=1$
+and $E,H$ have the same prime divisors. The progression enforces
+$b\equiv1\pmod4$ and $s\mid ab+1$ by the CRT conditions.
+
+The full congruence $p\equiv1\pmod{5C}$ gives $278460L\mid p-1$.
+In particular it imposes $p\equiv1$ modulo $2^{2+v_2(L)}$
+and $5^{1+\max(1,v_5(L))}$. Both prime powers are included in $E$.
+The sieve adds conditions modulo squarefree $d$ coprime to $E$
+while retaining this fixed progression.
+
+**Lower bound after removing small primes.**
+Let $\mathcal A_X$ be the set of $b=(p+4)/B_0$ from primes $p\le X$
+in the progression. Let $\mathcal P=\{q\text{ prime}:q\equiv3\pmod4,\
+q\nmid E\}$. For a squarefree $d$ supported on $\mathcal P$, the
+additional condition $d\mid b$ is exactly $p\equiv-4\pmod d$.
+It therefore defines one reduced class $R_d$ modulo $Ed$, and
+$$
+|\{b\in\mathcal A_X:d\mid b\}|
+=\frac{\operatorname{Li}(X)}{\varphi(E)\varphi(d)}+r_d,
+\qquad
+r_d=\pi(X;Ed,R_d)-\frac{\operatorname{Li}(X)}{\varphi(Ed)}.
+$$
+Bombieri–Vinogradov gives $\sum_{d\le D}|r_d|\ll_E X/(\log X)^3$
+over these $d$ for $D=X^{1/2}/(\log X)^K$ with $K$ sufficiently large,
+since the moduli $Ed$ are distinct and $E$ is fixed. The sieve
+density $g(q)=1/(q-1)$ has dimension $1/2$ by Mertens' theorem in
+progressions, with
+$$
+V(z)=\prod_{\substack{q<z\\q\in\mathcal P}}\left(1-\frac1{q-1}\right)
+\sim\frac{c_E}{\sqrt{\log z}},\qquad c_E>0.
+$$
+The interval product for this density is bounded by the
+corresponding Mertens product for $q\equiv3\pmod4$ with a relative
+$1+O(1/\log w)$ correction for intervals starting at $w$.
+For the asymptotic $V(z)$ the omitted primes of $E$ affect only $c_E$.
+
+Fix $0<\delta<1/4$ and let $z=D^{1/(1+\delta)}$. The
+half-dimensional lower sieve with parameter $1+\delta$ gives at
+least
+$$
+c_1(E)\sqrt{\delta}\,\frac{X}{(\log X)^{3/2}}
+$$
+elements with no prime divisor in $\mathcal P$ below $z$, for $X$
+sufficiently large depending on $E,\delta$. Here $c_1(E)>0$ can be
+chosen independently of $\delta$. The lower sieve function is a
+positive constant times
+$(1+\delta)^{-1/2}\int_1^{1+\delta}(u(u-1))^{-1/2}\,du$,
+which is bounded below by a constant times $\sqrt\delta$ throughout
+this range. The sieve remainder is bounded by the sum of $|r_d|$
+above. [Iwaniec's half-dimensional sieve](https://doi.org/10.4064/aa-29-1-69-95),
+[lower sieve formula, Lemma 2](https://users.utu.fi/ksmato/wp-content/uploads/sites/1432/2025/04/Goldbach_k2pl2p1.pdf#page=3),
+[shifted-prime sieve, §§3.4–3.5](https://arxiv.org/html/2504.20289v1#S3.SS4)
+
+**Removing the large prime factors $3\pmod4$.**
+Each survivor is $1\pmod4$ and coprime to $E$. It therefore has an
+even number of prime factors $3\pmod4$, counted with multiplicity,
+and all are at least $z$. Put $Y=(X+4)/B_0$. Since $z^4>Y$ for
+large $X$, a survivor with such a factor has the form $b=mq_1q_2$,
+where $z\le q_1\le q_2$, both $q_i\equiv3\pmod4$, and every prime
+factor of $m$ is $1\pmod4$. This includes $q_1=q_2$. In particular
+$m\le Y/z^2$ and $q_1\le\sqrt{Y}$.
+
+For fixed $m,q_1$, put $U=B_0m q_1$ and $T=Y/(m q_1)$.
+Count $z\le n\le T$ with $n$ and $Un-4$ prime, dropping the
+progression for this upper bound. If $T<z$ there are none.
+Otherwise Selberg's upper sieve gives the uniform bound
+$$
+\ll \frac{T}{(\log T)^2}\frac{U}{\varphi(U)} .
+$$
+To check uniformity in $U$, the number $\rho(\ell)$ of roots of
+$n(Un-4)$ modulo a prime $\ell$ is $1$ at $2$ and at odd
+$\ell\mid U$, and $2$ otherwise. Sieve at $w=T^{1/100}<z$ with
+Selberg weight support $d\le T^{1/10}$. Both prime values are at least
+$z$ for the candidates. The Selberg denominator is the sum over
+squarefree $d\le T^{1/10}$ supported on $\ell<w$ of
+$\prod_{\ell\mid d}\rho(\ell)/(\ell-\rho(\ell))$. The unrestricted
+sum is $\prod_{\ell<w}(1-\rho(\ell)/\ell)^{-1}$. In the probability
+distribution obtained by normalizing these weights, the mean of
+$\log d$ is $\sum_{\ell<w}(\rho(\ell)/\ell)\log\ell
+\le2\log w+O(1)$. Markov's inequality shows that the truncated sum
+retains at least half the unrestricted sum for large $T$.
+The counting error for each squarefree modulus $d$ is at most
+$2^{\omega(d)}$. The Selberg remainder is bounded by
+$\sum_{d\le T^{1/5}}\tau_6(d)\ll T^{1/5}(1+\log T)^5$,
+since its weight $\tau_3(d)$ times $2^{\omega(d)}$ equals
+$\tau_6(d)$ on squarefree $d$. Here $\tau_k$ counts ordered
+factorizations into $k$ positive factors. Finally,
+$$
+\prod_{\ell<w}(1-\rho(\ell)/\ell)
+\le 2\frac{U}{\varphi(U)}\prod_{\ell<w}(1-1/\ell)^2
+\ll \frac{U}{\varphi(U)(\log T)^2}.
+$$
+This gives the required upper bound. [Selberg's upper sieve, equation (1.6)](https://arxiv.org/pdf/2206.03479#page=2)
+
+Here $\log T\ge\log z\gg\log X$, and
+$U/\varphi(U)\le (B_0/\varphi(B_0))(m/\varphi(m))(q_1/(q_1-1))$.
+Summing the upper bound accordingly gives
+$$
+\ll_{B_0} \frac{X}{(\log X)^2}
+\left(\sum_{\substack{m\le Y/z^2\\q\mid m\ \Rightarrow\ q\equiv1\ (4)}}
+\frac{1}{\varphi(m)}\right)
+\left(\sum_{\substack{z\le q_1\le\sqrt Y\\q_1\ {\rm prime}}}\frac1{q_1}\right)
+\ll_{B_0} \delta^{3/2}\frac{X}{(\log X)^{3/2}} .
+$$
+The first sum is $O(\sqrt{\log(2Y/z^2)})$ from the Euler product
+with local factors $1+q/(q-1)^2$ over $q\equiv1\pmod4$.
+For any fixed $\delta$, $\log(2Y/z^2)\le 2\delta\log X$ once $X$
+is large enough. The prime harmonic sum is at most
+$\log(1+\delta)+o(1)\le 2\delta$ for large $X$ by Mertens' theorem.
+The implied constants in these bounds are independent of $\delta$.
+
+Choose a fixed $\delta>0$ small enough that the large-factor bound
+is less than half the lower bound. Every remaining $b$ has all its
+prime factors $1\pmod4$, and the map $b\mapsto B_0b-4$ is injective.
+Discard $p\le18001$. The resulting head $a^2b$ is composite and
+all its divisors are $1\pmod4$, the prime lies in $1\pmod{180}$,
+and $s\mid ab+1$. These are parent H2 inputs with the
+three-denominator identity above.
+
+Applying the zero-residue obstruction to any finite list of fixed
+rational-function rows and replacing $L$ by its resulting multiple
+now gives infinitely many such parent H2 primes missed by that list.
+This applies in particular to the pair and global row collections
+for $L=\operatorname{lcm}(186303745320,50352363600)=1863037453200$.
+Twelve-neutrality would additionally require the eleven other
+quotients to pass their divisor tests.
 [Zero-residue obstruction](SierpinskiZeroResidueObstruction.md)
-
-## An unconditional family of parent H2 primes
-
-Let $M$ be a positive integer with $4\nmid M$ and $5\nmid M$. There are
-$\gg_M X/(\log X)^{3/2}$ primes $p\le X$ in the parent H2 branch for
-which $p=1+278460t$, $M\mid t$, and the square-factor identity above
-gives a decomposition. The estimate holds for all sufficiently large
-$X$. It imposes no primality condition on $b$ or on $(4p+1)/5$.
-
-Write $M=2^\epsilon M_o$ with $M_o$ odd and $\epsilon\in\{0,1\}$, and
-put $N=13923M_o$. By CRT and Dirichlet's theorem choose a prime $a$
-with $a\equiv1\pmod4$ and $a\equiv-1\pmod{5N}$. Set $s=9a+8$.
-Both $a$ and $s$ are coprime to $5N$, and $\gcd(a,s)=\gcd(a,8)=1$.
-Fix the residue $r\bmod Ns$ given by
-$$
-r\equiv1\pmod N,\qquad r\equiv-5a-4\pmod s .
-$$
-The identities $9(5a+4)-5s=-4$ and $\gcd(s,5a)=1$ show that both
-$r$ and $r+4$ are units modulo $s$. They are also units modulo $N$,
-where their residues are $1$ and $5$.
-
-Apply Theorem 1.1(2) of Fuchs, Hsu, Rickards, Schindler and Stange
-with the form $f(u,v)=u^2+16v^2$, shift $-4$, multiplier $5a^2$,
-and progression $r\bmod Ns$. The form is primitive, positive definite,
-and has discriminant $-64$ and leading coefficient $1$. The shift
-is coprime to the multiplier and even. The odd modulus $Ns$ is
-coprime to $2\cdot64\cdot5a^2$, and the two unit conditions were
-checked above. The theorem supplies the claimed lower bound for
-distinct primes $p=5a^2b-4$ with $b=u^2+16v^2$ and $\gcd(u,v)=1$.
-[Theorem 1.1(2)](https://arxiv.org/html/2504.20289v1#S1)
-
-Discard the finitely many $p\le18001$. Now $u$ is odd, so
-$b\equiv1\pmod8$. Every prime divisor of $b$ is $1\bmod4$.
-Indeed, an odd prime $q\equiv3\bmod4$ dividing $u^2+(4v)^2$ would
-divide both $u$ and $v$. Thus $A=a^2b$ is composite and every divisor
-of $A$ is $1\bmod4$. Also $p\equiv1\pmod8$, $p\equiv1\pmod5$, and
-$p\equiv1\pmod N$. Since $40N=2\cdot278460 M_o$, we have
-$278460M\mid p-1$, which also gives $p\equiv1\pmod{180}$.
-Finally $5a^2b-4\equiv-5a-4\pmod s$ gives $s\mid ab+1$.
-This supplies the three positive denominators in the first paragraph.
