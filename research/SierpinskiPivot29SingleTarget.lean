@@ -50,7 +50,7 @@ theorem first_target_implies_single_target {W : ℕ} (hW : 0 < W) (hcop : Nat.Co
   have hlinear : 29 ∣ 6 * b + e * a := by
     apply (hcop.coprime_dvd_right hca).dvd_of_dvd_mul_left
     rw [show (c * a) * (6 * b + e * a) = 6 * W + d by
-      rw [hw.factorization, hd_eq, hD_eq]
+      rw [hw.factorization, ← hd_eq, hD_eq]
       ring1]
     exact hsum
   let A : Fin 29 := ⟨a % 29, Nat.mod_lt _ (by decide)⟩
@@ -59,7 +59,7 @@ theorem first_target_implies_single_target {W : ℕ} (hW : 0 < W) (hcop : Nat.Co
     (prime29.coprime_iff_not_dvd.mp (hcop.coprime_dvd_right ha)) (Nat.dvd_of_mod_eq_zero h)
   have hB : B.val ≠ 0 := fun h =>
     (prime29.coprime_iff_not_dvd.mp (hcop.coprime_dvd_right hb)) (Nat.dvd_of_mod_eq_zero h)
-  have hlinear_res : 6 * b + e * a ≡ 6 * B.val + e * A.val [MOD 29] :=
+  have hlinear_res : (6 * b + e * a) % 29 = (6 * B.val + e * A.val) % 29 :=
     ((self_residue b).mul_left 6).add ((self_residue a).mul_left e)
   have hcentered : centeredHit A B = true := List.any_eq_true.mpr
     ⟨e, mem_divisors36 he, decide_eq_true
@@ -79,7 +79,9 @@ theorem first_target_implies_single_target {W : ℕ} (hW : 0 < W) (hcop : Nat.Co
     simpa only [Nat.mul_assoc] using Nat.dvd_mul_left_of_dvd hab (c ^ 2)
   · apply Nat.dvd_of_mod_eq_zero
     have hab := (((self_residue a).pow i.val).mul_left f).mul ((self_residue b).pow j.val)
-    have hmod := (hab.mul_left 5).add_right 1
+    have hmod : (5 * (f * a ^ i.val * b ^ j.val) + 1) % 29 =
+        (5 * (f * A.val ^ i.val * B.val ^ j.val) + 1) % 29 :=
+      (hab.mul_left 5).add_right 1
     exact hmod.trans (of_decide_eq_true htarget)
 
 /-- For prime `p` with `p + 29 = 30 * W`, the first denominator `6 * W`
