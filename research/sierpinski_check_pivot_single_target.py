@@ -101,13 +101,33 @@ def example(p, L, w_factors, head_factors, expected, tables=False):
     return M, y, z
 
 
+def check_twelve_neutral_examples():
+    # Independently certified original H2 primes in SierpinskiAdaptive42.md.
+    examples = (
+        (235251638891369101, 516), (402349005103501, 67332),
+        (140641834232155003021, 510075), (11206710827577721, 1125),
+        (11757489444071281, 342), (3086267846256241921, 96100),
+        (238807357825161696481, 34050663),
+    )
+    for p, e in examples:
+        M, rem = divmod(p+29, 5)
+        d, remainder = divmod(M*M, e)
+        check(rem == remainder == 0 and (5*e+1) % 29 == 0, "Wrong gap-29 certificate")
+        y, rem_y = divmod(p*M+d, 29)
+        z, rem_z = divmod(p*M+p*p*e, 29)
+        check(rem_y == rem_z == 0 and min(M,y,z) > 0 and
+              Fraction(5,p) == sum(Fraction(1,v) for v in (M,y,z)), "Wrong fixed denominator")
+    print("All seven previously certified twelve-neutral examples split at the fixed denominator (p+29)/5.")
+
+
 def main():
     counts = [missing_pairs(L) for L in range(1, 10)]
     check(all(not bad for _, bad in counts[:6]), "Single-target implication failed")
     check([len(bad) for _, bad in counts[6:]] == [4, 8, 8], "Wrong exceptions beyond 29")
     check(counts[5][0] == 252, "Wrong unit-pair count at 29")
-    print("Gap 4, 9, 14, 19, 24, 29: both-target success is equivalent to second-target success for M=L*W.")
+    print("Single target verified for gaps 4, 9, 14, 19, 24, 29 with M=L*W and W coprime to the gap.")
     print("Gap 29 oriented failure patterns and maximal patterns:", gap29_patterns())
+    check_twelve_neutral_examples()
     e29 = example(37498815901, 6, [73,17122747], [101,74255081], (False, True), True)
     e34 = example(670321, 7, [107,179], [5,26813], (True, False))
     e44 = example(84796639201, 9, [4153,453737], [3769,4499689], (True, False), True)
