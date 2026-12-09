@@ -44,6 +44,30 @@ For fixed $m$, $\sum_{q\le y}v(q)\asymp_m y$, with the sum over primes. The divi
 
 Partial summation gives $\sum_{q\le z}v(q)/q\gg_m\log z$ and $\sum_{q\le z}v(q)\log q/q\ll_m(\log z)^2$. In the large-sieve denominator the full Euler product $G^*=\prod_{q\le z}(1-v(q)/q)^{-1}$ is therefore at least $\exp(c_m\log z)$. Give squarefree products of these primes independent inclusion probabilities $v(q)/q$. The corresponding weights are proportional to $\prod_{q\mid d}v(q)/(q-v(q))$. With $z=\exp(\epsilon_m\sqrt{\log x})$ and $\epsilon_m$ small enough, the expected value of $\log d$ is less than $(\log x)/4$. At least half the full weight remains below $\sqrt{x}$. The large sieve bounds the missed count by $4x$ divided by this truncated sum, giving the stated estimate. All residue classes counted here give explicit denominators of the prescribed product.
 
+## Counting distinct decompositions
+
+The same construction gives multiplicity. Write $D_k(P)$ for the number of unordered triples of positive denominators for $5/P$ with $XYZ=k w^2$. For each fixed $k\ge1$ there is $c_k>0$ such that
+\[
+\#\{P\le x:D_k(P)<c_k\sqrt{\log x}\}
+\ll_k x\exp(-c_k\sqrt{\log x}).
+\]
+For each fixed positive integer $A$ there is also $b_{k,A}>0$ such that
+\[
+\#\{P\le x:D_k(P)<b_{k,A}\log x\}\ll_{k,A}x/(\log x)^A .
+\]
+In particular, for each fixed $A$ the latter counting bound holds for the exceptional H2 primes as well. Taking $A>3/2$ makes their relative proportion tend to zero, by the [H2 lower bound](SierpinskiWeightTwoDensity.md#counting-h2-primes).
+
+Use the residue sets above, of sizes $v(q)$. Let $I_q(P)$ indicate membership and $\nu(P)=\sum_{q\le z}I_q(P)$. Each hit produces a triple by test 1 with $q=5kac-1$. Given an **ordered** triple, the identity $5XY-P(X+Y)=Pk a^2$ recovers $a$ uniquely. Then $c=Y/(Pka)$ recovers $q$. Thus every unordered triple accounts for at most six different primes and $D_k(P)\ge\nu(P)/6$. This uses no primality assumption on $P$.
+
+Let $\rho_q=v(q)/q$ and $\mu=\sum_{q\le z}\rho_q\asymp_k\log z$. Take $P$ uniformly from $1,\ldots,\lfloor x\rfloor$. For distinct primes in a set $S$, the Chinese remainder theorem gives
+\[
+\mathbb E\prod_{q\in S}I_q=\prod_{q\in S}\rho_q+
+O\left(\prod_{q\in S}v(q)/\lfloor x\rfloor\right).
+\]
+Take $z=\exp(\epsilon_k\sqrt{\log x})$ and the even integer $L=2\lceil2\mu\rceil$. Bonferroni truncation at $L$ upper-bounds $\mathbb E\,2^{-\nu}$ by the signed sum of the first $L+1$ terms in the product expansion of $\prod_q(1-I_q/2)$. The total CRT error is at most $(1+\sum v(q))^{L}/\lfloor x\rfloor=x^{-1+O_k(\epsilon_k^2)}$. In the independent model, this truncation exceeds the full product by at most the elementary symmetric sum of degree $L+1$ in the $\rho_q/2$, bounded by $(e\mu/(2(L+1)))^{L+1}$. The full product is at most $e^{-\mu/2}$. With $\epsilon_k$ small this gives $\mathbb E\,2^{-\nu}\ll e^{-\mu/2}$. The event $\nu\le\mu/4$ has probability $\ll\exp(-(\tfrac12-\tfrac14\log2)\mu)$, proving the first bound.
+
+For the second bound take $z=x^{1/(8A)}$. Compare the $2A$-th central moment of $\nu$ with independent Bernoulli variables of means $\rho_q$. After expansion, repeated indicators satisfy $I_q^j=I_q$ for $j\ge1$. Applying the same CRT estimate term by term gives total error $O_A((1+\sum_{v(q)>0}(1+v(q)))^{2A}/\lfloor x\rfloor)=o(1)$, using $\sum v(q)\ll_k z$. In the independent centered moment, every term with a singleton prime vanishes. The others involve at most $A$ distinct primes, each contributing in absolute value at most $2\rho_q$. The moment is $O_A((1+\mu)^A)$. Markov's inequality therefore bounds $\Pr(\nu<\mu/2)$ by $O_A(\mu^{-A})$. Here $\mu\asymp_{k,A}\log x$, as required.
+
 ## How far can the first successful test move?
 
 For $k=1$ let $s(p)$ be the smallest index in the three tests when a square-product solution exists. **Conditional on Dickson's conjecture, every positive integer $N$ occurs as $s(p)$ for infinitely many original H2 primes**, even on $p\equiv1\bmod T$ for $T=518781409218072000$. This is the zero index class outside all 927 previous periodic rows. The size of the first index is unbounded under this hypothesis. The pointwise upper bound can instead be sharpened unconditionally: with $s=\min(a,b,c,g)$, $(a-s)(b-s)\ge0$ gives $ab\ge s c g-s^2\ge s^2 g-s^2$. Consequently $p=5ab-g\ge5s^3-5s^2-s$. The least test index is at most this $s$. [Previous period computation](SierpinskiGaussianBudget.md) and [related least-gap construction](SierpinskiLeastLiteralSpectrum.md)
