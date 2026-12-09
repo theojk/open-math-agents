@@ -49,6 +49,14 @@ def main():
     y, z = p*w*r*h, p*w*s*h
     require(min(M,y,z) > 0 and Fraction(5,p) == sum(Fraction(1,d) for d in (M,y,z)),
             "Invalid unit fractions")
+    period = lcm(5*r*s, BASE*L)
+    increment = period//(5*r*s)
+    require(gcd(p, period) == 1 and increment * 5*r*s == period and period % (BASE*L) == 0,
+            "Invalid progression through the H2 seed")
+    p1, w1 = p+period, w+increment
+    x1, y1, z1 = w1*r*s, p1*w1*r*h, p1*w1*s*h
+    require(5*x1 == p1+k and Fraction(5,p1) == sum(Fraction(1,d) for d in (x1,y1,z1)),
+            "Incorrect extension of the family")
     print(f"Verified {len(str(p))}-digit H2 prime, zero index modulo {L}, gap {k}.")
     print(f"u={u}, p={p}")
 
