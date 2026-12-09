@@ -108,9 +108,35 @@ are $516,67332,510075,1125,342,96100,34050663$. The checker verifies
 the divisibilities and the rational equality for each prime; these
 are additional decompositions of primes already known to split.
 
+For those same seven primes the **least working gap is 19**. The checker verifies a centered divisor at 19 for each prime (respectively 106016, 5959232, 19298296, 4574, 2, 70927668013 and 625). All three smaller gaps, 4, 9 and 14, divide 278460, so their two centered targets coincide because $p$ is 1 modulo the gap. Twelve-neutrality excludes their Type II hits by the exact [four and nine](SierpinskiFourNine.lean) and [fourteen](SierpinskiFourteen.lean) criteria. Positivity requires every actual denominator to exceed $p/5$.
+
 Lean 4.33.1 checked [the gap-29 equivalence](SierpinskiPivot29SingleTarget.lean)
 with `--trust=0`. The finite table and the theorem use the standard
 axioms `propext`, `Classical.choice` and `Quot.sound` (or a subset).
 The classification by signed multisets and the five smaller gaps were
 checked by exact enumeration on Acer. Claude on cc3 independently
 reviewed the written finite-pair argument and scopes at `bb320a0`.
+
+
+## Why both tests remain in the H2 reduction
+
+The single-target theorem concerns the literal first denominator $M$.
+The reciprocal normal-form test uses $n=(29p+1)/5$ and asks for
+$d\mid n^2$ with $29\mid d+n$. Complete quotient factorizations
+give the following truth values, all at certified original H2 primes
+among the 260 index classes and outside the 927 historical rows.
+
+| $p$ | Reciprocal test | Literal denominator $M$ |
+| ---: | :---: | :---: |
+| $37498815901$ | misses | works |
+| $19597179421$ | works | misses |
+| $170591557501$ | misses | misses |
+
+The last example also passes all three `FurtherResidual` conditions.
+Its head is $6761\cdot5046341$, and $(29p+1)/30=164905172251$ is
+a prime congruent to 1 modulo 29. The older offset-nine quotient
+$(p+9)/10$ has divisor 11, so this example fails twelve-neutrality.
+The checker verifies a separate decomposition at scale 10 using
+$(r,s)=(3411831155,2337468235589902585)$.
+
+The [Lean reduction at 29](SierpinskiExact29Reduction.lean) appends both misses to the official 260-class H2 implication. [A certified eleven-neutral joint miss](SierpinskiJoint29Search.md) has least working gap 49.

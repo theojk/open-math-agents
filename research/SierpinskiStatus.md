@@ -1,6 +1,20 @@
 # Sierpińskis 5/n-formodning – status 9. desember 2026
 
-Målet er å bevise den opprinnelige formodningen i Lean eller å finne et Lean-verifisert moteksempel. H2 og hovedformodningen er fortsatt åpne. Prosjektmappen er `C:\math\sierpinski-h2` og Git-grenen er `math/sierpinski-h2` i `theojk/open-math-agents`.
+Målet er å bevise den opprinnelige formodningen i Lean eller å finne et Lean-verifisert moteksempel. H2 og hovedformodningen er fortsatt åpne. Arbeidskopiene ligger under `C:\math` og deler GitHub-forken `theojk/open-math-agents`.
+
+## Siste kontrollpunkt 9. desember
+
+Samordningsgrenen er nå `math/dec09-coordination` i `C:\math\sierpinski-dec09`. Claudes separate arbeidskopi ligger i `C:\math\sierpinski-h2`. Begynn med [den verifiserte H2-reduksjonen](SierpinskiExact29Reduction.lean) ved gjenopptak.
+
+Lean 4.33.1 godkjente at det holder å bevise den opprinnelige H2-påstanden for primtall der begge divisortestene ved 29 svikter, i tillegg til de tidligere vilkårene for de 260 restklassene. For de sju tidligere sertifiserte tolv-nøytrale primtallene er det første virksomme gapet 19. Også 29 virker for alle sju. For andre H2-primtall fant vi eksempler der bare én av de to testene ved 29 virker, og eksempler der begge svikter. [De to testene og eksemplene](SierpinskiPivotSingleTarget.md).
+
+For $p=203749251111112707001$ svikter begge testene ved 29. Indeksen ligger i nullklassen modulo 24150 og utenfor alle de 927 tidligere tabellradene. Elleve av tolv kvotienter er nøytrale. Det første virksomme gapet er 49. Acer kontrollerte primtallssertifikatene, samtlige mindre nevnere og brøksummen. For hele følgen $p=1+2145214071000j$ har vi nå kontrollert at alle primtall for $1\le j\le5000000000$ har en oppsplitting. Etter siling sto 8537 indekser igjen. Ved 5016 av dem fant Acer en ekte divisor i $p$, og ved de øvrige 3521 en divisor som ga en oppsplitting. [Sertifikat og reproduksjon](SierpinskiJoint29Search.md).
+
+Et nytt Lean-bevis gjelder den opprinnelige H2-familien allerede ved $p\equiv1\bmod180$. Den minste mulige nevneren er minst $(p+9)/5$, og denne verdien kan brukes akkurat når $(p+9)/10$ har en positiv divisor som avviker fra 1 modulo 9. Et skriftlig silbevis viser at andelen H2-primtall som oppnår minimumet, går mot én. Under Dicksons formodning kan hvert større tillatte gap også være det første som virker. Resultatet om hvilken skala $h$ som først virker, bruker Schinzels hypotese H. [Nevnersetningen i Lean](SierpinskiLeastLiteralNine.lean), [minste nevner og Dicksons formodning](SierpinskiLeastLiteralSpectrum.md), [silestimat for faste nevnere](SierpinskiPrescribedDenominatorDensity.md) og [minste skala](SierpinskiLeastScaleSpectrum.md).
+
+For $u\equiv-1\bmod14634375$, $u>0$, har vi en oppsplitting av $5/(10u^6+10u^3+1)$ med gap $5u+4$. Denne formelen bruker en nevner som endrer seg med $u$. Et sertifisert 137-sifret H2-primtall i familien har indeks utenfor alle de 927 radene. [Utledning og primtallseksempel](SierpinskiGaussianHeadCyclotomic.md) og [eksakt kontroll](sierpinski_check_cyclotomic_family.py).
+
+Ved gjenopptak gjenstår å dekke hele restgruppen fra H2-reduksjonen. Den variable formelen gir et konkret utgangspunkt for å undersøke andre hoder som er summer av to innbyrdes primiske kvadrater.
 
 ## Resultater 9. desember
 

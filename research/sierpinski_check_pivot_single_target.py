@@ -5,6 +5,7 @@ from fractions import Fraction
 from itertools import product
 from math import gcd, isqrt, prod
 
+from sierpinski_check_exact29 import denominators, witness
 from sierpinski_check_square_pell_variable import residue_tables
 
 
@@ -73,20 +74,23 @@ def gap29_patterns():
     return len(signed), len(maximal)
 
 
-def example(p, L, w_factors, head_factors, expected, tables=False):
-    k = 5*L - 1
-    W = prod(w_factors)
-    M = L*W
-    check(prime(p) and p % 180 == 1 and p > 18001 and p+k == 5*M, "Wrong input")
-    check(all(prime(q) for q in w_factors + head_factors), "Uncertified prime factor")
+def check_input(p, head_factors, tables):
+    check(prime(p) and p % 180 == 1 and p > 18001, "Wrong H2 input")
     check(5*prod(head_factors) == p+4 and len(head_factors) >= 2 and
-          all(q % 4 == 1 for q in head_factors), "Wrong H2 head")
+          all(prime(q) and q % 4 == 1 for q in head_factors), "Wrong H2 head")
     if tables:
         pairs, extra, survivors = residue_tables()
         t, rem = divmod(p-1, 278460)
         check(rem == 0 and t % 24150 in survivors and
               not any(t % d == 0 and (t//d) % m == b for d, rows in pairs.items() for m, b in rows)
               and not any(t % m == b for m, b in extra), "A historic row covers the example")
+
+
+def example(p, L, w_factors, head_factors, expected, tables=False):
+    k = 5*L - 1
+    M = L*prod(w_factors)
+    check_input(p, head_factors, tables)
+    check(p+k == 5*M and all(prime(q) for q in w_factors), "Wrong first denominator")
     ds = sorted(e*f for e in divisors(L*L) for f in factor_divisors(w_factors*2))
     first = [d for d in ds if (M+d) % k == 0]
     second = [e for e in ds if (5*e+1) % k == 0]
@@ -101,15 +105,50 @@ def example(p, L, w_factors, head_factors, expected, tables=False):
     return M, y, z
 
 
+def check_joint_examples():
+    # Each triple records the head, W=(p+29)/30, and Q=(29p+1)/30 by prime factors.
+    inputs = [
+        (37498815901, [101, 74255081], [73, 17122747], [36248855371], (False, True)),
+        (19597179421, [5, 783887177], [5, 130647863], [151, 487, 257611], (True, False)),
+        (170591557501, [6761, 5046341], [131, 43407521], [164905172251], (False, False)),
+    ]
+    for p, head, wf, qf, expected in inputs:
+        check_input(p, head, True)
+        check(all(prime(v) for v in wf+qf) and 30*prod(wf) == p+29 and
+              30*prod(qf) == 29*p+1, "Incorrect quotient factorization")
+        M, n = 6*prod(wf), 6*prod(qf)
+        d1 = factor_divisors(([2,3]+qf)*2)
+        d2 = factor_divisors(([2,3]+wf)*2)
+        hits = any((d+n) % 29 == 0 for d in d1), any((5*d+1) % 29 == 0 for d in d2)
+        check(hits == expected, "Incorrect pair of exact test results")
+        if hits[0]:
+            denominators(p, "I", witness(tuple(qf)))
+        if hits[1]:
+            check(any((5*d+1) % 29 == 0 and M*M % d == 0 for d in d2), "No literal witness")
+    p = inputs[-1][0]
+    check((p+4) % 25 != 0 and (p+29) % 430 != 0 and prod(inputs[-1][3]) % 29 == 1,
+          "Incorrect FurtherResidual certificate")
+    check((p+9) % 110 == 0 and 11 % 9 != 1, "Missing offset-nine obstruction")
+    r, s = 3411831155, 2337468235589902585
+    check(Fraction(5,p) == sum(Fraction(1,x) for x in (p*r*s,10*r,10*s)), "Wrong scale ten")
+    print("Verified opposite single hits and an H2 prime missed by both gap-29 tests.")
+
+
 def check_twelve_neutral_examples():
     # Independently certified original H2 primes in SierpinskiAdaptive42.md.
     examples = (
-        (235251638891369101, 516), (402349005103501, 67332),
-        (140641834232155003021, 510075), (11206710827577721, 1125),
-        (11757489444071281, 342), (3086267846256241921, 96100),
-        (238807357825161696481, 34050663),
+        (235251638891369101, 516, 106016), (402349005103501, 67332, 5959232),
+        (140641834232155003021, 510075, 19298296), (11206710827577721, 1125, 4574),
+        (11757489444071281, 342, 2), (3086267846256241921, 96100, 70927668013),
+        (238807357825161696481, 34050663, 625),
     )
-    for p, e in examples:
+    for p, e, d19 in examples:
+        m19, rem = divmod(p+19, 5)
+        other, rem_d = divmod(m19*m19, d19)
+        a, rem_a = divmod(m19+d19, 19)
+        b, rem_b = divmod(m19+other, 19)
+        check(rem == rem_d == rem_a == rem_b == 0 and min(a,b) > 0 and
+              Fraction(5,p) == sum(Fraction(1,v) for v in (m19,p*a,p*b)), "Wrong gap-19 split")
         M, rem = divmod(p+29, 5)
         d, remainder = divmod(M*M, e)
         check(rem == remainder == 0 and (5*e+1) % 29 == 0, "Wrong gap-29 certificate")
@@ -128,6 +167,7 @@ def main():
     print("Single target verified for gaps 4, 9, 14, 19, 24, 29 with M=L*W and W coprime to the gap.")
     print("Gap 29 oriented failure patterns and maximal patterns:", gap29_patterns())
     check_twelve_neutral_examples()
+    check_joint_examples()
     e29 = example(37498815901, 6, [73,17122747], [101,74255081], (False, True), True)
     e34 = example(670321, 7, [107,179], [5,26813], (True, False))
     e44 = example(84796639201, 9, [4153,453737], [3769,4499689], (True, False), True)
