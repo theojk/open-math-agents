@@ -131,7 +131,7 @@ def verify_divisor(branch, old, novel):
             assert excluded(t, old) or excluded(t, novel), t
 
 
-def even_count(base, branch, old, new):
+def even_core_classes(base, branch, old, new):
     # All earlier pair rows, prime exclusions at this period, the cofactor
     # rows up through CrossModulus and the old overlap rules used above.
     assert all(COFACTOR_PERIOD % d == 0 for d, _ in old + new)
@@ -145,30 +145,35 @@ def even_count(base, branch, old, new):
 
     radical = prod(U)
     assert all(COFACTOR_PERIOD % (d * m) == 0 for d, rows in pairs.items() for m, _ in rows)
+    old, new = exclusions(old), exclusions(new)
+    for m in sorted(branch):
+        for t in range(12 + 75 * m, COFACTOR_PERIOD, CRT_STEP):
+            if t % 2 or t % 4830 not in base or gcd(1 + BASE * t, MODULUS) != 1:
+                continue
+            if excluded(t, old) or excluded(t, applicable(gcd(t, radical))):
+                continue
+            survives = not excluded(t, new)
+            if survives:
+                assert t % 1254 == 0 and t % 43 in (0, 20)
+            yield m, t, survives
+
+
+def even_count(base, branch, old, new):
     lift_step = COFACTOR_PERIOD // 75
     lift_count = FULL_PERIOD // COFACTOR_PERIOD
     rules = [(d, r, gcd(d, lift_step)) for d, r in REMAINING]
     assert all(d % 5 == 0 for d, _, _ in rules)
     assert len({r % 5 for _, r in REMAINING}) == len(REMAINING)
     assert all(lift_count % (d // g) == 0 for d, _, g in rules)
-    old, new = exclusions(old), exclusions(new)
-    counts = {}
-    for m in sorted(branch):
-        before = after = 0
-        for t in range(12 + 75 * m, COFACTOR_PERIOD, CRT_STEP):
-            if t % 2 or t % 4830 not in base or gcd(1 + BASE * t, MODULUS) != 1:
-                continue
-            if excluded(t, old) or excluded(t, applicable(gcd(t, radical))):
-                continue
-            n = (t - 12) // 75
-            weight = lift_count - sum(lift_count // (d // g)
-                                      for d, r, g in rules if n % g == r % g)
-            before += weight
-            if not excluded(t, new):
-                assert t % 1254 == 0 and t % 43 in (0, 20)
-                after += weight
-        counts[m] = before, after
-    return FULL_PERIOD, counts
+    before, after = Counter(), Counter()
+    for m, t, survives in even_core_classes(base, branch, old, new):
+        n = (t - 12) // 75
+        weight = lift_count - sum(lift_count // (d // g)
+                                  for d, r, g in rules if n % g == r % g)
+        before[m] += weight
+        if survives:
+            after[m] += weight
+    return FULL_PERIOD, {m: (before[m], after[m]) for m in sorted(branch)}
 
 
 def main():
