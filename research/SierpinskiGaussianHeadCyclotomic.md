@@ -74,3 +74,5 @@ Put $V=u^3$.
 ## A certified original H2 prime
 
 Take $u=31814269920298265399999$, obtained by multiplying $\operatorname{lcm}(D,278460\cdot1863037453200)$ by 11 and subtracting one. The value $p=10u^6+10u^3+1$ is a 137-digit prime. The index $(p-1)/278460$ is divisible by 1863037453200, which places it outside all 927 historical rows. The prime 2749 is a proper divisor of the head. The primitive sum of squares and the cyclotomic calculation establish the two neutralities above. At this input the variable gap is $159071349601491326999999$. The checker verifies primality by ten recursive Lucas certificates, checks the row conditions, and recomputes the three denominators and their exact rational sum. [Prime and decomposition checker](sierpinski_check_cyclotomic_family.py), [zero-class row argument](SierpinskiZeroIndexScreen.md).
+
+Lean 4.33.1 verified the explicit positive denominators, their cleared equation and the consequence for the official rational decomposition predicate with trust level zero. The two axiom reports contain only propext, Classical.choice and Quot.sound. [Formal family theorem](SierpinskiCyclotomicFamily.lean).
