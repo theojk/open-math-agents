@@ -55,7 +55,7 @@ private theorem four_not_dvd_of_scaled_factors {p H r s U V : ℕ}
     omega
   have hcop : p.Coprime (U * V) := hp.coprime_iff_not_dvd.mpr fun hdiv => by
     have hp_sq : p ∣ p ^ 2 := by rw [pow_two]; exact dvd_mul_right p p
-    have hnorm : p ∣ 5 * H ^ 2 := (Nat.dvd_add_iff_right hp_sq).mp (hprod ▸ hdiv)
+    have hnorm : p ∣ 5 * H ^ 2 := (Nat.dvd_add_iff_right hp_sq).mpr (hprod ▸ hdiv)
     exact hH_ndvd (hp.dvd_of_dvd_pow ((hp.dvd_mul.mp hnorm).resolve_left hfive))
   have hU_dvd : U ∣ U * V := dvd_mul_right U V
   have hV_dvd : V ∣ U * V := dvd_mul_left V U
