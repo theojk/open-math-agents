@@ -110,6 +110,41 @@ def check_miss():
     check_split(p, (4035,5810690,18907900423926))
 
 
+def check_nearby_misses():
+    # Enumerate sorted triples independently of the prescribed-part divisor test.
+    for p,expected_count in ((7561,32),(24841,81)):
+        prove_prime(p)
+        count = 0
+        for x in range(p//5+1,3*p//5+1):
+            D, gap = p*x, 5*x-p
+            remaining = x
+            factors = [(p,2)]
+            for q in range(2,isqrt(x)+1):
+                e = 0
+                while remaining % q == 0:
+                    remaining //= q
+                    e += 1
+                if e:
+                    factors.append((q,2*e))
+            if remaining > 1:
+                factors.append((remaining,2))
+            ds = [1]
+            for q,e in factors:
+                ds = [v*q**i for v in ds for i in range(e+1)]
+            for d in ds:
+                if d > D:
+                    continue
+                y, ry = divmod(D+d,gap)
+                z, rz = divmod(D+D*D//d,gap)
+                if ry or rz or x > y:
+                    continue
+                check_split(p,(x,y,z))
+                product = p*x*y*z
+                require(2*isqrt(product//2)**2 != product, "Unexpected squarefree part two")
+                count += 1
+        require(count == expected_count, "Incomplete sorted triple enumeration")
+
+
 def check_prescribed_parts():
     p = 19801
     prove_prime(p)
@@ -126,6 +161,7 @@ def check_prescribed_parts():
 
 if __name__ == "__main__":
     check_prescribed_parts()
+    check_nearby_misses()
     check_long_seed()
     check_quartic()
     check_miss()

@@ -6,6 +6,8 @@ Fix a positive squarefree $k$ and prime $p\nmid10k$. The fraction $5/p$ has a po
 \]
 one of the integers $5kn^2+1$ and $p^2+5kn^2$ has a positive divisor $g\equiv-p\bmod5kn$. The bound can be sharpened to $\lfloor\sqrt{2(p+1)/(5k)}\rfloor$.
 
+The constructive direction for the first polynomial and its application to the official H2 remainder were checked in Lean 4.33.1 with `--trust=0`. Both theorems use only `propext`, `Classical.choice` and `Quot.sound`. The two-polynomial equivalence and its index bounds are written proofs. [Construction](SierpinskiFixedCoreLinear.lean) and [official reduction](SierpinskiCoreTwoReduction.lean)
+
 ## From a decomposition to a divisor
 
 Choose a least denominator $X\le3p/5$. The three defects have squarefree part $k$, and every prime of $k$ divides each denominator by the product-and-sum argument. Write $X=kx$. Let the two defects involving $X$ be $ks^2,kr^2$. Their product is $(pX)^2$, hence $rs=px$. Since $x<p$ and $p$ is prime, after interchanging the other denominators we may write $r=pa$, $s=b$, $ab=x$.
@@ -56,6 +58,12 @@ At $p=19801$ five different triples realize the following five squarefree parts.
 
 The last two rows illustrate a composite divisor and an even divisor in the congruence test. [Exact five-witness check](sierpinski_check_gaussian_budget.py)
 
+## The remaining progression through one trillion
+
+For $p\equiv1\bmod278460$ there are 189850 original H2 primes up to $10^{12}$. Every one admits squarefree part $2$. To reproduce the check, run the same script with `--limit 1000000000000 --step 278460`. For each first-branch divisor, solve the linear congruence for the input index once, then check the actual triple at every prime it covers. With $n\le12000$ this supplies 187920 witnesses. Trying small divisors of the second polynomial supplies another 1821. The full paired search supplies the remaining 109. The resulting three fractions and the squarefree-part identity were checked individually at every input.
+
+A second run enumerated primes and factored their heads directly with FLINT, limited the first-branch table to $n\le2400$, and used a larger ceiling for small divisors. It obtained 179787, 9642 and 421 witnesses at those stages. Both methods give the same prime-list digest `9310e435a1c23dbea2577711ff24137c1ef8cbd5651d821b9e5945d0845bd1a1`, using eight big-endian bytes per prime. These counts describe the whole stated progression satisfying H2. No twelve-quotient or offset-29 neutrality was required. [Exact checker](sierpinski_check_prescribed_two.py)
+
 ## Possible first indices on the full historical progression
 
 Take $k=2$ and $p\equiv1\bmod518781409218072000$. A multiple of four can never be a successful index in either test. In fact, $g\equiv-p\bmod10n$ would give $\chi_{-40}(g)=-1$ when $4\mid n$. Both tested numbers are odd; every odd prime factor has character $+1$ because $-10$ is a nonzero square at that prime. In the second polynomial a prime factor dividing $n$ must be $p$, which has character $+1$ too.
@@ -81,5 +89,7 @@ The first index $N=1$ occurs infinitely often **unconditionally**. The [62-digit
 ## Exclusions on the existing residual progression
 
 For $p\equiv1\bmod278460$, the conductor obstruction excludes at least the eight squarefree parts $3,35,51,91,195,595,1547,3315$ for every solution. These are exactly the squarefree $k\equiv3\bmod8$ whose associated $|D|=5k/\gcd(5,k)^2$ divides $278460$. They can be enumerated by multiplying subsets of the odd prime factors of $5\cdot278460$ and checking those two conditions. [Obstruction theorem](SierpinskiPrescribedSquarefreePart.md#the-impossible-classes)
+
+The H2 hypotheses matter in nearby examples. The prime $7561\equiv1\bmod180$ has head $17\cdot89$ and falls below the official threshold $18001$. It has exactly 32 sorted decompositions, none of squarefree part $2$. The prime $24841$ exceeds the threshold but its head $4969$ is prime. It has 81 sorted decompositions and also misses squarefree part $2$. An independent [standard-library checker](sierpinski_check_gaussian_budget.py) enumerates every least denominator $p/5<X\le3p/5$ and all positive factor pairs of $(pX)^2=(hY-pX)(hZ-pX)$ for $h=5X-p$.
 
 Universal coverage of the original H2 primes by squarefree part $2$ is an open step. The finite test permits exhaustive searches for an H2 prime missing that particular squarefree part. Such a miss would eliminate the proposed universal route and would allow decompositions of other squarefree parts.
