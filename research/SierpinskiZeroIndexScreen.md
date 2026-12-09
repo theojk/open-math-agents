@@ -63,5 +63,61 @@ sha256sum survivors.txt
 
 The inclusive range $1\le j\le 10000000$ leaves 32 indices, with
 SHA-256 `7144779b629a2c1d5806c30f04246733358c1cfdf8d7ba79137cdbdae5a0bb2c`.
-Each excluded index has a small-prime obstruction. The 32 survivors
-require additional analysis.
+The final run covers $1\le j\le 10^9$ using primes up to $3000000$
+and segments of length $10000000$. The largest prime used is $2999999$.
+
+| Inclusive interval | Small-prime sieve survivors |
+| --- | ---: |
+| $1$ through $10^8$ | 43 |
+| $10^8+1$ through $5\cdot10^8$ | 202 |
+| $5\cdot10^8+1$ through $10^9$ | 252 |
+| Entire final range | 497 |
+
+The SHA-256 of the final ordered list, with one decimal index and
+one LF per line, is
+`b23d7914bd1960bad4855dbe10185376b20776253d10cb1fc66c0246d0d3350d`.
+The certificate checker reruns the sieve and matches that list against
+the rejection records in order. Each record `[j, i, d]` carries one
+of the following exact obstructions.
+
+- For 262 indices, `i = 0` and `d` is a strong compositeness witness for $p$.
+- For 54 indices, `i = -1` and a recursive Lucas certificate proves that
+  $Q_1$ is prime. The head must be composite.
+- For 181 indices, `i` names a quotient and `d` is an actual divisor
+  in a forbidden residue. The file uses index 13 for $Q_{29}$.
+
+These obstructions exhaust the specified finite range. The verifier uses
+integer arithmetic, checks the complete predecessor factorizations for
+Lucas certificates, and uses trial division for primes at most $10^6$.
+GMP probable-prime tests and factor searches were used in discovery.
+The verifier requires only the Python standard library.
+[Certificates](sierpinski_zero_index_certificates.json)
+
+```sh
+python3 -B research/sierpinski_zero_index_screen.py 1000000000 --prime-bound 3000000 --segment-size 10000000 > survivors.txt
+sha256sum survivors.txt
+python3 -B research/sierpinski_check_zero_index_screen.py
+```
+
+## Certified partial example
+
+At $j=707245094$, the index is $t=1317624098713954600800$ and
+$p=366905606527887798138768001$. A Lucas certificate proves primality.
+The head $Q_1=199489\cdot367845451656871103809$ has two certified
+prime factors, both $1\pmod4$. The example belongs to class zero and
+misses all 927 rows.
+
+All three `FurtherResidual` conditions hold. The offset-29 quotient
+$354675419643624871534142401$ is prime and $1\pmod{29}$. The other
+conditions follow from the two fixed congruences above.
+
+Eleven of the twelve quotients are neutral. The sole failure is
+$Q_7=(5p+1)/6$, with
+$$
+Q_7=83161034603\cdot3676657867067267,
+\qquad 83161034603\equiv3\pmod5.
+$$
+The checker verifies the complete prime factorization of every neutral
+quotient. Every requested predicate has a determined status for this
+example. The small odd $H$ search was contingent on an example passing
+all twelve tests.
