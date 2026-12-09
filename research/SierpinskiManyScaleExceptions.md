@@ -117,3 +117,134 @@ $$
 $$
 Thus for every fixed $K>0$ one can fix a finite $S$ for which the missed
 count is $O_K(X/(\log X)^K)$.
+
+## A uniform bound on the least usable scale
+
+There is an absolute $c_0>0$ such that, among primes $p\le X$ with
+$p\equiv1\pmod{20}$, all but $O(X\exp(-c_0(\log\log X)^2))$ admit a
+weight-one split at an odd scale $H\le(\log p)^{1/3}$. In fact, for
+the primes in $(\sqrt X,X]$ outside the exceptional set one can take
+$H\le\lfloor(\tfrac12\log X)^{1/3}\rfloor$.
+
+### Sieving each progression
+
+Write $W=\log X$, $T=\lfloor(W/2)^{1/3}\rfloor$, and take $S$ to be all
+positive odd $H\le T$. For odd $H$ we have $D_H=20H$. The common modulus
+satisfies
+$$
+M=20\operatorname{lcm}\{H:H\in S\}\le20T^T=X^{o(1)}.
+$$
+For large $X$, $M\le X^{1/4}$. Every prime $p>\sqrt X$ is therefore
+in a unit class modulo $M$. In each unit class $c\equiv1\pmod{20}$,
+write $p=c+Mn$. The integers $n$ with $\sqrt X<c+Mn\le X$ form an
+interval of length
+$$
+Y_c=\frac{X-\sqrt X}{M}+O(1)\ge\frac12 X^{3/4}
+$$
+for large $X$. These progressions account for disjoint sets of integers,
+so $\sum_c Y_c\le X$.
+
+Sieve at the primes in $y<q\le z$, where
+$$
+y=\exp(W^{1/3}),\qquad z=\exp(W^{2/3}/100).
+$$
+For large $X$ we have $2T<y<z<\sqrt{Y_c}$ and $y>5$. Every prime divisor
+of $M$ is at most $\max(5,T)$, so $c+Mn$ is a bijection of residue classes
+modulo $q$. For distinct $H_i,H_j\in S$, neither $H_i-H_j$ nor
+$H_i+H_j$ is divisible by $q$, since both have nonzero absolute value
+below $q$. The norm roots therefore forbid exactly
+$$
+\nu_c(q)=2\sum_{H\in S}\mathbf 1_{q\equiv b_{H,c}\ (D_H)}\le2T<q
+$$
+classes of $n$ modulo $q$. We count all surviving integers $n$ in the
+interval, using only these norm exclusions.
+
+### Uniform reciprocal-prime estimate
+
+For every fixed $A>0$, Siegel–Walfisz gives the estimate
+$$
+\pi(t;D,b)=\frac{\operatorname{li}(t)}{\varphi(D)}
++O_A\bigl(t\exp(-\gamma_A\sqrt{\log t})\bigr)
+$$
+with $\gamma_A>0$, uniformly in the reduced class $b\pmod D$ and in
+$D\le(\log t)^A$. Here $D_H\le20T\le(\log y)^2$ for large $X$, so the
+estimate with $A=2$ applies throughout $y\le t\le z$. [Montgomery and Vaughan, *Multiplicative Number Theory I*, Corollary 11.21, equation (11.37)](https://ndl.ethernet.edu.et/bitstream/123456789/23715/1/Hugh%20L.%20Montgomery.pdf#page=401)
+
+Partial summation with weight $1/t$ gives, for each $H,c$,
+$$
+\sum_{\substack{y<q\le z\\ q\equiv b_{H,c}\ (D_H)}}\frac1q
+=\frac{\log\log z-\log\log y}{\varphi(D_H)}
++O\bigl((1+W^{1/6})\exp(-\gamma_2 W^{1/6})\bigr).
+$$
+The main term is the integral of $1/(t\log t)$ divided by
+$\varphi(D_H)$. The two endpoint errors after division by $t$ are
+$O(\exp(-\gamma_2\sqrt{\log y}))$. The integral of the error is bounded
+by a constant times
+$$
+\int_y^\infty \exp(-\gamma_2\sqrt{\log t})\,\frac{dt}{t}
+=2\int_{W^{1/6}}^\infty u\exp(-\gamma_2 u)\,du.
+$$
+Summing the errors over the $O(W^{1/3})$ scales thus costs
+$O(W^{1/2}\exp(-\gamma_2 W^{1/6}))=o(1)$ uniformly in $c$.
+
+The logarithm of the unrestricted sieve denominator satisfies
+$$
+\log G_c^*\ge\sum_{y<q\le z}\frac{\nu_c(q)}q
+=(\log\log z-\log\log y)\sum_{H\in S}\frac{2}{\varphi(D_H)}+o(1).
+$$
+Here $\log\log z-\log\log y=\frac13\log W-\log 100$, and the harmonic
+sum over odd scales gives $\sum_{H\in S}2/\varphi(D_H)\ge
+\frac1{60}\log W-O(1)$. Consequently
+$\log G_c^*\ge\frac1{180}(\log W)^2-O(\log W)$ uniformly in $c$.
+In particular one can take $c_0=1/300$ for sufficiently large $X$.
+
+### Truncating and summing the sieve bounds
+
+For the normalized divisor weights in class $c$, Mertens' first theorem
+gives, for large $X$,
+$$
+\mathbb E_c[\log d]
+\le 2T\sum_{q\le z}\frac{\log q}{q}
+=2T(\log z+O(1))\le3T\log z<0.04W.
+$$
+Also $\log\sqrt{Y_c}\ge 3W/8-(\log 2)/2>0.3W$. Thus Markov's inequality
+retains at least half the denominator in $d\le\sqrt{Y_c}$. The large
+sieve gives at most $8Y_c\exp(-c_0(\log W)^2)$ survivors in class $c$.
+Summing $Y_c$ over the classes yields $O(X\exp(-c_0(\log W)^2))$.
+The $O(\sqrt X)$ primes up to $\sqrt X$ are absorbed in this bound.
+For every covered prime $p>\sqrt X$ the witness has $H\le T\le(\log p)^{1/3}$.
+The threshold in this argument inherits the ineffectivity of
+Siegel–Walfisz. [Mertens' first theorem, Montgomery and Vaughan, Theorem 2.7](https://ndl.ethernet.edu.et/bitstream/123456789/23715/1/Hugh%20L.%20Montgomery.pdf#page=69)
+
+### Coprime ratios
+
+The uniform theorem also holds with $\gcd(r,s)=1$, so $H$ is the greatest
+common divisor of $Hr$ and $Hs$. Put
+$R_H=\operatorname{rad}(H)=\prod_{\ell\mid H,\ \ell\ \mathrm{prime}}\ell$
+and refine the input modulus to
+$M'=\operatorname{lcm}(20,\{5HR_H:H\in S\})\le20T^{2T}=X^{o(1)}$.
+For each $H$, lift $b_{H,c}$ from $D_H$ to $D'_H=D_H R_H=20HR_H$ and
+keep the lifts $b$ for which $(c+b)/(5H)$ is coprime to $H$. As the lifts
+vary by multiples of $D_H$, this quotient varies by multiples of $4$ and
+runs over all residues modulo $R_H$. Exactly $\varphi(R_H)$ lifts remain,
+all reduced modulo $D'_H$ since it has the same prime divisors as $D_H$.
+These lifts ensure $\gcd(r,H)=1$ for $r=(p+q)/(5H)$. Any common divisor
+of $r,s$ divides $H$ by the split equation, so $\gcd(r,s)=1$.
+
+The local count is still at most $2T$ and the progression lengths still
+sum to at most $X$. Since $D'_H\le20T^2\le(\log y)^3$ for large $X$,
+the same partial summation with $A=3$ has total error
+$O(W^{5/6}\exp(-\gamma_3 W^{1/6}))=o(1)$ over $O(T^2)$ lifts. The
+coefficient contributed by the lifts at $H$ is
+$$
+\frac{2\varphi(R_H)}{\varphi(D'_H)}
+=\frac{2\varphi(H)}{H\varphi(20H)}\ge\frac1{10H},
+$$
+using $\varphi(D'_H)=R_H\varphi(20H)$ and $\varphi(20H)\le20\varphi(H)$.
+Thus the same harmonic lower bound and the same $c_0$ apply.
+
+Pomerance and Weingartner's Theorem 1.3 gives a bound
+$X\exp(-C(\log X)^{2/3})$ for exceptions to representing $5/n$ by three
+unit fractions, for an absolute $C>0$ and sufficiently large $X$. The
+uniform theorem here controls the size of $H$ in the prescribed
+weight-one form. [Pomerance and Weingartner, Theorem 1.3](https://math.dartmouth.edu/~carlp/ESS-ExceptionsV9.pdf#page=2)
