@@ -1,4 +1,4 @@
-"""Verify the H=754 CRT family and three exact square-head witnesses."""
+"""Verify the H=754 CRT family and four exact square-head witnesses."""
 
 from itertools import product
 from math import gcd, prod
@@ -49,8 +49,19 @@ CERTIFICATES = {
     9585570325000949: (2, (2, 2, 103, 109, 213449058631)),
     53334113288305280237: (2, (2, 2, 13, 107, 9585570325000949)),
     5326852094307758186442074158843215678937441: (94, (2, 2, 2, 2, 2, 3, 5, 7, 13, 17, 23, 53, 569, 1153, 2549, 65981, 53334113288305280237)),
+    15830069: (2, (2, 2, 251, 15767)),
+    17040041: (6, (2, 2, 2, 5, 43, 9907)),
+    820939008941: (3, (2, 2, 5, 19, 61, 2473, 14321)),
+    436210963730856907: (3, (2, 3, 4993, 8863, 39199, 41911)),
+    666134968447664461: (6, (2, 2, 3, 3, 5, 41, 193, 613, 7069, 107927)),
+    2331472392354580021: (2, (2, 2, 3, 3, 5, 7, 13, 17, 23, 41, 82267, 107927)),
+    11191067483301984097: (5, (2, 2, 2, 2, 2, 3, 3, 3, 7, 13, 17, 23, 41, 82267, 107927)),
+    12589950918714732109: (2, (2, 2, 3, 3, 3, 3, 3, 7, 13, 17, 23, 41, 82267, 107927)),
+    13988834354127480121: (22, (2, 2, 2, 3, 3, 3, 5, 7, 13, 17, 23, 41, 82267, 107927)),
 }
 prove_prime = prime_verifier(CERTIFICATES)
+
+P0 = 13988834354127480121
 
 # q, p, d, v, U, q factors, neutral quotient factorizations, failure divisors.
 # Quotient indices are one-based in quotient_specs order.
@@ -71,6 +82,11 @@ EXAMPLES = (
         11: (5326852094307758186442074158843215678937441,),
         12: (41, 6566104539949612121, 5653416008224103374081),
     }, {2: 4019, 8: 139, 9: 43, 10: 787}),
+    (1672652645, P0, 5, 11, 285486413683568329, (5, 2837, 117917), {
+        1: (5, 5, 2837, 2837, 117917, 117917), 2: (11191067483301984097,),
+        4: (12589950918714732109,), 9: (2331472392354580021,),
+        12: (17040041, 820939008941, 666134968447664461),
+    }, {3: 29, 5: 107, 6: 467, 7: 42409, 8: 8929, 10: 15830069, 11: 3583}),
 )
 
 
@@ -133,6 +149,19 @@ def residue_tables():
     return pairs, extra, survivors
 
 
+def check_further_residual(p):
+    factors = (31, 436210963730856907)
+    assert 30 * prod(factors) == 29 * p + 1
+    for prime in factors:
+        prove_prime(prime)
+    allowed29 = {1, 2, 4, 5, 6, 7, 8, 11, 15, 18, 21, 22, 25}
+    residues = {divisor % 29 for divisor in divisors(factors)}
+    assert residues == {1, 2, 15} and residues <= allowed29
+    assert (p + 29) % 430 == 100
+    assert (p + 4) % 25 == 0 and p % 20884500 == 20049121 != 3341521
+    print("  FurtherResidual: offset-29 tests pass, implication at 25 fails")
+
+
 def check_examples():
     pairs, extra, survivors = residue_tables()
     for q, p, d, v, u, q_factors, neutral, failures in EXAMPLES:
@@ -155,6 +184,8 @@ def check_examples():
             else:
                 witness = failures[i]
                 assert witness > 1 and n % witness == 0 and witness % modulus != 1
+                if p == P0:
+                    prove_prime(witness)
 
         old_factors = (3, 7, *neutral[12])
         assert prod(old_factors) == p*p + 20
@@ -170,15 +201,25 @@ def check_examples():
         t = (p - 1) // BASE
         active = {f: rows for f, rows in pairs.items() if t % f == 0}
         hits = sorted((f, m, b) for f, rows in active.items() for m, b in rows if (t // f) % m == b)
+        extra_hits = sorted((m, b) for m, b in extra if t % m == b)
         if q == 7045037:
             assert {f: len(rows) for f, rows in active.items()} == {22: 27}
             assert hits == [(22, 5, 2), (22, 19, 7)] and t % 24150 == 13754
+        elif p == P0:
+            assert t == 50236423019922 and t % 24150 == 19872
+            assert {f: len(rows) for f, rows in active.items()} == {6: 74}
+            assert not hits and extra_hits == [(86, 2)]
+            assert u * 685452887450245518429 == plus * minus
         else:
             assert not active and not hits and t % 24150 == 4922
-        assert t % 24150 not in survivors and all(t % m != b for m, b in extra)
+        assert (t % 24150 in survivors) == (p == P0)
+        assert bool(extra_hits) == (p == P0)
         print(f"p={p}, t={t}, H={h}, U={u}, pair hits={hits}, neutral={len(neutral)}/12")
+        print(f"  t mod 24150={t % 24150}, extra progression hits={extra_hits}")
         print(f"  Old quotient prime factors {neutral[12]}, failed quotient divisors {failures}")
         print(f"  Denominators {denominators}")
+        if p == P0:
+            check_further_residual(p)
 
 
 if __name__ == "__main__":
