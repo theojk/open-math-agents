@@ -45,6 +45,8 @@ The global comparison counts the union of the following earlier exclusions insid
 - The three `OddThreePositive` rows $(86,45)$, $(92,87)$ and $(304,133)$, all supported on odd $t$. [Earlier positive rows](SierpinskiOddThreePositive.lean)
 - The two explicit gap-19 overlaps $(55,17)$ and $(25,13)$. The first has the reciprocal gap $k=19$. The second forces $25\mid(p+19)/20$ and is also certified by the Type I row in the checker. [Earlier gap-19 criteria](SierpinskiReciprocal19.md#joint-restrictions-and-witnesses)
 
+At the original modulus 4830, the two rows for residues 23 and 30 modulo 35 eliminate 18 of the 82 classes, leaving **64**. At modulus 24150 the 82 classes have 410 lifts. Applying these two rows and the four rows for residues 8, 13, 18 and 23 modulo 25 leaves **260**. Each count tests all representatives in the stated modulus.
+
 The core period for the baseline and new rows is $217036050$. The common period including the earlier rows is $50352363600=8\cdot29\cdot217036050$. Each core class coprime to the core in the sense $\gcd(p,217036050)=1$ has eight lifts in the extra power of two and 28 admissible lifts modulo 29. The only older rows requiring those extra coordinates are $(92,87)$, $(304,133)$ and $(9570,6237)$. The first two match disjoint sets of four and one of the eight lifts when their shared coordinates match. The third matches one of the 28 lifts when $t\equiv6237\pmod{330}$.
 
 | Global count per common period | Classes |

@@ -190,6 +190,13 @@ def main():
 
     prior_index = certificates_from_lean("SierpinskiOddIndexCover", 10)
     gap19 = [interpolate_row(*row) for row in GAP19]
+
+    # Count only identities that cover entire classes of the stated period.
+    for modulus, expected in ((4830, 64), (24150, 260)):
+        complete_rows = [row for row in new + gap19 if modulus % row["period"] == 0]
+        remaining = sum(t % 4830 in base and not hits(t, complete_rows) for t in range(modulus))
+        assert remaining == expected
+        print(f"Global necessary classes modulo {modulus}: {remaining}")
     prior = residue_pairs(prior_index + gap19)
     new_pairs = residue_pairs(new)
     branch = lean_list("SierpinskiOddThree", "residues")
