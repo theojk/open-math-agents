@@ -7,6 +7,8 @@ from collections import defaultdict
 from fractions import Fraction
 from hashlib import sha256
 from math import gcd, isqrt, lcm, prod
+from pathlib import Path
+import re
 
 from sierpinski_check_adaptive42 import require
 from sierpinski_zero_index_screen import STEP, check_zero_class, sieve_rows
@@ -105,10 +107,21 @@ def check_prime_periods(indices):
             continue
         base = j % period
         check_witness(base, h, u)
+        p0 = 1 + STEP * base
+        require(gcd(p0, STEP * period) == 1, "The class forces a divisor of p")
+        require(period % 4 != 3 or (p0 + 4) % period != 0,
+                "The class forces a forbidden divisor of the H2 head")
         classes[period].add(base)
     # CRT counts the complement exactly over the product of the distinct primes.
     coverage = 1 - prod(Fraction(q - len(rs), q) for q, rs in classes.items())
     count = sum(len(rs) for rs in classes.values())
+    # Match the complete set of residue/period pairs to the checked Lean declarations.
+    lean = Path(__file__).with_name("SierpinskiZeroIndexPeriodCertificates.lean").read_text(encoding="utf-8")
+    table = lean.split("def rows : List Row := [", 1)[1].split("private def base", 1)[0]
+    formal_rows = re.findall(r"⟨(\d+), (\d+), \d+, \d+⟩", table)
+    formal_classes = {(int(r), int(q)) for r, q in formal_rows}
+    require(len(formal_rows) == count and formal_classes == {(r, q) for q, rs in classes.items() for r in rs},
+            "The density calculation differs from the Lean table")
     require(len(classes) == 222 and count == 324, "Incorrect prime-period count")
     require(Fraction(628, 1000) < coverage < Fraction(629, 1000), "Wrong CRT coverage")
     print(f"{count} verified residue classes modulo {len(classes)} distinct primes "

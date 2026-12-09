@@ -184,3 +184,27 @@ of $p$. This count uses one full common period as its denominator.
 For example the class $j\equiv39\bmod41$ uses $H=5,U=574$, and
 $j\equiv501\bmod1087$ uses $H=5,U=2174$. The latter contains the
 certified eleven-quotient example at $j=707245094$.
+
+
+Each of these 324 classes also contains infinitely many original H2 primes
+by the project's written [fixed-progression lower sieve](SierpinskiFixedScaleDensity.md#lower-bound-in-a-progression-through-an-h2-seed).
+To see why the sieve applies without having to find a prime seed in
+every class, write $P=1+Sr$ for the least index residue $r$ of period $q$,
+and $M=Sq$. The checker verifies $\gcd(P,M)=1$ and, for $q\equiv3\bmod4$,
+$q\nmid P+4$. Since $S$ is a multiple of $180$ and $25$, the primes
+dividing $S$ divide $P+4$ only at $5$, where the valuation is one.
+Consequently the largest divisor $T$ of $P+4$ supported on primes
+dividing $M$ has $T/5$ supported on primes $1\bmod4$. These and
+$P\equiv1\bmod180$ are the only properties of the seed used in the
+construction of $E_0,C,E,R$ in the linked proof. That construction
+adds an auxiliary prime square to the head and the sieve supplies
+$\gg_{r,q} X/(\log X)^{3/2}$ original H2 primes $p\le X$ in this class.
+The numerical density 62.8% above counts all indices in a period.
+
+
+Lean 4.33.1 checked the [324 certificates](SierpinskiZeroIndexPeriodCertificates.lean)
+and the [official decomposition for every listed class](SierpinskiZeroIndexFixedLifts.lean)
+with `--trust=0` at commit `c74cbb7`. The final theorem
+`decomposition_of_listed_class` uses `propext`, `Classical.choice`
+and `Quot.sound`. The Python checker compares every residue and
+period in its CRT calculation against this Lean table.
