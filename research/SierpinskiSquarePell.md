@@ -131,7 +131,94 @@ The implication at 25 fails because $25\mid p+4$ and
 $p\equiv20049121\pmod{20884500}$, whereas the implication requires
 the residue $3341521$. [FurtherResidual](SierpinskiOffset29Residual.lean)
 
-Prior inputs are the [square-head Pell transfer](sierpinski_check_square_pell.py)
-at commit `4cba896`, the existing pair and index rows, the earlier
-quotient predicates, and Acer's two witnesses. From the repository root run
+## Infinite families in the class 19872
+
+Let $p_0=13988834354127480121$, $B=278460$, $H=110$, and
+$U=285486413683568329$. A pair row with parameters $(d,m,b)$ tests
+$t\equiv db\pmod{dm}$. The least common multiple of the 872 periods
+$dm$ is $186303745320$. The 55 extra periods have least common
+multiple $50352363600$. Combining both with $24150$ gives an index
+period $L=1863037453200$.
+
+Use the progression $p=p_0+Ek$, $k\ge0$, with
+
+$$
+E=\operatorname{lcm}(BL,5H,U,625)=740525220016875255355993368208440000.
+$$
+
+Then $t=(p-1)/B$ retains $t_0\bmod L$, so $t\equiv19872\pmod{24150}$
+and all 872 pair rows miss. It also retains the extra hit at modulus 86.
+Since $p\equiv p_0\equiv-U\pmod{5H}$, $p\equiv p_0\pmod U$,
+and $U\mid p_0^2+5H^2$, the general divisor identity at the start of this
+note applies with $V=(p^2+5H^2)/U$. The congruence $p\equiv p_0\pmod E$
+also guarantees $\gcd(p,5H)=1$. The square head supplied the initial
+divisor $U$ through the Pell identity. The same divisor splits every
+positive $p$ in the progression.
+
+### Primes with composite H2 cofactors
+
+Put $B_0=125$ and write $p=B_0b-4$. On the progression,
+$b=b_0+(E/B_0)k$ with $b_0=111910674833019841$. The checker verifies
+$\gcd(p_0,E)=\gcd(b_0,E)=1$ and $b_0\equiv1\pmod4$. Since
+$4\mid E/B_0$ and every prime divisor of $E$ divides $E/B_0$, these
+conditions give $b\equiv1\pmod4$ and $\gcd(b,E)=1$ throughout. In
+particular $p+4\equiv125\pmod{625}$ fixes the power of 5 and the H2
+cofactor is $25b$, which is composite for every positive $b$.
+
+The earlier fixed-progression half-dimensional sieve applies with this
+$B_0$, $E$, and prime residue $p_0$. For squarefree $d$ supported on primes
+$\ell\equiv3\pmod4$ with $\ell\nmid E$, the extra condition $d\mid b$
+is $p\equiv-4\pmod d$. It gives one reduced class modulo $Ed$ with
+main term $\operatorname{Li}(X)/(\varphi(E)\varphi(d))$. Thus the
+local sieve density is $1/(\ell-1)$ and has dimension $1/2$.
+Bombieri–Vinogradov bounds the sum of errors for
+$d\le D=X^{1/2}/(\log X)^K$ with $K$ sufficiently large, because $E$
+is fixed. The lower sieve with $z=D^{1/(1+\delta)}$ and fixed small
+$\delta>0$ leaves $\gg_E\sqrt{\delta}\,X/(\log X)^{3/2}$ candidates
+without a prime divisor $3\pmod4$ below $z$.
+[Earlier fixed-progression argument](SierpinskiZeroSquareFactors.md#prime-subfamily-for-arbitrary-index-moduli),
+[half-dimensional lower sieve, Lemma 2](https://users.utu.fi/ksmato/wp-content/uploads/sites/1432/2025/04/Goldbach_k2pl2p1.pdf#page=3)
+
+Since $b\equiv1\pmod4$ and $z^4>(X+4)/B_0$ for large $X$, a surviving
+$b$ with a prime factor $3\pmod4$ has exactly two such factors counted
+with multiplicity. The earlier Selberg upper bound applies to
+$b=mq_1q_2$ with $z\le q_1\le q_2$ by fixing $m,q_1$ and counting
+prime pairs $n$ and $B_0mq_1 n-4$. That estimate drops the fixed
+progression and the sum costs $O_{B_0}(\delta^{3/2}X/(\log X)^{3/2})$.
+Taking $\delta$ sufficiently small for this fixed $E$ gives
+$\gg_E X/(\log X)^{3/2}$ primes with every factor of $b$ congruent to
+$1\pmod4$. After discarding $p\le18001$ these are actual parent H2
+primes. One can also discard the $O(\sqrt X)$ square values of $b$ to
+obtain the same lower bound for nonsquare heads $25b$.
+[Large-factor estimate](SierpinskiZeroSquareFactors.md#prime-subfamily-for-arbitrary-index-moduli),
+[Selberg upper sieve, equation (1.6)](https://arxiv.org/pdf/2206.03479#page=2)
+
+### Changing the coordinate at 43
+
+The progression through $R=p_0+E/43=17221516744578508299438851062560121$
+uses the same modulus. It changes only the coordinate at 43 in the
+index period, from $2$ to $10\pmod{43}$. The checker verifies that
+$t\equiv19872\pmod{24150}$ still holds and that all 872 pair rows and
+all 55 extra rows miss. The congruences for $U$, $5H$, and $625$ are
+preserved. The coprimality and modulo-4 checks also hold for $R$ and
+$(R+4)/125$, so the same sieve proves the same lower bound. Both
+progressions retain the failure of the implication at 25 in
+`FurtherResidual`.
+
+### Comparison with the H = 2 transfer
+
+The old norm factorization proves the $H=2$ miss for $p_0$. The
+progression through $p_0$ contains the certified prime
+$p_0+1510E=1118193082225481635601538820348871880121$. Its cofactor is
+$25\cdot457\cdot877\cdot161646941\cdot138077687275606115903009$,
+with all factors $1\pmod4$. This prime splits at $H=110$ and also at
+$H=2$ with divisor $89$, since $p\equiv43\pmod{89}$ and
+$43^2+20=21\cdot89$. It supplies an explicit nonsquare-head H2 prime
+in the progression.
+
+The finite checks use the [square-head Pell transfer](sierpinski_check_square_pell.py)
+at commit `4cba896`, the existing pair and index rows, the earlier quotient
+predicates, and Acer's two witnesses. The infinitude argument uses the
+half-dimensional sieve proof at commit `e11e1a8` and an independent cc1
+check of its fixed-progression hypotheses. From the repository root run
 `python3 research/sierpinski_check_square_pell_variable.py`.
