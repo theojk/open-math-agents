@@ -2,7 +2,7 @@
 """Certify residue cuts for the even Sierpiński branch p = 6 mod 23."""
 
 from argparse import ArgumentParser
-from collections import Counter
+from collections import Counter, defaultdict
 from functools import cache
 import json
 from math import gcd, lcm, prod
@@ -24,7 +24,15 @@ COORDINATOR = (
 )
 REMAINING_ROWS = tuple((75 * d, 12 + 75 * r) for d, r in REMAINING)
 LOCAL_FACTORS = (37, 7 * 37, 29 * 37)
-EXTERNAL_PRIMES = (13, 31, 47, 59)
+EXTERNAL_PRIMES = (13, 31, 41, 47, 59, 179)
+MIXED_FACTORS = {
+    17: (17 * 29, 17 * 43),
+    13: (13 * 37, 13 * 17),
+    31: (31 * 37, 31 * 17),
+    41: (41 * 17,),
+    47: (47 * 17,),
+    59: (59 * 17,),
+}
 
 
 def old_core_classes():
@@ -119,16 +127,67 @@ def verify_external():
     # No factor of FULL_PERIOD depends on any of these new coordinates.
     assert all(gcd(FULL_PERIOD, q) == 1 for q in (*EXTERNAL_PRIMES, 17))
     remaining, rows = {}, []
-    for q, size in zip(EXTERNAL_PRIMES, (12, 14, 13, 19)):
+    for q, size in zip(EXTERNAL_PRIMES, (12, 14, 18, 13, 19, 66)):
         table = cover(q)
         indices = unit_indices(q)
         assert table.keys() <= indices
         remaining[q] = indices - table.keys()
         assert len(remaining[q]) == size
-        rows.extend(table.values())
+        if q != 13:
+            rows.extend(table.values())
     assert remaining[13] == set(range(13)) - {5}
     assert not cover(17) and unit_indices(17) == set(range(17))
     return remaining, rows
+
+
+def mixed_cuts(q):
+    """Index rows by their fixed coordinate and, when present, the mod-17 coordinate."""
+    cuts = []
+    for factor in MIXED_FACTORS.get(q, ()):
+        fixed = gcd(factor, COFACTOR_PERIOD // 75)
+        shared = gcd(factor // q, 17)
+        assert factor == fixed * shared * q and gcd(fixed, q * shared) == 1
+        by_coordinate = defaultdict(dict)
+        for j in cover(factor):
+            by_coordinate[j % fixed, j % shared][j % q] = j
+        cuts.append((factor, fixed, shared, by_coordinate))
+    return cuts
+
+
+def verify_mixed(cells, external):
+    # Each old cell has 37 lifts modulo 37² with the same residue modulo 37.
+    # After fixing m mod 17 the remaining new prime coordinates are independent.
+    square = cover(37**2)
+    cuts = {q: mixed_cuts(q) for q in (17, *external)}
+    used = set()
+
+    def allowed(q, m, z, choices):
+        choices = set(choices)
+        for factor, fixed, shared, table in cuts[q]:
+            blocked = table.get((m % fixed, z % shared), {})
+            removed = choices & blocked.keys()
+            used.update((factor, blocked[j]) for j in removed)
+            choices.difference_update(removed)
+        return choices
+
+    totals = Counter()
+    square_totals = Counter()
+    for a, m, weight in cells:
+        blocked = square.keys() & range(m % 37, 37**2, 37)
+        used.update((37**2, j) for j in blocked)
+        weight *= 37 - len(blocked)
+        square_totals[a] += weight
+        choices = sum(prod(len(allowed(q, m, z, residues)) for q, residues in external.items())
+                      for z in allowed(17, m, 0, range(17)))
+        totals[a] += weight * choices
+
+    period = FULL_PERIOD * 37 * 17 * prod(external)
+    rows = [cover(q)[j] for q, j in sorted(used)]
+    assert all(period % row["period"] == 0 for row in rows)
+    assert tuple(square_totals[a] for a in CLASSES) == (
+        9_979_200, 9_979_200, 15_616_260, 15_616_260,
+    )
+    return period, totals, rows
 
 
 def main():
@@ -139,11 +198,12 @@ def main():
     args = parser.parse_args()
     core = old_core_classes()
     old, after = verify_coordinator(core)
-    _, local, local_rows = verify_local(core)
+    cells, local, local_rows = verify_local(core)
     external, external_rows = verify_external()
+    period, final, mixed_rows = verify_mixed(cells, external)
     if args.json:
         rows = [interpolate_row(*row) for row in COORDINATOR]
-        print(json.dumps(rows + local_rows + external_rows, separators=(",", ":")))
+        print(json.dumps(rows + local_rows + external_rows + mixed_rows, separators=(",", ":")))
         return
 
     print("Period", FULL_PERIOD)
@@ -153,9 +213,10 @@ def main():
     print("Totals", sum(old.values()), sum(after.values()), sum(local.values()))
     for q, residues in external.items():
         print("Surviving m modulo", q, sorted(residues))
-    print("Extended period", FULL_PERIOD * prod(EXTERNAL_PRIMES))
-    print("Counts with independent prime cuts", [local[a] * prod(map(len, external.values()))
-                                                  for a in CLASSES])
+    print("Extended period", period)
+    for a in CLASSES:
+        print(a, final[a])
+    print("Extended total", sum(final.values()))
 
 
 if __name__ == "__main__":
