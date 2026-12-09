@@ -94,6 +94,45 @@ bound across all $L$ is impossible since $p\ge1+BL$. The head condition
 above is the first of the twelve quotient tests.
 [Twelve quotient tests](SierpinskiTwelveQuotients.lean)
 
+## Simultaneous scales in every seeded congruence class
+
+**Corollary (Acer).** Let $P$ be any original H2 prime, let $L\ge1$
+with $\gcd(P,L)=1$, and let $S$ be any finite set of positive scales
+with $4\nmid H$ for every $H\in S$. There are infinitely many original
+H2 primes $p\equiv P\pmod L$ at which all scales in $S$ are usable.
+
+Set $C=P+4=5A$, where $A$ is composite with all prime factors
+$1\pmod4$, and put $M=\operatorname{lcm}(L,180,4C,C\operatorname{rad}(C))$.
+Then $P$ is a unit modulo $M$, and $M/C$ is divisible by $4$ and every
+prime of $M$. Thus $p\equiv P\pmod M$ gives an integral $b=(p+4)/C$
+with $b\equiv1\pmod4$ and $b\equiv1$ modulo every prime of $M$.
+
+Let $N=\operatorname{lcm}(\{M\}\cup\{5H:H\in S\})$. Use CRT on the full
+prime powers of $N$ to take $R_0$ equal to $P$ at primes of $M$ and $1$
+at the new primes. This is a unit class. For each new prime $q$ of $N$,
+$Cb\equiv5\pmod q$ along $p\equiv R_0\pmod N$, so $b$ is a unit at $q$
+as both $5$ and $C$ are supported on primes of $M$. In particular, $H$
+may be a multiple of $P$, which is a new prime of $N$ in that case.
+
+Choose pairwise distinct primes $U_H\nmid N$, one for each $H\in S$, with
+$U_H\equiv9\pmod{20}$ and $U_H\equiv-R_0\pmod{5H}$. Dirichlet's theorem
+applies as above since $R_0\equiv1\pmod{20}$ and $\gcd(20,5H)$ divides
+$10$. Reciprocity gives two distinct nonzero roots of
+$x^2\equiv-5H^2\pmod{U_H}$, so choose one $\rho_H\not\equiv-4$.
+With $E=N\prod_{H\in S}U_H$, let $R\pmod E$ lift
+$R_0\pmod N$ and impose $p\equiv\rho_H\pmod{U_H}$ for every $H$.
+The class is reduced, and $\rho_H+4\not\equiv0\pmod{U_H}$ ensures
+$\gcd(b,E)=1$. The same fixed-progression sieve gives
+$\gg_{E,C} X/(\log X)^{3/2}$ primes $p\le X$ in this class with all
+prime factors of $b$ congruent to $1\pmod4$. Their heads $Ab$ satisfy
+original H2 after discarding $p\le18001$.
+
+For every $H\in S$, the integer $V_H=(p^2+5H^2)/U_H$ satisfies
+$V_H\equiv-p\pmod{5H}$ because $U_H\equiv-p\pmod{5H}$ is a unit.
+The norm transfer above gives $r=(p+U_H)/(5H)$ and $s=(p+V_H)/(5H)$
+at each scale. The parity obstruction excludes every $4\mid H$, and
+if $P\mid L$ then $P$ is the only prime in its class modulo $L$.
+
 ## Two inputs at scale $H=3$
 
 The prime $p=7239961$ has $t=26$ and head $281\cdot5153$. No pair-row
@@ -107,3 +146,20 @@ $p^2+45=2\cdot101\cdot169282867183$ gives divisor residues
 $\{1,2,7,8,11,13\}\pmod{15}$, which exclude the required $-p\equiv14$.
 Primality in both examples can be checked by trial division through
 the square root.
+
+### Simultaneous CRT example
+
+Take the latter seed $P=5847661$, $L=278460$, and $S=\{3,P\}$.
+Here $M=1904398296051314700$, $N=MP$, and $R_0$ lifts $P\pmod M$
+with $R_0\equiv1\pmod P$. The choices $(U_3,\rho_3)=(29,10)$ and
+$(U_P,\rho_P)=(643242709,268230219)$ give
+$$
+R=3737418906873257025997528797906061,\qquad
+E=207736515294431070198743808757868700.
+$$
+At $p=R+2E=419210449495735397423485146313643461$, the quotient
+$b=1568174018501\cdot45714645942806021$ has both prime factors
+$1\pmod4$. Recursive Lucas tests certify primality of $p$ and these
+factors. The two norm divisors give positive integer witnesses at
+$H=3$ and $H=P$ by the formulas above. The seed itself misses both
+scales, by the divisor residues and the obstruction $p\mid H$.
