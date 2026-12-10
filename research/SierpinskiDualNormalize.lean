@@ -1,4 +1,4 @@
-import SierpinskiDualCoreArithmetic
+import SierpinskiDualBounded
 import Mathlib.Data.Nat.Squarefree
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -142,6 +142,16 @@ theorem square_product_iff_parameters {p k : ℕ}
     obtain ⟨hx,hy,hz,heq,_⟩ := explicit_decomposition hk ha hb hc hp.pos hgap hsum
     exact ⟨k*a*b,p*k*a*c,p*k*b*c,p*k*a*b*c,hx,hy,hz,heq,by ring⟩
 
+/-- The three bounded divisor tests are necessary and sufficient for the prescribed product. -/
+theorem square_product_iff_bounded_paired_hit {p k : ℕ}
+    (hp : p.Prime) (hp5 : ¬ p ∣ 5) (hm : Squarefree (p*k)) :
+    (∃ x y z w : ℕ, 0 < x ∧ 0 < y ∧ 0 < z ∧
+      5*x*y*z=p*(x*y+x*z+y*z) ∧ x*y*z=k*w^2) ↔ BoundedPairedHit k p := by
+  have hk : 0 < k := Nat.pos_of_ne_zero (fun e => hm.ne_zero (by simp [e]))
+  exact (square_product_iff_parameters hp hp5 hm).trans
+    (parameters_iff_bounded_paired_hit hk hp.pos)
+
+#print axioms square_product_iff_bounded_paired_hit
 #print axioms square_product_iff_parameters
 
 #print axioms parameters_of_square_product

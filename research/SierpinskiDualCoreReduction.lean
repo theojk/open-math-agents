@@ -1,6 +1,8 @@
 import SierpinskiCoreTwoReduction
 import SierpinskiDualCore
-import SierpinskiDualPaired
+import SierpinskiDualNormalize
+
+/-! Reduce official H2 to the primes missed by the bounded square-product criterion. -/
 
 namespace SierpinskiDualCoreReduction
 
@@ -15,17 +17,20 @@ attribute [local irreducible] SierpinskiIndex24150.IndexResidue
 
 /-- The three divisor tests up to the cube-root bound for square denominator product. -/
 def SmallSquareHit (p : ℕ) : Prop :=
-  ∃ n : ℕ, 0 < n ∧ 5 * n ^ 3 ≤ 6 * p ∧
-    ((∃ f h : ℕ, 0 < f ∧ 0 < h ∧ f * h = p + (5 * n) * n ∧ 5 * n ∣ f + 1) ∨
-     (∃ f h : ℕ, 0 < f ∧ 0 < h ∧ f * h = (5 * n) * p * n + 1 ∧ 5 * n ∣ f + 1) ∨
-     (∃ a b : ℕ, 0 < a ∧ 0 < b ∧ 5 * a * b = p + n ∧ n ∣ a + b))
+  SierpinskiDualCore.BoundedPairedHit 1 p
+
+/-- On primes other than five the filter recognizes every decomposition with square product. -/
+theorem hit_iff_square_product {p : ℕ} (hp : p.Prime) (hp5 : ¬ p ∣ 5) :
+    SmallSquareHit p ↔ ∃ x y z w : ℕ, 0 < x ∧ 0 < y ∧ 0 < z ∧
+      5*x*y*z=p*(x*y+x*z+y*z) ∧ x*y*z=w^2 := by
+  have hm : Squarefree (p * 1) := by simpa only [Nat.mul_one] using hp.squarefree
+  simpa only [SmallSquareHit, Nat.one_mul] using
+    (SierpinskiDualCore.square_product_iff_bounded_paired_hit hp hp5 hm).symm
 
 theorem decomposition_of_hit {p : ℕ} (hp : 0 < p) (h : SmallSquareHit p) :
     HasSierpinskiDecomposition p := by
-  obtain ⟨n, hn, _, hh⟩ := h
   obtain ⟨a, b, c, g, ha, hb, hc, _, hgap, hsum⟩ :=
-    SierpinskiDualCore.parameters_of_paired_hit (k := 1) (by decide) hn hp
-      (by simpa only [Nat.mul_one] using hh)
+    (SierpinskiDualCore.parameters_iff_bounded_paired_hit (k := 1) (by decide) hp).mpr h
   exact SierpinskiDualCore.hasSierpinskiDecomposition (k := 1)
     (by decide) ha hb hc hp hgap hsum
 
@@ -46,6 +51,7 @@ theorem h2_iff_remaining_residues :
     · exact decomposition_of_hit hp.pos hh
     · exact h t hp hc hn h4 hs hr hm htwo hh
 
+#print axioms hit_iff_square_product
 #print axioms decomposition_of_hit
 #print axioms h2_iff_remaining_residues
 
