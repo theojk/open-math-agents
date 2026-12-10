@@ -4,6 +4,8 @@ Målet er å bevise den opprinnelige formodningen i Lean eller å finne et Lean-
 
 ## Siste kontrollpunkt 10. desember
 
+**Kvotestopp ved 97 prosent brukt.** Siste åpne spor gjelder $t=2655427137+50352363600v$ og $p=1+278460t$. Acer testet faste divisorer i begge normalformene med $P=739430240569021$ og periode $L=14021119168056000$. Ingen av de undersøkte valgene ga en identitet på hele følgen. Det er ingen konklusjon om alle mulige oppsplittinger. Den siste sammenligningen mot offisiell GitHub-hovedgren, til commit `c6e7780`, viste 91 nye commits og ingen endret Sierpiński-fil. Claude på cc3 startet et uavhengig forsøk i `/tmp/sierpinski-dec10-odd-class-cc3` (kommandoøkt `87431`). Sjekk først Claudes resultat og eventuell `research/SierpinskiOddClassDec10Claude.md` ved gjenopptak. H2 og hovedformodningen er fortsatt åpne.
+
 Lean har bevist nøyaktig når et primtall i H2 har en oppsplitting der produktet av de tre nevnerne er et kvadrat. Tre divisortester er nødvendige og tilstrekkelige, og det holder å prøve positive indekser med $5n^3\le6p$. Den generelle setningen behandler også nevnerprodukt $kw^2$ når $pk$ er kvadratfritt. H2 og hovedformodningen står åpne. [Eksakt ekvivalens i Lean](SierpinskiDualNormalize.lean) og [offisiell H2-reduksjon](SierpinskiDualCoreReduction.lean)
 
 Testen traff hvert av de 2 528 024 opprinnelige H2-primtallene opp til ti milliarder og alle 189 850 i restklassen $p\equiv1\bmod278460$ opp til én billion. Acer kontrollerte hvert vitne med eksakt heltallsaritmetikk. En separat sil med faktorisering av hodene ga samme primtallsliste opp til ti milliarder. Høyeste første treff var 24 i den store listen og 13 i restklassen. [Metode, kontrollsummer og kjørekommandoer](SierpinskiDualCore.md)
