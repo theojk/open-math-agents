@@ -56,7 +56,46 @@ NEUTRAL = (
 )
 
 
+def check_mixed_square_head():
+    from sierpinski_check_adaptive42 import prime_verifier
+
+    certificates = {
+        2658059: (2, (2, 13, 102233)),
+        295076248211: (2, (2, 5, 281, 2081, 50461)),
+        76864347569861280001: (28, (2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 5, 5, 5, 5, 11, 11, 11, 13, 17, 19, 23, 29, 37, 43)),
+        29540639636702198302319635691890612800001: (67, (2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 5, 5, 5, 5, 5, 7, 7, 11, 11, 11, 13, 17, 19, 23, 29, 37, 43, 2658059, 295076248211)),
+        8212252721: (3, (2, 2, 2, 2, 5, 7, 317, 46261)),
+        26474452875216650304001: (31, (2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 5, 5, 5, 7, 7, 11, 13, 17, 19, 23, 29, 37, 43, 6379)),
+        3504483275210335810761523671299868628583040001: (31, (2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 5, 5, 5, 5, 7, 7, 11, 13, 17, 19, 23, 29, 37, 43, 67, 157, 839, 6379, 182641, 8212252721)),
+    }
+    verify_prime = prime_verifier(certificates)
+    u = 76864347569861280001
+    p = 5*u*u-4
+    verify_prime(u)
+    verify_prime(p)
+    require(u % 4 == 1 and u % 21 == 13 and (p-1) % 518781409218072000 == 0,
+            "Mixed square head outside the claimed H2 class")
+    r = (5*u*u-3*u-1)//7
+    s = (5*u*u+7*u+3)//3
+    x,y,z = 2*r,2*s,p*r*s
+    require(min(x,y,z)>0 and 5*x*y*z == p*(x*y+x*z+y*z), "Wrong square-head split")
+    require(p*x*y*z == (2*p*r*s)**2, "Wrong Type I square product")
+
+    u = 26474452875216650304001
+    p = 5*u*u-4
+    verify_prime(u)
+    verify_prime(p)
+    t, remainder = divmod(u-172321,172560)
+    require(remainder == 0 and u % 518781409218072000 == 1, "Wrong divisor-719 class")
+    x = 57520*(t+1)*(3*u+2)
+    y = 144*p*(t+1)
+    z = 32355*p*(t+1)*(3*u+2)
+    require(min(x,y,z)>0 and 5*x*y*z == p*(x*y+x*z+y*z), "Wrong divisor-719 split")
+    require(((p+9)//10) % 137 == 0 and 137 % 9 != 1, "Wrong prior offset-nine hit")
+
+
 def check_examples():
+    check_mixed_square_head()
     for p,expected in zip(NEUTRAL,(3,4,3,3,4,3,3)):
         require(check_witness(p,1,parameters(p,1)) == expected,"Wrong first neutral index")
         check_witness(p,2,parameters(p,2))
@@ -76,7 +115,8 @@ def check_range(limit,step):
         if n > record[0]:
             record = n,p
         count += 1
-    expected = {(10**9,180):(288498,(24,66336661)), (10**12,278460):(189850,(13,15566470921))}
+    expected = {(10**9,180):(288498,(24,66336661)), (10**10,180):(2528024,(24,66336661)),
+                (10**12,278460):(189850,(13,15566470921))}
     if (limit,step) in expected:
         require((count,record) == expected[limit,step], "Incomplete range")
     print(f"step={step}, limit={limit}, square products={count}, largest first index={record}")

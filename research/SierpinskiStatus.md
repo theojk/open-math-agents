@@ -4,6 +4,18 @@ Målet er å bevise den opprinnelige formodningen i Lean eller å finne et Lean-
 
 ## Siste kontrollpunkt 10. desember
 
+Lean har bevist nøyaktig når et primtall i H2 har en oppsplitting der produktet av de tre nevnerne er et kvadrat. Tre divisortester er nødvendige og tilstrekkelige, og det holder å prøve positive indekser med $5n^3\le6p$. Den generelle setningen behandler også nevnerprodukt $kw^2$ når $pk$ er kvadratfritt. H2 og hovedformodningen står åpne. [Eksakt ekvivalens i Lean](SierpinskiDualNormalize.lean) og [offisiell H2-reduksjon](SierpinskiDualCoreReduction.lean)
+
+Testen traff hvert av de 2 528 024 opprinnelige H2-primtallene opp til ti milliarder og alle 189 850 i restklassen $p\equiv1\bmod278460$ opp til én billion. Acer kontrollerte hvert vitne med eksakt heltallsaritmetikk. En separat sil med faktorisering av hodene ga samme primtallsliste opp til ti milliarder. Høyeste første treff var 24 i den store listen og 13 i restklassen. [Metode, kontrollsummer og kjørekommandoer](SierpinskiDualCore.md)
+
+Claude på cc3 fant en formel for hele familien $p=5u^2-4$ med $u=172560t+172321$. Acer formaliserte identiteten og de tre positive nevnerne i Lean. Et 46-sifret H2-primtall i familien har Lucas-sertifikat. Både dette og det separate 41-sifrede eksemplet ligger utenfor de 927 gamle tabellradene og dekkes av det tidligere gapet ni. [Claudes formel i Lean](SierpinskiSquareHead719.lean) og [de to eksemplene](SierpinskiSquareHeadsAndFormulas.md)
+
+Et skriftlig bevis viser at enhver endelig liste av faste rasjonale formler i primtallet går glipp av uendelig mange opprinnelige H2-primtall, også når disse primtallene har mange oppsplittinger med kvadratisk nevnerprodukt. Claude gjennomgikk beviset og de nye estimatene for antallet oppsplittinger. En vei videre er å finne en divisor ut fra det enkelte primtallet, eller utlede en annen oppsplitting dersom alle tre divisortestene svikter. [Begrensningen for faste formler](SierpinskiSquareHeadsAndFormulas.md#why-finitely-many-rational-formulas-miss-h2)
+
+Ved H2-primtallet 26 641 utelukket en fullstendig heltallskontroll alle 632 kandidatene fra de to undersøkte Pell-ligningene, også når divisoren får dele $pB$. Nevnerne 5370, 799230 og 4768739 gir likevel riktig sum. Dette avgrenser den konkrete Pell-metoden. [Sertifikat og uttømmende kontroll](sierpinski_check_square_head_orbit.py)
+
+### Tidligere delbevis samme dag
+
 For alle 288 498 opprinnelige H2-primtall opp til én milliard har vi funnet tre nevnere der produktet av primtallet og nevnerne er to ganger et kvadrat. I følgen $p\equiv1\pmod{278460}$ fant vi også en slik oppsplitting for alle 189 850 opprinnelige H2-primtall opp til $10^{12}$. To uavhengige opptellinger ga identiske primtallslister, og for hvert primtall kontrollerte Acer både brøksummen og kvadratidentiteten med heltallsaritmetikk. Den eksakte testen prøver to typer divisorer og trenger bare indekser opp til en kvadratrot av primtallet. Ingen endelig liste av tester av den første typen kan dekke hele H2. Om kvadratfri del 2 alltid virker, er åpent. [Divisortesten og milliardkontrollen](SierpinskiSquarefreePartDivisors.md)
 
 For hvert primtall som er 1 modulo 15, har Lean 4.33.1 bevist at en oppsplitting aldri kan gi et nevnerprodukt som, etter multiplikasjon med primtallet, er tre ganger et kvadrat. Kjernekontrollen brukte `--trust=0`. For andre kvadratfrie deler har vi et skriftlig bevis som skiller mellom umulige restklasser og klasser der antall unntak er mindre enn en konstant ganger $x/(\log x)^B$ for hver fast $B>0$. Claude på cc3 gjennomgikk det generelle beviset. [Produktsetningen i Lean](SierpinskiDefectThreeSquares.lean) og [den generelle setningen](SierpinskiPrescribedSquarefreePart.md)
